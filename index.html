@@ -2325,8 +2325,9 @@
           }
           return cleaned;
         }
+        const hasScheme = /^https?:\/\//i.test(cleaned);
         let normalized = cleaned;
-        if (!cleaned.includes("://")) {
+        if (!hasScheme) {
           if (lower.startsWith("localhost")) {
             normalized = "http://" + cleaned;
           } else if (cleaned.startsWith("?")) {

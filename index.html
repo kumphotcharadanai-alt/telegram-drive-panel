@@ -1046,6 +1046,209 @@
       background: var(--surface);
       color: var(--text);
     }
+
+    /* Guided 3-Step Mobile Onboarding Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .step-pill {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .step-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .step-pill.is-done {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .step-pill.is-current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .step-pill-num {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .step-pill.is-done .step-pill-num {
+      color: var(--success);
+    }
+
+    .step-pill.is-current .step-pill-num {
+      color: var(--accent);
+    }
+
+    .step-pill-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .step-pill-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    /* Input + 1-Tap Paste / Eye Action Row */
+    .input-with-actions {
+      display: flex;
+      align-items: stretch;
+      gap: 0.4rem;
+    }
+
+    .input-with-actions .input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .input-action-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0.45rem 0.75rem;
+      white-space: nowrap;
+    }
+
+    /* Numbered Visual Tutorial Cards */
+    .tutorial-box {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .tutorial-step {
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      gap: 0.6rem;
+      align-items: start;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .tutorial-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 0.08rem;
+    }
+
+    .copy-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.35rem;
+    }
+
+    .copy-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.8rem;
+    }
+
+    .smart-paste-box {
+      border: 1.5px dashed var(--accent);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .smart-paste-area {
+      width: 100%;
+      min-height: 68px;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.85rem;
+      resize: vertical;
+    }
+
+    .otp-input {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-align: center;
+    }
+
+    .usage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+      margin-top: 0.7rem;
+    }
+
+    @media (min-width: 720px) {
+      .usage-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .usage-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      padding: 0.8rem 0.9rem;
+      font-size: 0.87rem;
+      line-height: 1.55;
+    }
+
+    .usage-card h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.94rem;
+    }
+
+    .usage-card ol {
+      margin: 0.35rem 0 0;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
   </style>
 </head>
 <body>
@@ -1075,13 +1278,32 @@
       <button type="button" id="statusBannerAction" class="btn btn-sm hidden"></button>
     </div>
 
+    <!-- Guided 3-Step Mobile Stepper -->
+    <nav id="setupStepper" class="stepper" aria-label="ขั้นตอนการตั้งค่าเริ่มต้น">
+      <button type="button" id="stepBtnGithub" class="step-pill is-current">
+        <span class="step-pill-num">ขั้นที่ 1</span>
+        <span class="step-pill-title">GitHub</span>
+        <span class="step-pill-sub" id="stepSubGithub">วาง Token</span>
+      </button>
+      <button type="button" id="stepBtnTelegram" class="step-pill">
+        <span class="step-pill-num">ขั้นที่ 2</span>
+        <span class="step-pill-title">Telegram</span>
+        <span class="step-pill-sub" id="stepSubTelegram">ล็อกอิน OTP</span>
+      </button>
+      <button type="button" id="stepBtnGdrive" class="step-pill">
+        <span class="step-pill-num">ขั้นที่ 3</span>
+        <span class="step-pill-title">Drive 5 TB</span>
+        <span class="step-pill-sub" id="stepSubGdrive">เชื่อม Google</span>
+      </button>
+    </nav>
+
     <!-- 1. Connection Card -->
     <section id="connectCard" class="card" aria-labelledby="connectTitle">
       <div class="card-header">
         <div>
-          <h2 id="connectTitle" class="card-title">1. เชื่อมต่อ GitHub Private Repository</h2>
+          <h2 id="connectTitle" class="card-title">ขั้นที่ 1: เชื่อมต่อ GitHub Private Repository</h2>
           <p class="card-desc">
-            ใส่ Fine-grained Token ที่จำกัดสิทธิ์เฉพาะ Repo นี้เท่านั้น — เก็บไว้เฉพาะในเบราว์เซอร์เครื่องคุณและส่งตรงไป <code>api.github.com</code> เท่านั้น
+            วาง Fine-grained Token เฉพาะ Repo นี้ — เก็บไว้แค่ในเบราว์เซอร์ของคุณ (เปิดสิทธิ์ <code>Contents</code>, <code>Actions</code>, <code>Secrets</code> เป็น <strong>Read and write</strong>)
           </p>
         </div>
         <button type="button" id="openTokenGuideBtn" class="btn btn-sm">วิธีสร้าง Token</button>
@@ -1102,21 +1324,25 @@
           </div>
           <div class="field">
             <label for="tokenInput">GitHub Fine-grained Personal Access Token</label>
-            <input
-              id="tokenInput"
-              class="input"
-              type="password"
-              placeholder="github_pat_..."
-              autocomplete="off"
-              spellcheck="false"
-              required
-            />
+            <div class="input-with-actions">
+              <input
+                id="tokenInput"
+                class="input"
+                type="password"
+                placeholder="github_pat_..."
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <button type="button" class="btn btn-sm input-action-btn" data-paste-target="tokenInput">วาง</button>
+              <button type="button" class="btn btn-sm input-action-btn" data-toggle-vis="tokenInput" aria-label="แสดงหรือซ่อน Token">ดู</button>
+            </div>
           </div>
         </div>
         <div class="groups-actions">
           <label class="check-label">
-            <input id="rememberTokenChk" type="checkbox" />
-            <span>จำ Token ไว้ในเครื่องนี้ (localStorage — หากไม่ติ๊กจะหายเมื่อปิดแท็บ)</span>
+            <input id="rememberTokenChk" type="checkbox" checked />
+            <span>จำ Token ไว้ในเครื่องนี้ (ไม่ต้องวางใหม่ทุกครั้ง)</span>
           </label>
           <button type="submit" id="connectSubmitBtn" class="btn btn-primary btn-mobile-full">เชื่อมต่อ GitHub</button>
         </div>
@@ -1126,50 +1352,11 @@
     <!-- 2. In-Web Login & Setup Wizard (Collapsible) -->
     <details id="setupChecklist" class="collapsible" open>
       <summary>
-        <span>ตั้งค่าล็อกอิน Telegram &amp; Google Drive (ทำในหน้าเว็บได้เลย)</span>
+        <span>ขั้นที่ 2–3: ล็อกอิน Telegram &amp; Google Drive (สอนทีละขั้น + วางในหน้านี้ได้เลย)</span>
         <span id="checklistProgress" class="badge badge-neutral">0 / 4</span>
       </summary>
 
-      <p class="muted" style="margin: 0.65rem 0 0;">
-        ล็อกอินในหน้านี้ครั้งเดียว ไม่ต้องใช้คอมหรือ Terminal — ระบบจะเข้ารหัสแล้วบันทึก 4 Secrets ลง Private Repo ให้ทันที (หากเปิดสิทธิ์ <strong>Secrets: Read and write</strong> ใน GitHub Token)
-      </p>
-
-      <div id="secretsPermNote" class="wizard-note hidden" style="margin-top: 0.6rem;"></div>
-
-      <div class="checklist-grid" id="checklistItems">
-        <label class="checklist-item">
-          <input type="checkbox" data-secret="TG_API_ID" />
-          <span>
-            <strong><code>TG_API_ID</code></strong><br />
-            <span class="muted">ตัวเลข API ID จาก my.telegram.org</span><br />
-            <span class="secret-pill" data-secret-status="TG_API_ID">ยังไม่ได้ตรวจ</span>
-          </span>
-        </label>
-        <label class="checklist-item">
-          <input type="checkbox" data-secret="TG_API_HASH" />
-          <span>
-            <strong><code>TG_API_HASH</code></strong><br />
-            <span class="muted">API Hash จาก my.telegram.org</span><br />
-            <span class="secret-pill" data-secret-status="TG_API_HASH">ยังไม่ได้ตรวจ</span>
-          </span>
-        </label>
-        <label class="checklist-item">
-          <input type="checkbox" data-secret="TG_SESSION" />
-          <span>
-            <strong><code>TG_SESSION</code></strong><br />
-            <span class="muted">ล็อกอิน Telegram ในหน้านี้ด้านล่าง</span><br />
-            <span class="secret-pill" data-secret-status="TG_SESSION">ยังไม่ได้ตรวจ</span>
-          </span>
-        </label>
-        <label class="checklist-item">
-          <input type="checkbox" data-secret="GDRIVE_OAUTH_JSON" />
-          <span>
-            <strong><code>GDRIVE_OAUTH_JSON</code></strong><br />
-            <span class="muted">เชื่อมต่อ Drive 5 TB ด้านล่าง (In production)</span><br />
-            <span class="secret-pill" data-secret-status="GDRIVE_OAUTH_JSON">ยังไม่ได้ตรวจ</span>
-          </span>
-        </label>
-      </div>
+      <div id="secretsPermNote" class="wizard-note hidden" style="margin-top: 0.65rem;"></div>
 
       <!-- Wizard Tabs -->
       <div class="wizard-tabs" role="tablist" aria-label="ตัวช่วยล็อกอินในหน้าเว็บ">
@@ -1180,7 +1367,7 @@
           role="tab"
           aria-selected="true"
           aria-controls="wizardPanelTelegram"
-        >1. ล็อกอิน Telegram</button>
+        >ขั้นที่ 2: ล็อกอิน Telegram</button>
         <button
           type="button"
           id="tabBtnGdrive"
@@ -1188,33 +1375,75 @@
           role="tab"
           aria-selected="false"
           aria-controls="wizardPanelGdrive"
-        >2. เชื่อมต่อ Google Drive</button>
+        >ขั้นที่ 3: เชื่อมต่อ Drive</button>
       </div>
 
       <!-- Tab Panel 1: In-Web Telegram Login -->
       <div id="wizardPanelTelegram" class="wizard-panel" role="tabpanel" aria-labelledby="tabBtnTelegram">
-        <div class="wizard-note">
-          <strong>ขั้นตอนสั้น ๆ:</strong>
-          1) แตะปุ่มด้านล่างเข้า <code>my.telegram.org</code> → ล็อกอิน → <strong>API development tools</strong> เพื่อคัดลอก <code>api_id</code> และ <code>api_hash</code>
-          2) วางในช่องด้านล่างพร้อมเบอร์โทร แล้วกด <strong>ส่งรหัส OTP</strong> (รหัสจะเด้งเข้าแอป Telegram)
-          <div style="margin-top: 0.45rem;">
-            <a class="btn btn-sm" href="https://my.telegram.org/auth" target="_blank" rel="noopener noreferrer">เปิด my.telegram.org ↗</a>
+        <div class="tutorial-box">
+          <strong>วิธีขอ API ID และ API Hash จาก Telegram (ทำครั้งเดียว ~1 นาที):</strong>
+          <div class="tutorial-step">
+            <span class="tutorial-num">1</span>
+            <div>
+              แตะปุ่มด้านล่างเข้า <strong>my.telegram.org</strong> → ใส่เบอร์โทรแบบ <code>+66...</code> (ตัดเลข 0 ตัวหน้า เช่น <code>+66812345678</code>) → นำรหัสยืนยันที่เด้งเข้าแชท <strong>Telegram</strong> มากรอก
+              <div style="margin-top: 0.45rem;">
+                <a class="btn btn-sm btn-primary" href="https://my.telegram.org/auth" target="_blank" rel="noopener noreferrer">เปิด my.telegram.org ↗</a>
+              </div>
+            </div>
           </div>
+          <div class="tutorial-step">
+            <span class="tutorial-num">2</span>
+            <div>
+              แตะ <strong>API development tools</strong> → กรอกแค่ 3 ช่องนี้แล้วกด <strong>Create application</strong> (แตะปุ่มคัดลอกไปวางได้เลย):
+              <div class="copy-chip-row">
+                <span class="copy-chip">App title / Short name: <code>tgdrivebackup</code> <button type="button" class="btn btn-sm" data-copy-text="tgdrivebackup">คัดลอก</button></span>
+                <span class="copy-chip">Platform: <strong>Desktop</strong></span>
+              </div>
+              <div class="muted" style="margin-top: 0.3rem;">ทิป: ถ้ากด Create แล้วขึ้น <code>ERROR</code> ให้สลับ Wi-Fi ↔ 4G/5G หรือปิด VPN/Private Relay แล้วกดใหม่</div>
+            </div>
+          </div>
+          <div class="tutorial-step">
+            <span class="tutorial-num">3</span>
+            <div>
+              คัดลอกค่า <strong>App api_id</strong> และ <strong>App api_hash</strong> มาวางในช่องด้านล่าง (จะก๊อปมาวางทีเดียวในกล่องวางอัตโนมัติ หรือแตะปุ่ม <strong>วาง</strong> ทีละช่องก็ได้)
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Paste Box for my.telegram.org -->
+        <div class="smart-paste-box">
+          <div class="groups-actions">
+            <strong>วางอัตโนมัติทีเดียว (ง่ายสุดบนมือถือ)</strong>
+            <button type="button" id="tgSmartPasteBtn" class="btn btn-sm">วางข้อความที่ก๊อปมา</button>
+          </div>
+          <textarea
+            id="tgSmartPasteArea"
+            class="smart-paste-area"
+            placeholder="ก๊อปข้อความจากหน้า my.telegram.org มาวางที่นี่ได้เลย ระบบจะแยก App api_id และ App api_hash ใส่ช่องด้านล่างให้เองทันที..."
+            spellcheck="false"
+          ></textarea>
         </div>
 
         <form id="tgLoginForm" class="stack" autocomplete="off">
           <div class="form-row form-row-2">
             <div class="field">
-              <label for="tgApiIdInput">Telegram API ID (ตัวเลข)</label>
-              <input id="tgApiIdInput" class="input" type="text" inputmode="numeric" placeholder="เช่น 12345678" required />
+              <label for="tgApiIdInput">1) วาง Telegram API ID (ตัวเลข)</label>
+              <div class="input-with-actions">
+                <input id="tgApiIdInput" class="input" type="text" inputmode="numeric" placeholder="เช่น 12345678" required />
+                <button type="button" class="btn btn-sm input-action-btn" data-paste-target="tgApiIdInput">วาง</button>
+              </div>
             </div>
             <div class="field">
-              <label for="tgApiHashInput">Telegram API Hash</label>
-              <input id="tgApiHashInput" class="input" type="password" placeholder="32 ตัวอักษรจาก my.telegram.org" autocomplete="off" spellcheck="false" required />
+              <label for="tgApiHashInput">2) วาง Telegram API Hash (32 ตัวอักษร)</label>
+              <div class="input-with-actions">
+                <input id="tgApiHashInput" class="input" type="password" placeholder="a1b2c3d4..." autocomplete="off" spellcheck="false" required />
+                <button type="button" class="btn btn-sm input-action-btn" data-paste-target="tgApiHashInput">วาง</button>
+                <button type="button" class="btn btn-sm input-action-btn" data-toggle-vis="tgApiHashInput" aria-label="แสดงหรือซ่อน API Hash">ดู</button>
+              </div>
             </div>
           </div>
           <div class="field">
-            <label for="tgPhoneInput">เบอร์โทร Telegram (ใส่ 08... หรือ +66... ได้เลย)</label>
+            <label for="tgPhoneInput">3) ใส่เบอร์โทร Telegram ของคุณ (พิมพ์ 08... ได้เลย ระบบเติม +66 ให้เอง)</label>
             <input id="tgPhoneInput" class="input" type="tel" placeholder="เช่น 0812345678 หรือ +66812345678" autocomplete="tel" required />
           </div>
           <div class="toolbar">
@@ -1227,8 +1456,11 @@
 
         <!-- Dynamic OTP Step -->
         <form id="tgOtpForm" class="wizard-step-box hidden" autocomplete="off">
-          <strong id="tgOtpPromptTitle">กรอกรหัส OTP ที่ส่งเข้าแอป Telegram</strong>
-          <input id="tgOtpInput" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="ตัวเลข 5 หลักจากแชท Telegram" required />
+          <strong id="tgOtpPromptTitle">4) กรอกรหัส OTP 5 หลักที่ส่งเข้าแอป Telegram</strong>
+          <div class="input-with-actions">
+            <input id="tgOtpInput" class="input otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="12345" required />
+            <button type="button" class="btn btn-sm input-action-btn" data-paste-target="tgOtpInput">วาง OTP</button>
+          </div>
           <div class="toolbar">
             <button type="submit" id="tgSubmitOtpBtn" class="btn btn-primary btn-mobile-full">ยืนยันรหัส OTP</button>
           </div>
@@ -1238,7 +1470,10 @@
         <form id="tg2faForm" class="wizard-step-box hidden" autocomplete="off">
           <strong>บัญชีนี้เปิดรหัสผ่าน 2 ชั้น (Two-Step Verification)</strong>
           <span id="tg2faHintText" class="muted"></span>
-          <input id="tg2faInput" class="input" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน 2FA ของ Telegram" required />
+          <div class="input-with-actions">
+            <input id="tg2faInput" class="input" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน 2FA ของ Telegram" required />
+            <button type="button" class="btn btn-sm input-action-btn" data-toggle-vis="tg2faInput" aria-label="แสดงหรือซ่อนรหัส 2FA">ดู</button>
+          </div>
           <div class="toolbar">
             <button type="submit" id="tgSubmit2faBtn" class="btn btn-primary btn-mobile-full">ยืนยันรหัส 2FA</button>
           </div>
@@ -1257,28 +1492,73 @@
 
       <!-- Tab Panel 2: In-Web Google Drive Login -->
       <div id="wizardPanelGdrive" class="wizard-panel hidden" role="tabpanel" aria-labelledby="tabBtnGdrive">
-        <div class="wizard-note">
-          <strong>ขั้นตอนเตรียม Google Cloud (ทำครั้งเดียว ฟรีไม่ต้องผูกบัตร):</strong>
-          <ol class="guide-steps" style="margin: 0.4rem 0 0.5rem;">
-            <li>เข้า <a href="https://console.cloud.google.com/?utm_source=antigravity" target="_blank" rel="noopener noreferrer">Google Cloud Console ↗</a> → สร้างโปรเจกต์ → เปิด <strong>Google Drive API</strong></li>
-            <li>ไปที่ <strong>Google Auth Platform / OAuth consent screen</strong> → เลือก <strong>External</strong> → เพิ่ม Scope <code>https://www.googleapis.com/auth/drive.file</code> → กด <strong>Publish App (In production)</strong> *(สำคัญ! ไม่งั้น Token หมดอายุทุก 7 วัน)*</li>
-            <li>ไปที่ <strong>Clients / Credentials → Create OAuth client ID</strong> → เลือก <strong>Web application</strong> แล้ววาง <strong>Authorized redirect URI</strong> ด้านล่างนี้ (จากนั้นคัดลอก Client ID และ Client Secret มาวาง):</li>
-          </ol>
-          <div class="copy-uri-row">
-            <code id="gdriveRedirectUriCode" class="copy-uri-code">https://kumphotcharadanai-alt.github.io/telegram-drive-panel/</code>
-            <button type="button" id="copyRedirectUriBtn" class="btn btn-sm">คัดลอก URI</button>
+        <div class="tutorial-box">
+          <strong>วิธีเตรียม Google Drive 5 TB (ทำครั้งเดียว ฟรีไม่ต้องผูกบัตร):</strong>
+          <div class="tutorial-step">
+            <span class="tutorial-num">1</span>
+            <div>
+              เข้า <strong>Google Cloud Console</strong> → สร้างโปรเจกต์ใหม่ → เมนู <strong>APIs &amp; Services → Library</strong> → ค้นหา <strong>Google Drive API</strong> → กด <strong>Enable</strong>
+              <div style="margin-top: 0.45rem;">
+                <a class="btn btn-sm btn-primary" href="https://console.cloud.google.com/?utm_source=antigravity" target="_blank" rel="noopener noreferrer">เปิด Google Cloud Console ↗</a>
+              </div>
+            </div>
           </div>
+          <div class="tutorial-step">
+            <span class="tutorial-num">2</span>
+            <div>
+              เข้า <strong>Google Auth Platform / OAuth consent screen</strong> → เลือก <strong>External</strong> → เพิ่ม Scope นี้แล้วกด <strong>Publish App (In production)</strong> <em>(สำคัญ! ไม่งั้นหลุดทุก 7 วัน)</em>:
+              <div class="copy-uri-row" style="margin-top: 0.35rem;">
+                <code class="copy-uri-code">https://www.googleapis.com/auth/drive.file</code>
+                <button type="button" class="btn btn-sm" data-copy-text="https://www.googleapis.com/auth/drive.file">คัดลอก Scope</button>
+              </div>
+            </div>
+          </div>
+          <div class="tutorial-step">
+            <span class="tutorial-num">3</span>
+            <div>
+              เข้า <strong>Clients / Credentials → Create OAuth client ID</strong> → เลือก <strong>Web application</strong> → ช่อง <strong>Authorized redirect URIs</strong> กดคัดลอกลิงก์นี้ไปวาง แล้วกด Create:
+              <div class="copy-uri-row" style="margin-top: 0.35rem;">
+                <code id="gdriveRedirectUriCode" class="copy-uri-code">https://kumphotcharadanai-alt.github.io/telegram-drive-panel/</code>
+                <button type="button" id="copyRedirectUriBtn" class="btn btn-sm">คัดลอก URI</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Paste / JSON File Import for Google OAuth -->
+        <div class="smart-paste-box">
+          <div class="groups-actions">
+            <strong>วางไฟล์ JSON หรือข้อความจาก Google Cloud ทีเดียว</strong>
+            <div class="toolbar">
+              <button type="button" id="gdriveImportJsonBtn" class="btn btn-sm">เลือกไฟล์ .json</button>
+              <input id="gdriveImportJsonInput" type="file" accept=".json,application/json" hidden />
+              <button type="button" id="gdriveSmartPasteBtn" class="btn btn-sm">วางจากคลิปบอร์ด</button>
+            </div>
+          </div>
+          <textarea
+            id="gdriveSmartPasteArea"
+            class="smart-paste-area"
+            placeholder="วางข้อความ Client ID / Secret หรือเนื้อหาไฟล์ client_secret_*.json ที่นี่ ระบบจะดึงกรอกให้อัตโนมัติ..."
+            spellcheck="false"
+          ></textarea>
         </div>
 
         <form id="gdriveLoginForm" class="stack" autocomplete="off">
           <div class="form-row form-row-2">
             <div class="field">
-              <label for="gdriveClientIdInput">Google OAuth Client ID</label>
-              <input id="gdriveClientIdInput" class="input" type="text" placeholder="xxxx.apps.googleusercontent.com" spellcheck="false" required />
+              <label for="gdriveClientIdInput">1) วาง Google OAuth Client ID</label>
+              <div class="input-with-actions">
+                <input id="gdriveClientIdInput" class="input" type="text" placeholder="xxxx.apps.googleusercontent.com" spellcheck="false" required />
+                <button type="button" class="btn btn-sm input-action-btn" data-paste-target="gdriveClientIdInput">วาง</button>
+              </div>
             </div>
             <div class="field">
-              <label for="gdriveClientSecretInput">Google OAuth Client Secret</label>
-              <input id="gdriveClientSecretInput" class="input" type="password" placeholder="GOCSPX-..." autocomplete="off" spellcheck="false" required />
+              <label for="gdriveClientSecretInput">2) วาง Google OAuth Client Secret</label>
+              <div class="input-with-actions">
+                <input id="gdriveClientSecretInput" class="input" type="password" placeholder="GOCSPX-..." autocomplete="off" spellcheck="false" required />
+                <button type="button" class="btn btn-sm input-action-btn" data-paste-target="gdriveClientSecretInput">วาง</button>
+                <button type="button" class="btn btn-sm input-action-btn" data-toggle-vis="gdriveClientSecretInput" aria-label="แสดงหรือซ่อน Client Secret">ดู</button>
+              </div>
             </div>
           </div>
 
@@ -1306,7 +1586,10 @@
             <a id="gdriveManualOpenLink" class="btn btn-sm" href="https://accounts.google.com/" target="_blank" rel="noopener noreferrer">เปิดหน้าล็อกอิน Google ↗</a>
           </div>
           <span class="muted">หลังกด Allow เบราว์เซอร์จะเด้งไป <code>http://localhost:8085/?...</code> แล้วขึ้นว่าเข้าเว็บไม่ได้ (เรื่องปกติ!) ให้คัดลอก URL ทั้งบรรทัดจากแถบด้านบนมาวางที่นี่:</span>
-          <input id="gdriveDesktopUrlInput" class="input" type="text" placeholder="http://localhost:8085/?state=...&code=..." spellcheck="false" required />
+          <div class="input-with-actions">
+            <input id="gdriveDesktopUrlInput" class="input" type="text" placeholder="http://localhost:8085/?state=...&code=..." spellcheck="false" required />
+            <button type="button" class="btn btn-sm input-action-btn" data-paste-target="gdriveDesktopUrlInput">วาง</button>
+          </div>
           <div class="toolbar">
             <button type="submit" id="gdriveExchangeDesktopBtn" class="btn btn-primary btn-mobile-full">แลกรหัสและสร้าง GDRIVE_OAUTH_JSON</button>
           </div>
@@ -1323,6 +1606,38 @@
             <button type="button" id="gdriveCopyJsonBtn" class="btn btn-sm">คัดลอก GDRIVE_OAUTH_JSON</button>
           </div>
         </div>
+      </div>
+
+      <!-- Compact 4-Secrets Live Status Grid -->
+      <div class="checklist-grid" id="checklistItems">
+        <label class="checklist-item">
+          <input type="checkbox" data-secret="TG_API_ID" />
+          <span>
+            <strong><code>TG_API_ID</code></strong><br />
+            <span class="secret-pill" data-secret-status="TG_API_ID">ยังไม่ได้ตรวจ</span>
+          </span>
+        </label>
+        <label class="checklist-item">
+          <input type="checkbox" data-secret="TG_API_HASH" />
+          <span>
+            <strong><code>TG_API_HASH</code></strong><br />
+            <span class="secret-pill" data-secret-status="TG_API_HASH">ยังไม่ได้ตรวจ</span>
+          </span>
+        </label>
+        <label class="checklist-item">
+          <input type="checkbox" data-secret="TG_SESSION" />
+          <span>
+            <strong><code>TG_SESSION</code></strong><br />
+            <span class="secret-pill" data-secret-status="TG_SESSION">ยังไม่ได้ตรวจ</span>
+          </span>
+        </label>
+        <label class="checklist-item">
+          <input type="checkbox" data-secret="GDRIVE_OAUTH_JSON" />
+          <span>
+            <strong><code>GDRIVE_OAUTH_JSON</code></strong><br />
+            <span class="secret-pill" data-secret-status="GDRIVE_OAUTH_JSON">ยังไม่ได้ตรวจ</span>
+          </span>
+        </label>
       </div>
 
       <div class="groups-actions" style="margin-top: 0.85rem;">
@@ -1532,6 +1847,34 @@
         </section>
       </div>
     </div>
+
+    <!-- Built-In Daily Usage Tutorial -->
+    <details id="usageGuideBox" class="collapsible">
+      <summary>
+        <span>วิธีใช้งานประจำวัน (สอนใช้โหมดอัตโนมัติ &amp; โหมดกำหนดเอง)</span>
+        <span class="badge badge-neutral">คู่มือในหน้าเว็บ</span>
+      </summary>
+      <div class="usage-grid">
+        <div class="usage-card">
+          <h3>โหมดอัตโนมัติ (ปล่อยดูดเองทุกชั่วโมง)</h3>
+          <ol>
+            <li>กดปุ่ม <strong>ดึงรายชื่อกลุ่มใหม่</strong> เพื่อโหลดตารางกลุ่มทั้งหมดจาก Telegram</li>
+            <li>ติ๊กเลือกกลุ่มที่ต้องการ (หรือเลือก <em>ทุกกลุ่ม ยกเว้นที่ติ๊ก</em>)</li>
+            <li>เปิดสวิตช์ <strong>โหมดอัตโนมัติ (Auto Sync)</strong> แล้วกด <strong>บันทึกการตั้งค่าขึ้น GitHub</strong></li>
+            <li>ปิดหน้าเว็บได้เลย ระบบจะดูดรูป/คลิปเรียงจาก <strong>แรกสุด → ล่าสุด</strong> และคอยเก็บของใหม่ให้อัตโนมัติทุกชั่วโมง</li>
+          </ol>
+        </div>
+        <div class="usage-card">
+          <h3>โหมดกำหนดเอง (เลือกกลุ่มแล้วกดโหลดเอง)</h3>
+          <ol>
+            <li>ปิดสวิตช์ <strong>โหมดอัตโนมัติ (Auto Sync)</strong> แล้วกด <strong>บันทึก</strong></li>
+            <li>ติ๊กเลือกเฉพาะกลุ่มที่อยากโหลดตอนนี้จากตาราง</li>
+            <li>เลือกลำดับ (<em>แรกสุด → ล่าสุด</em> หรือ <em>ล่าสุดก่อน</em>) แล้วกด <strong>สั่งโหลดกลุ่มที่เลือกทันที</strong></li>
+            <li>ดูสถานะสดได้ที่กล่อง <strong>ประวัติการรันล่าสุด</strong> — ไฟล์ทั้งหมดเก็บในแอป Google Drive โฟลเดอร์ <code>TelegramBackup</code></li>
+          </ol>
+        </div>
+      </div>
+    </details>
 
     <p class="footer-note">
       หน้าเว็บนี้ทำงานในเบราว์เซอร์ของคุณ 100% ไม่มีการส่ง Token หรือข้อมูลกลุ่มไปยังเซิร์ฟเวอร์ภายนอกนอกจาก <code>api.github.com</code>
@@ -2066,6 +2409,83 @@
         return "ล็อกอิน Telegram ไม่สำเร็จ: " + (code || "ไม่ทราบสาเหตุ");
       }
 
+      function extractTelegramApiCredentials(rawText) {
+        const text = String(rawText || "");
+        let apiId = null;
+        let apiHash = null;
+
+        const labeledId = text.match(/api[_\s-]*id\s*[:=]?\s*(\d{5,12})\b/i);
+        if (labeledId) {
+          apiId = labeledId[1];
+        } else {
+          // Strip IPv4 addresses and +phone numbers so standalone numeric match finds api_id cleanly
+          const stripped = text
+            .replace(/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g, " ")
+            .replace(/\+\d{7,15}\b/g, " ");
+          const bareId = stripped.match(/\b(\d{5,12})\b/);
+          if (bareId) apiId = bareId[1];
+        }
+
+        const labeledHash = text.match(/api[_\s-]*hash\s*[:=]?\s*([0-9a-f]{32})\b/i);
+        if (labeledHash) {
+          apiHash = labeledHash[1].toLowerCase();
+        } else {
+          const bareHash = text.match(/\b([0-9a-f]{32})\b/i);
+          if (bareHash) apiHash = bareHash[1].toLowerCase();
+        }
+
+        return { apiId, apiHash };
+      }
+
+      function extractGoogleOAuthClient(rawText) {
+        const text = String(rawText || "").trim();
+        if (!text) return { clientId: null, clientSecret: null, clientType: null };
+
+        // 1. Try JSON (`client_secret_*.json` downloaded from Google Cloud)
+        if (text.startsWith("{")) {
+          try {
+            const parsed = JSON.parse(text);
+            if (parsed && typeof parsed === "object") {
+              if (parsed.web && typeof parsed.web === "object") {
+                return {
+                  clientId: String(parsed.web.client_id || "").trim() || null,
+                  clientSecret: String(parsed.web.client_secret || "").trim() || null,
+                  clientType: "web",
+                };
+              }
+              if (parsed.installed && typeof parsed.installed === "object") {
+                return {
+                  clientId: String(parsed.installed.client_id || "").trim() || null,
+                  clientSecret: String(parsed.installed.client_secret || "").trim() || null,
+                  clientType: "desktop",
+                };
+              }
+              if (parsed.client_id || parsed.client_secret) {
+                return {
+                  clientId: String(parsed.client_id || "").trim() || null,
+                  clientSecret: String(parsed.client_secret || "").trim() || null,
+                  clientType: null,
+                };
+              }
+            }
+          } catch (_) {
+            // fall through to regex extraction
+          }
+        }
+
+        // 2. Fallback regex for copy-pasted text from Google Cloud Console dialog
+        const idMatch = text.match(/([0-9A-Za-z._-]+\.apps\.googleusercontent\.com)/);
+        const secretMatch =
+          text.match(/\b(GOCSPX-[0-9A-Za-z_-]{12,})\b/) ||
+          text.match(/client[_\s-]*secret\s*[:=]?\s*([0-9A-Za-z_-]{12,})/i);
+
+        return {
+          clientId: idMatch ? idMatch[1] : null,
+          clientSecret: secretMatch ? secretMatch[1] : null,
+          clientType: null,
+        };
+      }
+
       global.TgDrivePanelCore = {
         encodeBase64Utf8,
         decodeBase64Utf8,
@@ -2090,6 +2510,8 @@
         parseGoogleOAuthCallback,
         buildGdriveOAuthPayload,
         mapTelegramAuthError,
+        extractTelegramApiCredentials,
+        extractGoogleOAuthClient,
         DRIVE_SCOPE,
       };
     })(window);
@@ -2892,10 +3314,12 @@
 
           renderGroups();
           schedulePollingIfNeeded();
+          updateStepperUi();
           refreshSecretsStatus().catch(() => {});
         } catch (err) {
           state.connected = false;
           state.token = "";
+          updateStepperUi();
           throw err;
         } finally {
           els.connectSubmitBtn.disabled = false;
@@ -2906,9 +3330,9 @@
       function disconnect() {
         stopAllTimers();
         clearSessionCredentials();
-        resetWizardSecretsOnDisconnect();
         state.connected = false;
         state.token = "";
+        resetWizardSecretsOnDisconnect();
         state.configSha = null;
         state.catalogRefreshMeta = null;
         state.catalogGroups = [];
@@ -3418,6 +3842,7 @@
             document.getElementById("setupChecklist").open = false;
           }
         }
+        updateStepperUi();
       }
 
       async function refreshSecretsStatus() {
@@ -3442,6 +3867,8 @@
               true
             );
           }
+        } finally {
+          updateStepperUi();
         }
       }
 
@@ -3483,6 +3910,10 @@
         wizEls.tg2faInput.value = "";
         wizEls.gdriveClientSecretInput.value = "";
         wizEls.gdriveDesktopUrlInput.value = "";
+        const tgPasteEl = document.getElementById("tgSmartPasteArea");
+        const gdPasteEl = document.getElementById("gdriveSmartPasteArea");
+        if (tgPasteEl) tgPasteEl.value = "";
+        if (gdPasteEl) gdPasteEl.value = "";
         wizEls.tgOtpForm.classList.add("hidden");
         wizEls.tg2faForm.classList.add("hidden");
         wizEls.tgResultBox.classList.add("hidden");
@@ -3978,9 +4409,252 @@
         }
       });
 
-      // Boot: initialize checklist + auto-reconnect + complete pending Google OAuth callback
+      // ---- Guided 3-Step Stepper, 1-Tap Paste/Copy/Show, and Smart Paste ----
+      const stepBtnGithub = document.getElementById("stepBtnGithub");
+      const stepBtnTelegram = document.getElementById("stepBtnTelegram");
+      const stepBtnGdrive = document.getElementById("stepBtnGdrive");
+      const stepSubGithub = document.getElementById("stepSubGithub");
+      const stepSubTelegram = document.getElementById("stepSubTelegram");
+      const stepSubGdrive = document.getElementById("stepSubGdrive");
+      const tgSmartPasteArea = document.getElementById("tgSmartPasteArea");
+      const tgSmartPasteBtn = document.getElementById("tgSmartPasteBtn");
+      const gdriveSmartPasteArea = document.getElementById("gdriveSmartPasteArea");
+      const gdriveSmartPasteBtn = document.getElementById("gdriveSmartPasteBtn");
+      const gdriveImportJsonBtn = document.getElementById("gdriveImportJsonBtn");
+      const gdriveImportJsonInput = document.getElementById("gdriveImportJsonInput");
+
+      function isSecretChecked(name) {
+        const box = els.checklistItems.querySelector('input[data-secret="' + name + '"]');
+        return Boolean(box && box.checked);
+      }
+
+      function updateStepperUi() {
+        const ghDone = Boolean(state.connected);
+        const tgDone =
+          isSecretChecked("TG_API_ID") &&
+          isSecretChecked("TG_API_HASH") &&
+          isSecretChecked("TG_SESSION");
+        const gdDone = isSecretChecked("GDRIVE_OAUTH_JSON");
+
+        stepBtnGithub.className = "step-pill " + (ghDone ? "is-done" : "is-current");
+        stepSubGithub.textContent = ghDone ? "เชื่อมต่อแล้ว ✓" : "วาง Token";
+
+        stepBtnTelegram.className =
+          "step-pill " + (tgDone ? "is-done" : ghDone ? "is-current" : "");
+        stepSubTelegram.textContent = tgDone ? "พร้อมแล้ว ✓" : "ล็อกอิน OTP";
+
+        stepBtnGdrive.className =
+          "step-pill " + (gdDone ? "is-done" : ghDone && tgDone ? "is-current" : "");
+        stepSubGdrive.textContent = gdDone ? "พร้อมแล้ว ✓" : "เชื่อม Google";
+      }
+
+      stepBtnGithub.addEventListener("click", () => {
+        if (state.connected) {
+          showStatus("success", "ขั้นที่ 1 เชื่อมต่อ GitHub Private Repo เรียบร้อยแล้ว! ไปต่อที่ขั้นที่ 2 ได้เลย");
+        } else {
+          els.connectCard.scrollIntoView({ behavior: "smooth", block: "start" });
+          els.tokenInput.focus();
+        }
+      });
+
+      stepBtnTelegram.addEventListener("click", () => {
+        const details = document.getElementById("setupChecklist");
+        details.open = true;
+        setWizardTab("telegram");
+        wizEls.wizardPanelTelegram.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      stepBtnGdrive.addEventListener("click", () => {
+        const details = document.getElementById("setupChecklist");
+        details.open = true;
+        setWizardTab("gdrive");
+        wizEls.wizardPanelGdrive.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      els.checklistItems.addEventListener("change", updateStepperUi);
+
+      // Generic 1-tap Copy chips (`data-copy-text`)
+      document.querySelectorAll("[data-copy-text]").forEach((btn) => {
+        const defaultLabel = btn.textContent;
+        btn.addEventListener("click", () => {
+          copyTextToClipboard(btn.getAttribute("data-copy-text") || "", btn, defaultLabel);
+        });
+      });
+
+      // Generic 1-tap Password Show/Hide toggle (`data-toggle-vis`)
+      document.querySelectorAll("[data-toggle-vis]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-toggle-vis");
+          const input = targetId ? document.getElementById(targetId) : null;
+          if (!input) return;
+          const showing = input.type === "text";
+          input.type = showing ? "password" : "text";
+          btn.textContent = showing ? "ดู" : "ซ่อน";
+        });
+      });
+
+      // Generic 1-tap Paste into any field (`data-paste-target`)
+      async function readClipboardTextSafely() {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          return null;
+        }
+        try {
+          return await navigator.clipboard.readText();
+        } catch (_) {
+          return null;
+        }
+      }
+
+      document.querySelectorAll("[data-paste-target]").forEach((btn) => {
+        const defaultLabel = btn.textContent;
+        btn.addEventListener("click", async () => {
+          const targetId = btn.getAttribute("data-paste-target");
+          const input = targetId ? document.getElementById(targetId) : null;
+          if (!input) return;
+          const text = await readClipboardTextSafely();
+          if (text !== null && text.trim()) {
+            input.value = text.trim();
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            btn.textContent = "วางแล้ว ✓";
+            const timer = setTimeout(() => {
+              state.pendingTimers.delete(timer);
+              btn.textContent = defaultLabel;
+            }, 1500);
+            state.pendingTimers.add(timer);
+          } else {
+            input.focus();
+            showStatus("info", "แตะค้างในช่องแล้วกด 'วาง (Paste)' จากแป้นพิมพ์มือถือได้เลยครับ");
+          }
+        });
+      });
+
+      // Smart Paste for Telegram (`my.telegram.org`)
+      function applyTelegramSmartPaste(rawText) {
+        const extracted = Core.extractTelegramApiCredentials(rawText);
+        let filled = 0;
+        if (extracted.apiId) {
+          wizEls.tgApiIdInput.value = extracted.apiId;
+          filled++;
+        }
+        if (extracted.apiHash) {
+          wizEls.tgApiHashInput.value = extracted.apiHash;
+          filled++;
+        }
+        if (filled > 0) {
+          tgSmartPasteArea.value = "";
+          setTgStatus(
+            filled === 2
+              ? "ดึงค่า API ID และ API Hash ใส่ช่องด้านล่างให้ครบทั้ง 2 ช่องแล้ว ✓ ใส่เบอร์โทรแล้วกด 'ส่งรหัส OTP' ได้เลย!"
+              : "ดึงค่าได้ " +
+                  (extracted.apiId ? "API ID" : "API Hash") +
+                  " แล้ว ✓ กรุณาวางอีกช่องให้ครบแล้วใส่เบอร์โทร"
+          );
+          if (filled === 2) {
+            wizEls.tgPhoneInput.focus();
+          }
+          return true;
+        }
+        return false;
+      }
+
+      tgSmartPasteArea.addEventListener("input", () => {
+        if (tgSmartPasteArea.value.trim().length >= 6) {
+          applyTelegramSmartPaste(tgSmartPasteArea.value);
+        }
+      });
+
+      tgSmartPasteBtn.addEventListener("click", async () => {
+        const clip = await readClipboardTextSafely();
+        if (clip && clip.trim()) {
+          if (!applyTelegramSmartPaste(clip)) {
+            tgSmartPasteArea.value = clip;
+            setTgStatus("ยังไม่เจอ API ID / API Hash ในข้อความที่คัดลอกมา ลองก๊อปจากหน้า API development tools บน my.telegram.org อีกครั้ง");
+          }
+        } else {
+          tgSmartPasteArea.focus();
+          setTgStatus("แตะค้างในช่องเส้นประด้านบนแล้วกด 'วาง (Paste)' ได้เลย ระบบจะแยกค่าใส่ช่องให้เอง");
+        }
+      });
+
+      // Smart Paste + JSON File Import for Google Cloud OAuth
+      function applyGdriveSmartPaste(rawText) {
+        const extracted = Core.extractGoogleOAuthClient(rawText);
+        let filled = 0;
+        if (extracted.clientId) {
+          wizEls.gdriveClientIdInput.value = extracted.clientId;
+          filled++;
+        }
+        if (extracted.clientSecret) {
+          wizEls.gdriveClientSecretInput.value = extracted.clientSecret;
+          filled++;
+        }
+        if (extracted.clientType) {
+          const radio = document.querySelector(
+            'input[name="gdriveClientType"][value="' + extracted.clientType + '"]'
+          );
+          if (radio) radio.checked = true;
+        }
+        if (filled > 0) {
+          gdriveSmartPasteArea.value = "";
+          const typeNote =
+            extracted.clientType === "web"
+              ? " (เลือกโหมด Web application ให้อัตโนมัติ)"
+              : extracted.clientType === "desktop"
+                ? " (เลือกโหมด Desktop app ให้อัตโนมัติ)"
+                : "";
+          setGdriveStatus(
+            filled === 2
+              ? "ดึง Client ID และ Client Secret ใส่ครบทั้ง 2 ช่องแล้ว ✓" +
+                  typeNote +
+                  " กดปุ่ม 'เชื่อมต่อ Google Drive 5 TB' ด้านล่างได้เลย!"
+              : "ดึงค่าได้ " +
+                  (extracted.clientId ? "Client ID" : "Client Secret") +
+                  " แล้ว ✓ กรุณาวางอีกช่องให้ครบ"
+          );
+          return true;
+        }
+        return false;
+      }
+
+      gdriveSmartPasteArea.addEventListener("input", () => {
+        if (gdriveSmartPasteArea.value.trim().length >= 16) {
+          applyGdriveSmartPaste(gdriveSmartPasteArea.value);
+        }
+      });
+
+      gdriveSmartPasteBtn.addEventListener("click", async () => {
+        const clip = await readClipboardTextSafely();
+        if (clip && clip.trim()) {
+          if (!applyGdriveSmartPaste(clip)) {
+            gdriveSmartPasteArea.value = clip;
+            setGdriveStatus("ยังไม่เจอ Client ID หรือ Client Secret ในข้อความที่คัดลอกมา");
+          }
+        } else {
+          gdriveSmartPasteArea.focus();
+          setGdriveStatus("แตะค้างในช่องเส้นประด้านบนแล้วกด 'วาง (Paste)' ได้เลย");
+        }
+      });
+
+      gdriveImportJsonBtn.addEventListener("click", () => gdriveImportJsonInput.click());
+      gdriveImportJsonInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          if (!applyGdriveSmartPaste(text)) {
+            setGdriveStatus("ไม่พบ client_id / client_secret ในไฟล์ JSON ที่เลือก");
+          }
+        } catch (err) {
+          setGdriveStatus("อ่านไฟล์ JSON ไม่สำเร็จ: " + err.message);
+        } finally {
+          gdriveImportJsonInput.value = "";
+        }
+      });
+
+      // Boot: initialize checklist + stepper + auto-reconnect + complete pending Google OAuth callback
       loadChecklistState();
       updateSecretsLink();
+      updateStepperUi();
       (async function boot() {
         if (restoreCredentials()) {
           try {
@@ -3993,6 +4667,7 @@
             showStatus("danger", err.message);
           }
         }
+        updateStepperUi();
         await handlePendingWebGoogleCallback();
       })();
     })();

@@ -1,0 +1,2833 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="หน้าควบคุมระบบสำรองรูปภาพและคลิปวิดีโอจากแชทกลุ่ม Telegram ขึ้น Google Drive ผ่าน GitHub Actions" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f8" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1318" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TG Drive" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b74a8'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-size='26' font-weight='700'%3ETG%3C/text%3E%3C/svg%3E" />
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content =
+        savedScheme === "light" || savedScheme === "dark" || savedScheme === "light dark"
+          ? savedScheme
+          : "light dark";
+    } catch (_) {}
+  </script>
+  <title>Telegram → Google Drive Control Panel</title>
+  <style>
+    :root {
+      --bg-light: #f4f6f8;
+      --bg-dark: #0e1318;
+      --surface-light: #ffffff;
+      --surface-dark: #161d24;
+      --surface-subtle-light: #eef2f6;
+      --surface-subtle-dark: #1d2630;
+      --border-light: #d7e0ea;
+      --border-dark: #2a3644;
+      --text-light: #13202e;
+      --text-dark: #ebf1f7;
+      --muted-light: #526375;
+      --muted-dark: #97a8ba;
+      --accent-light: #0b74a8;
+      --accent-dark: #38bdf8;
+      --accent-hover-light: #095e8a;
+      --accent-hover-dark: #67d0fc;
+      --accent-fg-light: #ffffff;
+      --accent-fg-dark: #082032;
+      --accent-soft-light: #e3f3fc;
+      --accent-soft-dark: #103247;
+      --success-light: #0e7a52;
+      --success-dark: #34d399;
+      --success-soft-light: #e3f7ee;
+      --success-soft-dark: #0f3227;
+      --warn-light: #a65c00;
+      --warn-dark: #fbbf24;
+      --warn-soft-light: #fef3dc;
+      --warn-soft-dark: #382910;
+      --danger-light: #be123c;
+      --danger-dark: #fb7185;
+      --danger-soft-light: #fde8ee;
+      --danger-soft-dark: #3c1522;
+      --shadow-light: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --shadow-dark: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-hover: var(--accent-hover-light);
+      --accent-fg: var(--accent-fg-light);
+      --accent-soft: var(--accent-soft-light);
+      --success: var(--success-light);
+      --success-soft: var(--success-soft-light);
+      --warn: var(--warn-light);
+      --warn-soft: var(--warn-soft-light);
+      --danger: var(--danger-light);
+      --danger-soft: var(--danger-soft-light);
+      --shadow: var(--shadow-light);
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      scroll-padding-top: 5.25rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-hover: var(--accent-hover-dark);
+        --accent-fg: var(--accent-fg-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --success: var(--success-dark);
+        --success-soft: var(--success-soft-dark);
+        --warn: var(--warn-dark);
+        --warn-soft: var(--warn-soft-dark);
+        --danger: var(--danger-dark);
+        --danger-soft: var(--danger-soft-dark);
+        --shadow: var(--shadow-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+        --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --success: light-dark(var(--success-light), var(--success-dark));
+        --success-soft: light-dark(var(--success-soft-light), var(--success-soft-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-soft: light-dark(var(--warn-soft-light), var(--warn-soft-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --shadow: var(--shadow-dark);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --shadow: var(--shadow-light);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Thai", "Sarabun", "Segoe UI", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100svh;
+      overflow-wrap: break-word;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+
+    p, li {
+      text-wrap: pretty;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.875em;
+      background: var(--surface-subtle);
+      padding: 0.12em 0.42em;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-inline-size: 1120px;
+      margin-inline: auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-inline-size: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Main Container */
+    .container {
+      max-inline-size: 1120px;
+      margin-inline: auto;
+      padding: 1.25rem 1.25rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    @media (min-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      min-inline-size: 0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      min-inline-size: 0;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .card-desc {
+      margin: 0.25rem 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-neutral {
+      background: var(--surface-subtle);
+      color: var(--muted);
+    }
+
+    .badge-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-block-size: 44px;
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+      color: var(--danger);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      min-block-size: 38px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    .btn-icon {
+      min-inline-size: 44px;
+      padding: 0.5rem;
+    }
+
+    @media (max-width: 639px) {
+      .btn-mobile-full {
+        width: 100%;
+      }
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-inline-size: 0;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .input, .select {
+      width: 100%;
+      min-block-size: 44px;
+      padding: 0.55rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.85rem;
+    }
+
+    @media (min-width: 640px) {
+      .form-row-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Accessible native switch + cross-browser fallback styling */
+    input[type="checkbox"][switch] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .switch-fallback input[type="checkbox"][switch] {
+      appearance: none;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--border);
+      position: relative;
+      transition: background-color 160ms ease;
+      margin: 0;
+    }
+
+    .switch-fallback input[type="checkbox"][switch]::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 160ms ease;
+    }
+
+    .switch-fallback input[type="checkbox"][switch]:checked {
+      background: var(--accent);
+    }
+
+    .switch-fallback input[type="checkbox"][switch]:checked::after {
+      transform: translateX(20px);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      cursor: pointer;
+      min-block-size: 48px;
+    }
+
+    .toggle-row-text strong {
+      display: block;
+      font-size: 0.94rem;
+    }
+
+    .toggle-row-text span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Segmented mode choice */
+    .mode-choices {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.55rem;
+      margin-top: 0.5rem;
+    }
+
+    .mode-choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.75rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .mode-choice:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mode-choice input {
+      margin-top: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    /* Status Alert Banner */
+    .banner {
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .banner-info {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    }
+
+    .banner-success {
+      background: var(--success-soft);
+      border-color: color-mix(in srgb, var(--success) 35%, var(--border));
+    }
+
+    .banner-warn {
+      background: var(--warn-soft);
+      border-color: color-mix(in srgb, var(--warn) 35%, var(--border));
+    }
+
+    .banner-danger {
+      background: var(--danger-soft);
+      border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Filter chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .chip {
+      min-block-size: 36px;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    /* Groups List */
+    .groups-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .groups-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .groups-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      max-block-size: 560px;
+      overflow-y: auto;
+      padding-right: 0.15rem;
+    }
+
+    .group-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.8rem 0.9rem;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .group-item:hover {
+      background: var(--surface-subtle);
+    }
+
+    .group-item[data-checked="true"] {
+      border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+      background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+    }
+
+    .group-item[data-excluded="true"] {
+      border-color: color-mix(in srgb, var(--warn) 65%, var(--border));
+      background: color-mix(in srgb, var(--warn-soft) 65%, var(--surface));
+    }
+
+    .mode-fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      min-inline-size: 0;
+    }
+
+    .mode-fieldset > legend {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      padding: 0;
+      margin-bottom: 0.15rem;
+    }
+
+    .group-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 0.15rem 0 0;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .group-body {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    .group-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.35rem 0.75rem;
+    }
+
+    .group-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      overflow-wrap: break-word;
+    }
+
+    .group-meta {
+      margin-top: 0.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty-state {
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Manual Download Footer Box */
+    .manual-bar {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .inline-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem 1.25rem;
+      align-items: center;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-block-size: 38px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+    }
+
+    /* Checklist & Details */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      background: var(--surface);
+    }
+
+    details.collapsible > summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-block-size: 36px;
+    }
+
+    details.collapsible > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .checklist-grid {
+      margin-top: 0.8rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.55rem;
+    }
+
+    @media (min-width: 640px) {
+      .checklist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .checklist-item input {
+      margin-top: 0.2rem;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Runs list */
+    .runs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .run-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .run-info {
+      min-inline-size: 0;
+    }
+
+    .run-title {
+      font-weight: 600;
+    }
+
+    .run-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Modal Dialog */
+    dialog {
+      max-inline-size: 560px;
+      width: calc(100% - 2rem);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    dialog::backdrop {
+      background: rgba(8, 15, 24, 0.55);
+      backdrop-filter: blur(2px);
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .guide-steps {
+      margin: 0.5rem 0 1rem;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.9rem;
+    }
+
+    .dialog-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Theme icon visibility */
+    .theme-icon-light { display: none; }
+    .theme-icon-dark { display: inline; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-light { display: inline; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-dark { display: none; }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-light { display: inline; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-dark { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-light { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-dark { display: inline; }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 0.9rem 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">TG</div>
+        <div>
+          <h1>Telegram → Google Drive Control Panel</h1>
+          <div class="brand-sub" id="repoSubtitle">จัดการกลุ่ม โหมดอัตโนมัติ และสั่งโหลดขึ้น Drive 5 TB</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <span id="connStatusBadge" class="badge badge-neutral">ยังไม่เชื่อมต่อ</span>
+        <button type="button" id="themeToggleBtn" class="btn btn-icon" aria-label="สลับโหมดสีสว่าง/มืด">
+          <span class="theme-icon-dark" aria-hidden="true">🌙</span>
+          <span class="theme-icon-light" aria-hidden="true">☀️</span>
+        </button>
+        <button type="button" id="disconnectBtn" class="btn btn-sm btn-danger hidden">ลบ Token</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBanner" class="banner banner-info hidden" role="status" aria-live="polite">
+      <span id="statusBannerText"></span>
+      <button type="button" id="statusBannerAction" class="btn btn-sm hidden"></button>
+    </div>
+
+    <!-- 1. Connection Card -->
+    <section id="connectCard" class="card" aria-labelledby="connectTitle">
+      <div class="card-header">
+        <div>
+          <h2 id="connectTitle" class="card-title">1. เชื่อมต่อ GitHub Private Repository</h2>
+          <p class="card-desc">
+            ใส่ Fine-grained Token ที่จำกัดสิทธิ์เฉพาะ Repo นี้เท่านั้น — เก็บไว้เฉพาะในเบราว์เซอร์เครื่องคุณและส่งตรงไป <code>api.github.com</code> เท่านั้น
+          </p>
+        </div>
+        <button type="button" id="openTokenGuideBtn" class="btn btn-sm">วิธีสร้าง Token</button>
+      </div>
+
+      <form id="connectForm" class="stack" autocomplete="off">
+        <div class="form-row form-row-2">
+          <div class="field">
+            <label for="repoInput">ชื่อ Repository (<code>owner/repo</code>)</label>
+            <input
+              id="repoInput"
+              class="input"
+              type="text"
+              value="kumphotcharadanai-alt/telegram-drive-sync"
+              placeholder="owner/telegram-drive-sync"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="tokenInput">GitHub Fine-grained Personal Access Token</label>
+            <input
+              id="tokenInput"
+              class="input"
+              type="password"
+              placeholder="github_pat_..."
+              autocomplete="off"
+              spellcheck="false"
+              required
+            />
+          </div>
+        </div>
+        <div class="groups-actions">
+          <label class="check-label">
+            <input id="rememberTokenChk" type="checkbox" />
+            <span>จำ Token ไว้ในเครื่องนี้ (localStorage — หากไม่ติ๊กจะหายเมื่อปิดแท็บ)</span>
+          </label>
+          <button type="submit" id="connectSubmitBtn" class="btn btn-primary btn-mobile-full">เชื่อมต่อ GitHub</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. Setup Checklist (Collapsible) -->
+    <details id="setupChecklist" class="collapsible" open>
+      <summary>
+        <span>เช็กลิสต์ตั้งค่า 4 Secrets บน GitHub (ทำครั้งเดียวก่อนรันครั้งแรก)</span>
+        <span id="checklistProgress" class="badge badge-neutral">0 / 4</span>
+      </summary>
+      <p class="muted" style="margin: 0.65rem 0 0;">
+        เพื่อความปลอดภัย GitHub ไม่เปิดให้เว็บอ่านค่า Secrets กลับมาได้ — ติ๊กเช็กเองหลังใส่ครบแล้วที่หน้า GitHub Secrets และอย่าลืมเปลี่ยน Google OAuth Consent Screen เป็น <strong>In production</strong> เพื่อไม่ให้ Token หมดอายุทุก 7 วัน
+      </p>
+      <div class="checklist-grid" id="checklistItems">
+        <label class="checklist-item">
+          <input type="checkbox" data-secret="TG_API_ID" />
+          <span><strong><code>TG_API_ID</code></strong><br /><span class="muted">ตัวเลข API ID จาก my.telegram.org</span></span>
+        </label>
+        <label class="checklist-item">
+          <input type="checkbox" data-secret="TG_API_HASH" />
+          <span><strong><code>TG_API_HASH</code></strong><br /><span class="muted">API Hash จาก my.telegram.org</span></span>
+        </label>
+        <label class="checklist-item">
+          <input type="checkbox" data-secret="TG_SESSION" />
+          <span><strong><code>TG_SESSION</code></strong><br /><span class="muted">จากคำสั่ง <code>tg-drive-sync auth-telegram</code></span></span>
+        </label>
+        <label class="checklist-item">
+          <input type="checkbox" data-secret="GDRIVE_OAUTH_JSON" />
+          <span><strong><code>GDRIVE_OAUTH_JSON</code></strong><br /><span class="muted">จากคำสั่ง <code>tg-drive-sync auth-gdrive --manual</code> (In production)</span></span>
+        </label>
+      </div>
+      <div class="groups-actions" style="margin-top: 0.85rem;">
+        <span class="muted">Repo ต้องเป็น <strong>Private</strong> เสมอ ห้ามเปิด Public</span>
+        <a
+          id="openSecretsLink"
+          class="btn btn-sm"
+          href="https://github.com/kumphotcharadanai-alt/telegram-drive-sync/settings/secrets/actions"
+          target="_blank"
+          rel="noopener noreferrer"
+        >เปิดหน้า GitHub Secrets ↗</a>
+      </div>
+    </details>
+
+    <!-- 3. Main Control Workspace -->
+    <div id="workspaceSection" class="workspace-grid hidden">
+      <!-- Left: Groups Picker + Manual Download -->
+      <div class="stack">
+        <section class="card" aria-labelledby="groupsTitle">
+          <div class="card-header">
+            <div>
+              <h2 id="groupsTitle" class="card-title">รายชื่อกลุ่ม Telegram</h2>
+              <p class="card-desc" id="groupsModeHint">
+                ติ๊กเลือกกลุ่มที่ต้องการสำรอง แล้วกดบันทึก (โหมดอัตโนมัติ) หรือกดสั่งโหลดทันทีด้านล่าง
+              </p>
+            </div>
+            <div class="toolbar">
+              <button type="button" id="refreshGroupsBtn" class="btn btn-sm btn-primary">
+                ดึงรายชื่อกลุ่มใหม่
+              </button>
+              <button type="button" id="importCatalogBtn" class="btn btn-sm">
+                นำเข้า JSON
+              </button>
+              <input id="importCatalogInput" type="file" accept=".json,application/json" hidden />
+            </div>
+          </div>
+
+          <div class="groups-toolbar">
+            <input
+              id="groupSearchInput"
+              class="input"
+              type="search"
+              placeholder="ค้นหาชื่อกลุ่ม หรือใส่ ID (เช่น -100...)"
+              aria-label="ค้นหากลุ่ม Telegram"
+            />
+            <div class="groups-actions">
+              <div class="chips" role="group" aria-label="ตัวกรองรายชื่อกลุ่ม">
+                <button type="button" class="chip" data-filter="all" aria-pressed="true">ทั้งหมด</button>
+                <button type="button" class="chip" data-filter="selected" aria-pressed="false">ที่ติ๊กอยู่</button>
+                <button type="button" class="chip" data-filter="forum" aria-pressed="false">มี Topics</button>
+                <button type="button" class="chip" data-filter="incomplete" aria-pressed="false">ยังไม่ครบ</button>
+              </div>
+              <div class="toolbar">
+                <button type="button" id="selectVisibleBtn" class="btn btn-sm">เลือกทั้งหมด</button>
+                <button type="button" id="clearSelectionBtn" class="btn btn-sm">ล้างที่ติ๊ก</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="groupsListContainer" class="groups-list" role="region" aria-label="รายการกลุ่ม Telegram" tabindex="0"></div>
+
+          <!-- Manual Download Action Area -->
+          <div class="manual-bar">
+            <div class="groups-actions">
+              <div>
+                <strong>สั่งโหลดแบบกำหนดเอง (Manual)</strong>
+                <div class="muted" id="manualSelectionSummary">ยังไม่ได้ติ๊กเลือกกลุ่ม (หากกดโหลดจะใช้กลุ่มตาม config/groups.json)</div>
+              </div>
+              <span id="checkedCountBadge" class="badge badge-accent">ติ๊กอยู่ 0 กลุ่ม</span>
+            </div>
+
+            <div class="form-row form-row-2">
+              <div class="field">
+                <label for="manualOrderSelect">ลำดับการโหลด</label>
+                <select id="manualOrderSelect" class="select">
+                  <option value="oldest_first">แรกสุด → ล่าสุด (แนะนำ / ไม่ข้ามของเก่า)</option>
+                  <option value="newest_first">ล่าสุดก่อน (ดึงของใหม่ล่าสุดโดยไม่แก้ cursor หลัก)</option>
+                </select>
+              </div>
+              <div class="field" style="justify-content: flex-end;">
+                <button type="button" id="triggerSyncBtn" class="btn btn-primary" style="width: 100%;">
+                  สั่งโหลดกลุ่มที่เลือกขึ้น Drive ทันที
+                </button>
+              </div>
+            </div>
+
+            <div class="inline-checks">
+              <label class="check-label">
+                <input id="manualDryRunChk" type="checkbox" />
+                <span>ทดลองสแกนก่อน (Dry-run — ยังไม่อัปโหลดจริง)</span>
+              </label>
+              <label class="check-label">
+                <input id="manualIgnoreBudgetChk" type="checkbox" checked />
+                <span>ข้ามเพดานงบรายวัน/รายเดือนสำหรับรอบกดเองนี้</span>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right: Auto/Manual Mode + Filters + Recent Runs -->
+      <div class="stack">
+        <section class="card" aria-labelledby="modeCardTitle">
+          <div class="card-header">
+            <div>
+              <h2 id="modeCardTitle" class="card-title">โหมดการทำงานและการตั้งค่า</h2>
+              <p class="card-desc">แก้ไข <code>config/groups.json</code> แล้วบันทึกขึ้น GitHub</p>
+            </div>
+            <span id="dirtyBadge" class="badge badge-warn hidden">ยังไม่บันทึก</span>
+          </div>
+
+          <div class="stack" style="gap: 0.85rem;">
+            <label class="toggle-row" for="autoSyncSwitch">
+              <span class="toggle-row-text">
+                <strong>โหมดอัตโนมัติ (Auto Sync)</strong>
+                <span>โหลดทุกรูปและคลิปจากแรกสุด → ล่าสุดทุก 1 ชม.</span>
+              </span>
+              <input id="autoSyncSwitch" type="checkbox" switch />
+            </label>
+
+            <div class="run-row">
+              <div class="run-info">
+                <div class="run-title">สถานะตารางเวลาบน GitHub (Cron)</div>
+                <div class="run-sub" id="workflowStateText">กำลังตรวจสอบ...</div>
+              </div>
+              <button type="button" id="toggleWorkflowBtn" class="btn btn-sm" disabled>
+                สลับเปิด/ปิด
+              </button>
+            </div>
+
+            <fieldset class="mode-fieldset">
+              <legend>วิธีเลือกกลุ่มในโหมดอัตโนมัติ</legend>
+              <div class="mode-choices">
+                <label class="mode-choice">
+                  <input type="radio" name="selectionMode" value="selected" checked />
+                  <span>
+                    <strong>เลือกเฉพาะกลุ่มที่ติ๊ก (<code>selected</code>)</strong><br />
+                    <span class="muted">สำรองเฉพาะกลุ่มที่คุณติ๊กถูกในตารางด้านซ้าย</span>
+                  </span>
+                </label>
+                <label class="mode-choice">
+                  <input type="radio" name="selectionMode" value="all_groups" />
+                  <span>
+                    <strong>เอาทุกกลุ่ม ยกเว้นกลุ่มที่ติ๊ก (<code>all_groups</code>)</strong><br />
+                    <span class="muted">สำรองทุกกลุ่มอัตโนมัติ — กลุ่มที่ติ๊กจะถูกยกเว้นไม่โหลด</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <details class="collapsible">
+              <summary>
+                <span>ตัวกรองเสริมและงบโควต้า GitHub</span>
+                <span class="muted">ไม่บังคับ</span>
+              </summary>
+              <div class="stack" style="gap: 0.75rem; margin-top: 0.8rem;">
+                <div class="field">
+                  <label for="sinceDateInput">เริ่มโหลดตั้งแต่วันที่ (<code>YYYY-MM-DD</code>)</label>
+                  <input id="sinceDateInput" class="input" type="date" />
+                  <span class="field-hint">เว้นว่าง = โหลดย้อนหลังทั้งหมดตั้งแต่ข้อความแรกสุด</span>
+                </div>
+                <div class="field">
+                  <label for="maxSizeInput">ขนาดไฟล์สูงสุดต่อคลิป (MB)</label>
+                  <input id="maxSizeInput" class="input" type="number" min="1" step="1" placeholder="เว้นว่าง = ไม่จำกัด (Drive 5 TB)" />
+                </div>
+                <label class="check-label">
+                  <input id="docMediaChk" type="checkbox" checked />
+                  <span>รวมรูป/วิดีโอที่ส่งแบบไฟล์เอกสารไม่บีบอัด</span>
+                </label>
+                <div class="form-row form-row-2">
+                  <div class="field">
+                    <label for="monthlyBudgetInput">งบนาที/เดือน</label>
+                    <input id="monthlyBudgetInput" class="input" type="number" min="60" max="5000" value="1700" />
+                  </div>
+                  <div class="field">
+                    <label for="dailyCapInput">เพดานโหลด/วัน (นาที)</label>
+                    <input id="dailyCapInput" class="input" type="number" min="5" max="600" value="45" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="timezoneInput">เขตเวลาโฟลเดอร์ (IANA Timezone)</label>
+                  <input id="timezoneInput" class="input" type="text" value="Asia/Bangkok" />
+                </div>
+              </div>
+            </details>
+
+            <div class="toolbar" style="justify-content: space-between;">
+              <button type="button" id="reloadAllBtn" class="btn btn-sm">รีโหลดข้อมูล</button>
+              <button type="button" id="saveConfigBtn" class="btn btn-primary btn-mobile-full">บันทึกการตั้งค่าขึ้น GitHub</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Workflow Runs -->
+        <section class="card" aria-labelledby="runsTitle">
+          <div class="card-header">
+            <div>
+              <h2 id="runsTitle" class="card-title">ประวัติการรันล่าสุด</h2>
+              <p class="card-desc" id="runsSubtitle">อัปเดตอัตโนมัติทุก 10 วินาทีขณะกำลังทำงาน</p>
+            </div>
+            <button type="button" id="refreshRunsBtn" class="btn btn-sm">รีเฟรช</button>
+          </div>
+          <div id="runsContainer" class="runs-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      หน้าเว็บนี้ทำงานในเบราว์เซอร์ของคุณ 100% ไม่มีการส่ง Token หรือข้อมูลกลุ่มไปยังเซิร์ฟเวอร์ภายนอกนอกจาก <code>api.github.com</code>
+    </p>
+  </main>
+
+  <!-- Native Light-Dismiss Token Creation Guide Dialog -->
+  <dialog id="tokenGuideDialog" closedby="any" aria-labelledby="tokenGuideTitle">
+    <div class="dialog-header">
+      <div>
+        <h2 id="tokenGuideTitle" class="card-title">วิธีสร้าง GitHub Fine-grained Token (จำกัดสิทธิ์ปลอดภัย)</h2>
+        <p class="card-desc">ใช้เวลาสร้างประมาณ 1 นาที และจำกัดให้เข้าถึงได้แค่ Repo นี้เท่านั้น</p>
+      </div>
+      <button type="button" id="closeTokenGuideTopBtn" class="btn btn-icon btn-sm" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+
+    <ol class="guide-steps">
+      <li>กดปุ่มด้านล่างเพื่อเปิดหน้าสร้าง Fine-grained Token บน GitHub</li>
+      <li>ตั้งชื่อ Token (เช่น <code>tg-drive-panel</code>) และเลือกวันหมดอายุตามต้องการ</li>
+      <li>หัวข้อ <strong>Repository access</strong> เลือก <strong>Only select repositories</strong> → เลือกเฉพาะ <code>telegram-drive-sync</code></li>
+      <li>หัวข้อ <strong>Repository permissions</strong> เปิดเพียง <strong>2 สิทธิ์</strong>:
+        <ul>
+          <li><strong>Contents:</strong> <code>Read and write</code> (อ่าน/บันทึก <code>config/groups.json</code> และอ่านรายชื่อกลุ่ม)</li>
+          <li><strong>Actions:</strong> <code>Read and write</code> (กดรัน workflow, ดูสถานะ และเปิด/ปิดตารางเวลา)</li>
+        </ul>
+      </li>
+      <li>กด <strong>Generate token</strong> แล้วคัดลอกค่า <code>github_pat_...</code> มาวางในช่องเชื่อมต่อ</li>
+    </ol>
+
+    <div class="dialog-footer">
+      <a
+        class="btn btn-primary"
+        href="https://github.com/settings/personal-access-tokens/new"
+        target="_blank"
+        rel="noopener noreferrer"
+      >เปิดหน้าสร้าง Token บน GitHub ↗</a>
+      <button type="button" id="closeTokenGuideBtn" class="btn">ปิด</button>
+    </div>
+  </dialog>
+
+  <script id="panel-core">
+    (function (global) {
+      "use strict";
+
+      const REPO_SEGMENT_RE = /^[A-Za-z0-9_.-]+$/;
+      const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+      function encodeBase64Utf8(text) {
+        const bytes = new TextEncoder().encode(String(text));
+        let binary = "";
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      function decodeBase64Utf8(base64Str) {
+        const clean = String(base64Str || "").replace(/\s+/g, "");
+        const binary = atob(clean);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      }
+
+      function parseRepoInput(raw) {
+        let value = String(raw || "").trim();
+        if (!value) {
+          throw new Error("กรุณากรอกชื่อ Repository เช่น owner/telegram-drive-sync");
+        }
+        if (value.startsWith("http://") || value.startsWith("https://")) {
+          let parsed;
+          try {
+            parsed = new URL(value);
+          } catch (_) {
+            throw new Error("รูปแบบ URL ของ GitHub ไม่ถูกต้อง");
+          }
+          if (parsed.protocol !== "https:" || parsed.hostname.toLowerCase() !== "github.com") {
+            throw new Error("รองรับเฉพาะ URL ของ https://github.com/owner/repo เท่านั้น");
+          }
+          value = parsed.pathname.replace(/^\/+|\/+$/g, "").replace(/\.git$/i, "");
+        }
+        const parts = value.split("/");
+        if (parts.length !== 2) {
+          throw new Error("กรุณากรอก Repository ในรูปแบบ owner/repo");
+        }
+        const [owner, repo] = parts;
+        if (
+          !owner ||
+          !repo ||
+          owner === "." ||
+          owner === ".." ||
+          repo === "." ||
+          repo === ".." ||
+          !REPO_SEGMENT_RE.test(owner) ||
+          !REPO_SEGMENT_RE.test(repo)
+        ) {
+          throw new Error("ชื่อ owner หรือ repo มีอักขระที่ไม่ถูกต้อง");
+        }
+        return { owner, repo, fullName: owner + "/" + repo };
+      }
+
+      function parseOptionalPositiveInt(raw, fieldLabel) {
+        if (raw === null || raw === undefined || String(raw).trim() === "") {
+          return null;
+        }
+        const num = Number(String(raw).trim());
+        if (!Number.isInteger(num) || num <= 0) {
+          throw new Error(fieldLabel + " ต้องเป็นจำนวนเต็มบวก");
+        }
+        return num;
+      }
+
+      function validateSinceDate(raw) {
+        if (raw === null || raw === undefined || String(raw).trim() === "") {
+          return null;
+        }
+        const str = String(raw).trim();
+        if (!ISO_DATE_RE.test(str)) {
+          throw new Error("วันที่เริ่มต้น (since_date) ต้องอยู่ในรูปแบบ YYYY-MM-DD");
+        }
+        const [y, m, d] = str.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        if (
+          dt.getUTCFullYear() !== y ||
+          dt.getUTCMonth() !== m - 1 ||
+          dt.getUTCDate() !== d
+        ) {
+          throw new Error("วันที่เริ่มต้น (since_date) ไม่ใช่วันที่ที่มีอยู่จริง");
+        }
+        return str;
+      }
+
+      function normalizeIntArray(ids) {
+        const out = [];
+        const seen = new Set();
+        for (const item of ids || []) {
+          const n = Number(item);
+          if (Number.isSafeInteger(n) && !seen.has(n)) {
+            seen.add(n);
+            out.push(n);
+          }
+        }
+        return out;
+      }
+
+      function mergeConfigUpdate(baseConfig, updates) {
+        const base = Object.assign({}, baseConfig || {});
+        const mode = updates.mode === "all_groups" ? "all_groups" : "selected";
+        const sinceDate = validateSinceDate(updates.since_date);
+        const maxFileSizeMb = parseOptionalPositiveInt(
+          updates.max_file_size_mb,
+          "ขนาดไฟล์สูงสุด (MB)"
+        );
+        const monthlyBudget =
+          parseOptionalPositiveInt(updates.monthly_minutes_budget, "งบนาที/เดือน") ??
+          (typeof base.monthly_minutes_budget === "number" ? base.monthly_minutes_budget : 1700);
+        const dailyCap =
+          parseOptionalPositiveInt(updates.daily_minutes_cap, "เพดานโหลด/วัน") ??
+          (typeof base.daily_minutes_cap === "number" ? base.daily_minutes_cap : 45);
+        const tz = String(updates.timezone || base.timezone || "Asia/Bangkok").trim();
+        if (!tz) {
+          throw new Error("กรุณากรอกเขตเวลา (เช่น Asia/Bangkok)");
+        }
+        try {
+          new Intl.DateTimeFormat("en-US", { timeZone: tz });
+        } catch (_) {
+          throw new Error("เขตเวลา (timezone) '" + tz + "' ไม่ถูกต้อง (ตัวอย่าง: Asia/Bangkok, UTC)");
+        }
+
+        const next = Object.assign({}, base, {
+          auto_sync: Boolean(updates.auto_sync),
+          mode,
+          include: normalizeIntArray(updates.selectedIds),
+          exclude: normalizeIntArray(updates.excludedIds),
+          timezone: tz,
+          since_date: sinceDate,
+          max_file_size_mb: maxFileSizeMb,
+          document_media:
+            typeof updates.document_media === "boolean"
+              ? updates.document_media
+              : base.document_media !== false,
+          monthly_minutes_budget: monthlyBudget,
+          daily_minutes_cap: dailyCap,
+        });
+        return next;
+      }
+
+      function sanitizeCatalogGroups(rawGroups) {
+        if (!Array.isArray(rawGroups)) return [];
+        const out = [];
+        const seen = new Set();
+        for (const item of rawGroups) {
+          if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+          const gid = Number(item.group_id);
+          if (!Number.isSafeInteger(gid) || seen.has(gid)) continue;
+          seen.add(gid);
+          const syncedCount = Number(item.synced_files_count);
+          const lastId = Number(item.last_synced_id);
+          out.push({
+            group_id: gid,
+            title: typeof item.title === "string" && item.title.trim() ? item.title : "Group " + gid,
+            chat_type: typeof item.chat_type === "string" && item.chat_type ? item.chat_type : "group",
+            is_forum: Boolean(item.is_forum),
+            selected: Boolean(item.selected),
+            synced_files_count: Number.isFinite(syncedCount) && syncedCount >= 0 ? syncedCount : 0,
+            last_synced_id: Number.isFinite(lastId) && lastId >= 0 ? lastId : 0,
+            caught_up: Boolean(item.caught_up),
+          });
+        }
+        return out;
+      }
+
+      function filterGroups(groups, opts) {
+        const query = String((opts && opts.query) || "").trim().toLowerCase();
+        const filter = (opts && opts.filter) || "all";
+        const checkedSet = (opts && opts.checkedSet) || new Set();
+        return (groups || []).filter((g) => {
+          const idStr = String(g.group_id);
+          const titleStr = String(g.title || "").toLowerCase();
+          if (query && !titleStr.includes(query) && !idStr.includes(query)) {
+            return false;
+          }
+          if (filter === "selected" && !checkedSet.has(Number(g.group_id))) {
+            return false;
+          }
+          if (filter === "forum" && !g.is_forum) {
+            return false;
+          }
+          if (filter === "incomplete" && Boolean(g.caught_up)) {
+            return false;
+          }
+          return true;
+        });
+      }
+
+      function sanitizeGitHubUrl(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== "string") {
+          return null;
+        }
+        try {
+          const u = new URL(rawUrl);
+          if (u.protocol === "https:" && u.hostname.toLowerCase() === "github.com") {
+            return u.toString();
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function buildSyncDispatchInputs(opts) {
+        const ids = normalizeIntArray(opts && opts.groupIds);
+        const order = opts && opts.order === "newest_first" ? "newest_first" : "oldest_first";
+        return {
+          group_ids: ids.join(","),
+          order,
+          dry_run: opts && opts.dryRun ? "true" : "false",
+          ignore_budget: opts && opts.ignoreBudget === false ? "false" : "true",
+        };
+      }
+
+      const ACTIVE_RUN_STATUSES = new Set([
+        "queued",
+        "waiting",
+        "pending",
+        "requested",
+        "in_progress",
+      ]);
+
+      function isRunActive(run) {
+        return Boolean(run && ACTIVE_RUN_STATUSES.has(String(run.status || "")));
+      }
+
+      function mapRunStatus(run) {
+        const status = String((run && run.status) || "");
+        const conclusion = String((run && run.conclusion) || "");
+        if (
+          status === "queued" ||
+          status === "waiting" ||
+          status === "pending" ||
+          status === "requested"
+        ) {
+          return { text: "รอคิว", cls: "badge-warn" };
+        }
+        if (status === "in_progress") {
+          return { text: "กำลังทำงาน...", cls: "badge-accent" };
+        }
+        if (conclusion === "success") {
+          return { text: "สำเร็จ", cls: "badge-success" };
+        }
+        if (conclusion === "cancelled") {
+          return { text: "ยกเลิก", cls: "badge-neutral" };
+        }
+        if (conclusion === "skipped" || conclusion === "neutral") {
+          return { text: "ข้าม", cls: "badge-neutral" };
+        }
+        return { text: "ล้มเหลว", cls: "badge-danger" };
+      }
+
+      function formatRunDuration(startedAtIso, updatedAtIso) {
+        if (!startedAtIso || !updatedAtIso) return "";
+        const startMs = new Date(startedAtIso).getTime();
+        const endMs = new Date(updatedAtIso).getTime();
+        if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs < startMs) return "";
+        const totalSec = Math.max(1, Math.round((endMs - startMs) / 1000));
+        if (totalSec < 60) {
+          return totalSec + " วินาที";
+        }
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return secs > 0 ? mins + " นาที " + secs + " วิ" : mins + " นาที";
+      }
+
+      function filterPanelRuns(runs) {
+        return (runs || []).filter((r) => {
+          const p = String((r && r.path) || "");
+          return p.endsWith("/sync.yml") || p.endsWith("/list-groups.yml");
+        });
+      }
+
+      function evaluateCatalogRefreshState(runs, meta) {
+        const timeoutMs = (meta && meta.timeoutMs) || 10 * 60 * 1000;
+        const startedAtMs = (meta && meta.startedAtMs) || 0;
+        const nowMs = (meta && meta.nowMs) || Date.now();
+        const lastKnownRunId = meta ? meta.lastKnownRunId : null;
+
+        const listRuns = (runs || []).filter((r) =>
+          String((r && r.path) || "").endsWith("/list-groups.yml")
+        );
+        const newerRun = listRuns.find((r) => r.id !== lastKnownRunId);
+        if (!newerRun) {
+          if (nowMs - startedAtMs >= timeoutMs) {
+            return { state: "timeout", run: null };
+          }
+          return { state: "waiting", run: null };
+        }
+        if (isRunActive(newerRun) || String(newerRun.status || "") !== "completed") {
+          if (nowMs - startedAtMs >= timeoutMs) {
+            return { state: "timeout", run: newerRun };
+          }
+          return { state: "waiting", run: newerRun };
+        }
+        if (newerRun.conclusion === "success") {
+          return { state: "ready", run: newerRun };
+        }
+        return { state: "failed", run: newerRun };
+      }
+
+      function canDispatchManualSync(opts) {
+        const wfState = (opts && opts.workflowState) || "active";
+        if (wfState !== "active") {
+          return { ok: false, reason: "workflow_disabled" };
+        }
+        const mode = (opts && opts.mode) || "selected";
+        const selectedCount = Number((opts && opts.selectedCount) || 0);
+        const dirty = Boolean(opts && opts.dirty);
+        const reliesOnSavedConfig = mode === "all_groups" || selectedCount === 0;
+        if (dirty && reliesOnSavedConfig) {
+          return { ok: false, reason: "unsaved_config" };
+        }
+        return { ok: true, reason: null };
+      }
+
+      function formatThaiDateTime(isoString) {
+        if (!isoString) return "-";
+        const dt = new Date(isoString);
+        if (Number.isNaN(dt.getTime())) return "-";
+        try {
+          return new Intl.DateTimeFormat("th-TH", {
+            timeZone: "Asia/Bangkok",
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(dt);
+        } catch (_) {
+          return dt.toISOString();
+        }
+      }
+
+      function describeApiError(status, detail, tokenToMask) {
+        let safeDetail = String(detail || "");
+        if (tokenToMask && safeDetail.includes(tokenToMask)) {
+          safeDetail = safeDetail.split(tokenToMask).join("[REDACTED]");
+        }
+        if (status === 401) {
+          return "Token ไม่ถูกต้องหรือหมดอายุแล้ว (HTTP 401) กรุณาสร้าง Fine-grained Token ใหม่";
+        }
+        if (status === 403) {
+          return "Token ไม่มีสิทธิ์เพียงพอ (HTTP 403) กรุณาตรวจว่าเปิดสิทธิ์ Contents และ Actions แบบ Read & Write เฉพาะ Repo นี้แล้ว";
+        }
+        if (status === 404) {
+          return "ไม่พบ Repository หรือไฟล์ที่ร้องขอ (HTTP 404) ตรวจชื่อ owner/repo และสิทธิ์เข้าถึง Repo ของ Token";
+        }
+        if (status === 409) {
+          return "ไฟล์ config/groups.json บน GitHub มีการเปลี่ยนแปลงระหว่างทาง (HTTP 409) กรุณากด 'รีโหลดข้อมูล' แล้วลองบันทึกใหม่";
+        }
+        if (status === 422) {
+          return "ข้อมูลที่ส่งไปไม่ถูกต้องตามรูปแบบ GitHub (HTTP 422): " + safeDetail;
+        }
+        return "เชื่อมต่อ GitHub ไม่สำเร็จ (HTTP " + status + ")" + (safeDetail ? ": " + safeDetail : "");
+      }
+
+      global.TgDrivePanelCore = {
+        encodeBase64Utf8,
+        decodeBase64Utf8,
+        parseRepoInput,
+        parseOptionalPositiveInt,
+        validateSinceDate,
+        normalizeIntArray,
+        mergeConfigUpdate,
+        sanitizeCatalogGroups,
+        filterGroups,
+        sanitizeGitHubUrl,
+        buildSyncDispatchInputs,
+        isRunActive,
+        mapRunStatus,
+        formatRunDuration,
+        filterPanelRuns,
+        evaluateCatalogRefreshState,
+        canDispatchManualSync,
+        formatThaiDateTime,
+        describeApiError,
+      };
+    })(window);
+  </script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const Core = window.TgDrivePanelCore;
+      const TOKEN_KEY = "tg_drive_panel_token";
+      const REPO_KEY = "tg_drive_panel_repo";
+      const CHECKLIST_PREFIX = "tg_drive_panel_checklist_";
+
+      // Switch fallback detection (for browsers without native <input type="checkbox" switch>)
+      if (!("switch" in HTMLInputElement.prototype)) {
+        document.documentElement.classList.add("switch-fallback");
+      }
+
+      // Light-dismiss fallback for <dialog closedby="any"> (Safari)
+      const tokenDialog = document.getElementById("tokenGuideDialog");
+      if (tokenDialog && !("closedBy" in HTMLDialogElement.prototype)) {
+        tokenDialog.addEventListener("click", (event) => {
+          if (event.target !== tokenDialog) return;
+          const rect = tokenDialog.getBoundingClientRect();
+          const inside =
+            rect.top <= event.clientY &&
+            event.clientY <= rect.top + rect.height &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.left + rect.width;
+          if (!inside) tokenDialog.close();
+        });
+      }
+
+      // Two-state color-scheme toggle (Modern Web Guidance)
+      const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+      const osDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getStoredScheme() {
+        try {
+          const val = localStorage.getItem("color-scheme");
+          return val === "light" || val === "dark" ? val : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function applySchemeMeta(stored) {
+        schemeMeta.content = stored || "light dark";
+      }
+
+      function toggleColorScheme() {
+        const stored = getStoredScheme();
+        const osScheme = osDarkQuery.matches ? "dark" : "light";
+        const currentRendered = stored || osScheme;
+        const target = currentRendered === "dark" ? "light" : "dark";
+        let nextStored = null;
+        if (target !== osScheme) {
+          nextStored = target;
+          try {
+            localStorage.setItem("color-scheme", target);
+          } catch (_) {}
+        } else {
+          try {
+            localStorage.removeItem("color-scheme");
+          } catch (_) {}
+        }
+        applySchemeMeta(nextStored);
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          applySchemeMeta(getStoredScheme());
+        }
+      });
+
+      // Application State
+      const state = {
+        connected: false,
+        repo: {
+          owner: "kumphotcharadanai-alt",
+          repo: "telegram-drive-sync",
+          fullName: "kumphotcharadanai-alt/telegram-drive-sync",
+        },
+        defaultBranch: "main",
+        token: "",
+        configSha: null,
+        config: {
+          auto_sync: false,
+          mode: "selected",
+          include: [],
+          exclude: [],
+          timezone: "Asia/Bangkok",
+          since_date: null,
+          max_file_size_mb: null,
+          document_media: true,
+          monthly_minutes_budget: 1700,
+          daily_minutes_cap: 45,
+        },
+        selectedIds: new Set(),
+        excludedIds: new Set(),
+        catalogGroups: [],
+        catalogUpdatedAt: null,
+        searchQuery: "",
+        activeFilter: "all",
+        dirty: false,
+        syncWorkflow: null,
+        runs: [],
+        pollTimer: null,
+        pendingTimers: new Set(),
+        catalogRefreshMeta: null,
+      };
+
+      // DOM References
+      const els = {
+        repoSubtitle: document.getElementById("repoSubtitle"),
+        connStatusBadge: document.getElementById("connStatusBadge"),
+        themeToggleBtn: document.getElementById("themeToggleBtn"),
+        disconnectBtn: document.getElementById("disconnectBtn"),
+        statusBanner: document.getElementById("statusBanner"),
+        statusBannerText: document.getElementById("statusBannerText"),
+        statusBannerAction: document.getElementById("statusBannerAction"),
+        connectCard: document.getElementById("connectCard"),
+        connectForm: document.getElementById("connectForm"),
+        repoInput: document.getElementById("repoInput"),
+        tokenInput: document.getElementById("tokenInput"),
+        rememberTokenChk: document.getElementById("rememberTokenChk"),
+        connectSubmitBtn: document.getElementById("connectSubmitBtn"),
+        openTokenGuideBtn: document.getElementById("openTokenGuideBtn"),
+        closeTokenGuideBtn: document.getElementById("closeTokenGuideBtn"),
+        closeTokenGuideTopBtn: document.getElementById("closeTokenGuideTopBtn"),
+        checklistItems: document.getElementById("checklistItems"),
+        checklistProgress: document.getElementById("checklistProgress"),
+        openSecretsLink: document.getElementById("openSecretsLink"),
+        workspaceSection: document.getElementById("workspaceSection"),
+        groupsModeHint: document.getElementById("groupsModeHint"),
+        refreshGroupsBtn: document.getElementById("refreshGroupsBtn"),
+        importCatalogBtn: document.getElementById("importCatalogBtn"),
+        importCatalogInput: document.getElementById("importCatalogInput"),
+        groupSearchInput: document.getElementById("groupSearchInput"),
+        selectVisibleBtn: document.getElementById("selectVisibleBtn"),
+        clearSelectionBtn: document.getElementById("clearSelectionBtn"),
+        groupsListContainer: document.getElementById("groupsListContainer"),
+        manualSelectionSummary: document.getElementById("manualSelectionSummary"),
+        checkedCountBadge: document.getElementById("checkedCountBadge"),
+        manualOrderSelect: document.getElementById("manualOrderSelect"),
+        manualDryRunChk: document.getElementById("manualDryRunChk"),
+        manualIgnoreBudgetChk: document.getElementById("manualIgnoreBudgetChk"),
+        triggerSyncBtn: document.getElementById("triggerSyncBtn"),
+        dirtyBadge: document.getElementById("dirtyBadge"),
+        autoSyncSwitch: document.getElementById("autoSyncSwitch"),
+        workflowStateText: document.getElementById("workflowStateText"),
+        toggleWorkflowBtn: document.getElementById("toggleWorkflowBtn"),
+        sinceDateInput: document.getElementById("sinceDateInput"),
+        maxSizeInput: document.getElementById("maxSizeInput"),
+        docMediaChk: document.getElementById("docMediaChk"),
+        monthlyBudgetInput: document.getElementById("monthlyBudgetInput"),
+        dailyCapInput: document.getElementById("dailyCapInput"),
+        timezoneInput: document.getElementById("timezoneInput"),
+        reloadAllBtn: document.getElementById("reloadAllBtn"),
+        saveConfigBtn: document.getElementById("saveConfigBtn"),
+        runsSubtitle: document.getElementById("runsSubtitle"),
+        refreshRunsBtn: document.getElementById("refreshRunsBtn"),
+        runsContainer: document.getElementById("runsContainer"),
+      };
+
+      // Status Banner
+      function showStatus(kind, message, actionLabel, actionHandler) {
+        const urgent = kind === "danger" || kind === "warn";
+        els.statusBanner.setAttribute("role", urgent ? "alert" : "status");
+        els.statusBanner.setAttribute("aria-live", urgent ? "assertive" : "polite");
+        els.statusBanner.className = "banner banner-" + kind;
+        els.statusBannerText.textContent = message;
+        if (actionLabel && typeof actionHandler === "function") {
+          els.statusBannerAction.textContent = actionLabel;
+          els.statusBannerAction.classList.remove("hidden");
+          els.statusBannerAction.onclick = actionHandler;
+        } else {
+          els.statusBannerAction.classList.add("hidden");
+          els.statusBannerAction.onclick = null;
+        }
+        const rect = els.statusBanner.getBoundingClientRect();
+        if (rect.top < 64 || rect.bottom > window.innerHeight) {
+          els.statusBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      function hideStatus() {
+        els.statusBanner.classList.add("hidden");
+      }
+
+      function setDirty(isDirty) {
+        state.dirty = isDirty;
+        els.dirtyBadge.classList.toggle("hidden", !isDirty);
+      }
+
+      // GitHub REST API Client (sends PAT strictly to https://api.github.com; bypasses 60s HTTP cache)
+      async function ghRequest(path, options) {
+        const opts = options || {};
+        const url = "https://api.github.com" + path;
+        const headers = {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          Authorization: "Bearer " + state.token,
+        };
+        if (opts.body !== undefined) {
+          headers["Content-Type"] = "application/json";
+        }
+        const resp = await fetch(url, {
+          method: opts.method || "GET",
+          headers,
+          body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+          cache: "no-store",
+        });
+        if (resp.status === 204) {
+          return null;
+        }
+        let payload = null;
+        const text = await resp.text();
+        if (text) {
+          try {
+            payload = JSON.parse(text);
+          } catch (_) {
+            payload = { message: text };
+          }
+        }
+        if (!resp.ok) {
+          const err = new Error(
+            Core.describeApiError(resp.status, payload && payload.message, state.token)
+          );
+          err.status = resp.status;
+          throw err;
+        }
+        return payload;
+      }
+
+      function repoApiBase() {
+        return (
+          "/repos/" +
+          encodeURIComponent(state.repo.owner) +
+          "/" +
+          encodeURIComponent(state.repo.repo)
+        );
+      }
+
+      // Storage Helpers
+      function saveSessionCredentials(repoFull, token, remember) {
+        try {
+          localStorage.setItem(REPO_KEY, repoFull);
+          if (remember) {
+            localStorage.setItem(TOKEN_KEY, token);
+            sessionStorage.removeItem(TOKEN_KEY);
+          } else {
+            sessionStorage.setItem(TOKEN_KEY, token);
+            localStorage.removeItem(TOKEN_KEY);
+          }
+        } catch (_) {}
+      }
+
+      function clearSessionCredentials() {
+        try {
+          sessionStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(TOKEN_KEY);
+        } catch (_) {}
+      }
+
+      function restoreCredentials() {
+        try {
+          const savedRepo = localStorage.getItem(REPO_KEY);
+          if (savedRepo) els.repoInput.value = savedRepo;
+          const localTok = localStorage.getItem(TOKEN_KEY);
+          const sessTok = sessionStorage.getItem(TOKEN_KEY);
+          if (localTok) {
+            els.tokenInput.value = localTok;
+            els.rememberTokenChk.checked = true;
+            return true;
+          }
+          if (sessTok) {
+            els.tokenInput.value = sessTok;
+            els.rememberTokenChk.checked = false;
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      // Checklist Persistence
+      function checklistStorageKey() {
+        return CHECKLIST_PREFIX + state.repo.fullName;
+      }
+
+      function updateSecretsLink() {
+        const safe = Core.sanitizeGitHubUrl(
+          "https://github.com/" + state.repo.fullName + "/settings/secrets/actions"
+        );
+        if (safe) els.openSecretsLink.href = safe;
+      }
+
+      function loadChecklistState() {
+        let saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem(checklistStorageKey()) || "{}") || {};
+        } catch (_) {}
+        const boxes = els.checklistItems.querySelectorAll('input[type="checkbox"][data-secret]');
+        let done = 0;
+        boxes.forEach((box) => {
+          const checked = Boolean(saved[box.dataset.secret]);
+          box.checked = checked;
+          if (checked) done++;
+        });
+        els.checklistProgress.textContent = done + " / " + boxes.length;
+        els.checklistProgress.className =
+          "badge " + (done === boxes.length ? "badge-success" : "badge-neutral");
+        if (done === boxes.length) {
+          document.getElementById("setupChecklist").open = false;
+        }
+      }
+
+      function saveChecklistState() {
+        const boxes = els.checklistItems.querySelectorAll('input[type="checkbox"][data-secret]');
+        const data = {};
+        let done = 0;
+        boxes.forEach((box) => {
+          data[box.dataset.secret] = box.checked;
+          if (box.checked) done++;
+        });
+        try {
+          localStorage.setItem(checklistStorageKey(), JSON.stringify(data));
+        } catch (_) {}
+        els.checklistProgress.textContent = done + " / " + boxes.length;
+        els.checklistProgress.className =
+          "badge " + (done === boxes.length ? "badge-success" : "badge-neutral");
+      }
+
+      // Active Checkbox Set depends on current selection mode
+      function activeCheckedSet() {
+        return getSelectedModeValue() === "all_groups" ? state.excludedIds : state.selectedIds;
+      }
+
+      function getSelectedModeValue() {
+        const checked = document.querySelector('input[name="selectionMode"]:checked');
+        return checked && checked.value === "all_groups" ? "all_groups" : "selected";
+      }
+
+      function getMergedGroups() {
+        const byId = new Map();
+        for (const g of state.catalogGroups) {
+          byId.set(Number(g.group_id), g);
+        }
+        for (const id of [...state.selectedIds, ...state.excludedIds]) {
+          if (!byId.has(id)) {
+            byId.set(id, {
+              group_id: id,
+              title: "กลุ่ม ID " + id + " (ยังไม่ได้ดึงชื่อล่าสุด)",
+              chat_type: "supergroup",
+              is_forum: false,
+              synced_files_count: 0,
+              last_synced_id: 0,
+              caught_up: false,
+            });
+          }
+        }
+        return Array.from(byId.values());
+      }
+
+      function syncModeHints() {
+        const mode = getSelectedModeValue();
+        const set = activeCheckedSet();
+        if (mode === "all_groups") {
+          els.groupsModeHint.textContent =
+            "โหมดทุกกลุ่ม: กลุ่มที่ติ๊กถูกจะถูกยกเว้นไม่โหลด (หากต้องการเลือกโหลดเฉพาะบางกลุ่ม ให้สลับเป็นโหมด 'เลือกเฉพาะกลุ่มที่ติ๊ก')";
+          els.checkedCountBadge.textContent = "ติ๊กยกเว้น " + set.size + " กลุ่ม";
+          els.checkedCountBadge.className = "badge " + (set.size > 0 ? "badge-warn" : "badge-neutral");
+          els.selectVisibleBtn.textContent = "ติ๊กยกเว้นทั้งหมด";
+        } else {
+          els.groupsModeHint.textContent =
+            "ติ๊กเลือกกลุ่มที่ต้องการสำรอง แล้วกดบันทึก (โหมดอัตโนมัติ) หรือกดสั่งโหลดทันทีด้านล่าง";
+          els.checkedCountBadge.textContent = "ติ๊กเลือก " + set.size + " กลุ่ม";
+          els.checkedCountBadge.className = "badge badge-accent";
+          els.selectVisibleBtn.textContent = "เลือกทั้งหมด";
+        }
+
+        const manualIds = Array.from(state.selectedIds);
+        if (mode === "selected" && manualIds.length > 0) {
+          els.manualSelectionSummary.textContent =
+            "จะสั่งโหลดเฉพาะ " + manualIds.length + " กลุ่มที่ติ๊กไว้ด้านบนทันที";
+          els.triggerSyncBtn.textContent =
+            "สั่งโหลด " + manualIds.length + " กลุ่มที่เลือกขึ้น Drive ทันที";
+        } else if (mode === "all_groups") {
+          els.manualSelectionSummary.textContent =
+            "โหมดทุกกลุ่ม: กดโหลดทันทีจะโหลดทุกกลุ่มตาม config/groups.json (ยกเว้น " +
+            state.excludedIds.size +
+            " กลุ่มที่ติ๊ก — ต้องกดบันทึกก่อนหากเพิ่งเปลี่ยนรายการ)";
+          els.triggerSyncBtn.textContent = "สั่งโหลดทุกกลุ่มตามตั้งค่าขึ้น Drive ทันที";
+        } else {
+          els.manualSelectionSummary.textContent =
+            "ยังไม่ได้ติ๊กเลือกกลุ่มเฉพาะ (หากกดโหลดจะใช้ค่าใน config/groups.json)";
+          els.triggerSyncBtn.textContent = "สั่งโหลดตาม config/groups.json ทันที";
+        }
+      }
+
+      // Render Groups List (STRICTLY safe textContent DOM API)
+      function renderGroups() {
+        syncModeHints();
+        const container = els.groupsListContainer;
+        container.replaceChildren();
+
+        const mode = getSelectedModeValue();
+        const checkedSet = activeCheckedSet();
+        const merged = getMergedGroups();
+
+        if (merged.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          const p = document.createElement("p");
+          p.textContent =
+            "ยังไม่มีรายชื่อกลุ่ม — กดปุ่ม 'ดึงรายชื่อกลุ่มใหม่' ด้านบน (ต้องตั้ง 4 Secrets บน GitHub ก่อน) หรือกด 'นำเข้า JSON' จากไฟล์ groups-catalog.json";
+          empty.appendChild(p);
+          container.appendChild(empty);
+          return;
+        }
+
+        const filtered = Core.filterGroups(merged, {
+          query: state.searchQuery,
+          filter: state.activeFilter,
+          mode,
+          checkedSet,
+        });
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "ไม่พบกลุ่มที่ตรงกับคำค้นหาหรือตัวกรองนี้";
+          container.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const group of filtered) {
+          const gid = Number(group.group_id);
+          const isChecked = checkedSet.has(gid);
+          const isExcludeMode = mode === "all_groups";
+
+          const label = document.createElement("label");
+          label.className = "group-item";
+          label.dataset.checked = isChecked && !isExcludeMode ? "true" : "false";
+          label.dataset.excluded = isChecked && isExcludeMode ? "true" : "false";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = isChecked;
+
+          const excludeBadge = document.createElement("span");
+          excludeBadge.className = "badge badge-warn" + (isChecked && isExcludeMode ? "" : " hidden");
+          excludeBadge.textContent = "ยกเว้น";
+
+          checkbox.addEventListener("change", () => {
+            const currentMode = getSelectedModeValue();
+            const excludeNow = currentMode === "all_groups";
+            const targetSet = activeCheckedSet();
+            if (checkbox.checked) {
+              targetSet.add(gid);
+            } else {
+              targetSet.delete(gid);
+            }
+            label.dataset.checked = checkbox.checked && !excludeNow ? "true" : "false";
+            label.dataset.excluded = checkbox.checked && excludeNow ? "true" : "false";
+            excludeBadge.classList.toggle("hidden", !(checkbox.checked && excludeNow));
+            setDirty(true);
+            syncModeHints();
+          });
+
+          const body = document.createElement("div");
+          body.className = "group-body";
+
+          const top = document.createElement("div");
+          top.className = "group-top";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "group-name";
+          nameSpan.textContent = String(group.title || "Group " + gid);
+
+          const topBadges = document.createElement("div");
+          topBadges.className = "toolbar";
+
+          const statusBadge = document.createElement("span");
+          statusBadge.className =
+            "badge " + (group.caught_up ? "badge-success" : "badge-neutral");
+          statusBadge.textContent = group.caught_up ? "ครบแล้ว" : "ยังไม่ครบ";
+
+          topBadges.append(excludeBadge, statusBadge);
+          top.append(nameSpan, topBadges);
+
+          const meta = document.createElement("div");
+          meta.className = "group-meta";
+
+          const idCode = document.createElement("code");
+          idCode.textContent = String(gid);
+          meta.appendChild(idCode);
+
+          const typeBadge = document.createElement("span");
+          typeBadge.className = "badge badge-neutral";
+          typeBadge.textContent = String(group.chat_type || "group");
+          meta.appendChild(typeBadge);
+
+          if (group.is_forum) {
+            const topicBadge = document.createElement("span");
+            topicBadge.className = "badge badge-accent";
+            topicBadge.textContent = "Topics";
+            meta.appendChild(topicBadge);
+          }
+
+          const statsSpan = document.createElement("span");
+          const syncedFiles = Number(group.synced_files_count || 0).toLocaleString("th-TH");
+          const lastId = Number(group.last_synced_id || 0).toLocaleString("th-TH");
+          statsSpan.textContent = "โหลดแล้ว " + syncedFiles + " ไฟล์ · Last ID: " + lastId;
+          meta.appendChild(statsSpan);
+
+          body.append(top, meta);
+          label.append(checkbox, body);
+          frag.appendChild(label);
+        }
+
+        container.appendChild(frag);
+      }
+
+      // Render Config Form from state.config
+      function renderConfigForm() {
+        const cfg = state.config;
+        els.autoSyncSwitch.checked = Boolean(cfg.auto_sync);
+        const modeVal = cfg.mode === "all_groups" ? "all_groups" : "selected";
+        document.querySelectorAll('input[name="selectionMode"]').forEach((r) => {
+          r.checked = r.value === modeVal;
+        });
+        els.sinceDateInput.value = cfg.since_date || "";
+        els.maxSizeInput.value =
+          cfg.max_file_size_mb !== null && cfg.max_file_size_mb !== undefined
+            ? String(cfg.max_file_size_mb)
+            : "";
+        els.docMediaChk.checked = cfg.document_media !== false;
+        els.monthlyBudgetInput.value = String(cfg.monthly_minutes_budget || 1700);
+        els.dailyCapInput.value = String(cfg.daily_minutes_cap || 45);
+        els.timezoneInput.value = String(cfg.timezone || "Asia/Bangkok");
+        syncModeHints();
+      }
+
+      // Render Workflow Enabled/Disabled Status
+      function renderWorkflowStatus() {
+        const wf = state.syncWorkflow;
+        if (!wf) {
+          els.workflowStateText.textContent = "ไม่พบไฟล์ sync.yml";
+          els.toggleWorkflowBtn.disabled = true;
+          return;
+        }
+        const isActive = wf.state === "active";
+        els.workflowStateText.textContent = isActive
+          ? "เปิดอยู่ (Active — รองรับทั้ง Cron และปุ่มสั่งโหลดเอง)"
+          : "ปิดอยู่ (Disabled — ประหยัดนาทีฟรี แต่ต้องเปิดก่อนสั่งโหลดเอง)";
+        els.toggleWorkflowBtn.disabled = false;
+        els.toggleWorkflowBtn.textContent = isActive ? "ปิด Workflow (ประหยัดนาที)" : "เปิด Workflow";
+      }
+
+      // Render Runs List (STRICTLY textContent + sanitized GitHub URL)
+      function formatTriggerLabel(eventName) {
+        if (eventName === "schedule") return "อัตโนมัติ (cron)";
+        if (eventName === "workflow_dispatch") return "กดสั่งเอง";
+        return String(eventName || "workflow");
+      }
+
+      function renderRuns() {
+        const container = els.runsContainer;
+        container.replaceChildren();
+        if (!state.runs.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "ยังไม่มีประวัติการรัน sync / list-groups";
+          container.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const run of state.runs.slice(0, 10)) {
+          const row = document.createElement("div");
+          row.className = "run-row";
+
+          const info = document.createElement("div");
+          info.className = "run-info";
+
+          const title = document.createElement("div");
+          title.className = "run-title";
+          title.textContent = String(run.name || "Workflow") + " (#" + run.run_number + ")";
+
+          const sub = document.createElement("div");
+          sub.className = "run-sub";
+          const parts = [
+            formatTriggerLabel(run.event),
+            Core.formatThaiDateTime(run.created_at),
+          ];
+          const durationText = Core.formatRunDuration(
+            run.run_started_at || run.created_at,
+            run.updated_at
+          );
+          if (durationText) {
+            parts.push(durationText);
+          }
+          sub.textContent = parts.join(" · ");
+
+          info.append(title, sub);
+
+          const right = document.createElement("div");
+          right.className = "toolbar";
+
+          const st = Core.mapRunStatus(run);
+          const badge = document.createElement("span");
+          badge.className = "badge " + st.cls;
+          badge.textContent = st.text;
+          right.appendChild(badge);
+
+          const safeUrl = Core.sanitizeGitHubUrl(run.html_url);
+          if (safeUrl) {
+            const link = document.createElement("a");
+            link.className = "btn btn-sm";
+            link.href = safeUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "ดู Log ↗";
+            right.appendChild(link);
+          }
+
+          row.append(info, right);
+          frag.appendChild(row);
+        }
+        container.appendChild(frag);
+      }
+
+      // Polling & delayed-refresh timer management
+      function stopAllTimers() {
+        if (state.pollTimer !== null) {
+          clearTimeout(state.pollTimer);
+          state.pollTimer = null;
+        }
+        for (const id of state.pendingTimers) {
+          clearTimeout(id);
+        }
+        state.pendingTimers.clear();
+      }
+
+      function scheduleDelayedTask(fn, delayMs) {
+        const timerId = setTimeout(async () => {
+          state.pendingTimers.delete(timerId);
+          if (!state.connected) return;
+          try {
+            await fn();
+          } catch (_) {}
+        }, delayMs);
+        state.pendingTimers.add(timerId);
+      }
+
+      function schedulePollingIfNeeded() {
+        if (state.pollTimer !== null) {
+          clearTimeout(state.pollTimer);
+          state.pollTimer = null;
+        }
+        if (!state.connected) return;
+
+        const hasActive = state.runs.some((r) => Core.isRunActive(r));
+        if (hasActive || state.catalogRefreshMeta !== null) {
+          els.runsSubtitle.textContent = "กำลังติดตามสถานะแบบเรียลไทม์ (รีเฟรชทุก 10 วินาที)...";
+          state.pollTimer = setTimeout(async () => {
+            state.pollTimer = null;
+            if (!state.connected) return;
+            try {
+              await loadRunsAndWorkflows();
+              if (!state.connected) return;
+              if (state.catalogRefreshMeta !== null) {
+                const outcome = Core.evaluateCatalogRefreshState(state.runs, {
+                  lastKnownRunId: state.catalogRefreshMeta.lastKnownRunId,
+                  startedAtMs: state.catalogRefreshMeta.startedAtMs,
+                  nowMs: Date.now(),
+                });
+                if (outcome.state === "ready") {
+                  state.catalogRefreshMeta = null;
+                  await loadCatalogFromRepo();
+                  if (!state.connected) return;
+                  renderGroups();
+                  showStatus("success", "อัปเดตรายชื่อกลุ่มล่าสุดจาก Telegram เรียบร้อยแล้ว");
+                } else if (outcome.state === "failed") {
+                  state.catalogRefreshMeta = null;
+                  const conclusion = (outcome.run && outcome.run.conclusion) || "failed";
+                  showStatus(
+                    "danger",
+                    "งานดึงรายชื่อกลุ่มไม่สำเร็จ (" +
+                      conclusion +
+                      ") กรุณาตรวจ 4 Secrets บน GitHub หรือกดดู Log ด้านขวาล่าง"
+                  );
+                } else if (outcome.state === "timeout") {
+                  state.catalogRefreshMeta = null;
+                  showStatus(
+                    "warn",
+                    "รอนานเกิน 10 นาทีแต่ยังไม่พบผลลัพธ์จาก List Telegram Groups กรุณากด 'รีเฟรช' เพื่อตรวจสอบ"
+                  );
+                }
+              }
+            } catch (_) {}
+            schedulePollingIfNeeded();
+          }, 10000);
+        } else {
+          els.runsSubtitle.textContent = "อัปเดตอัตโนมัติทุก 10 วินาทีขณะกำลังทำงาน";
+        }
+      }
+
+      // Loaders
+      async function loadConfigFromRepo() {
+        const res = await ghRequest(
+          repoApiBase() + "/contents/config/groups.json?ref=" + encodeURIComponent(state.defaultBranch)
+        );
+        state.configSha = res.sha;
+        const parsed = JSON.parse(Core.decodeBase64Utf8(res.content));
+        state.config = parsed;
+        state.selectedIds = new Set(Core.normalizeIntArray(parsed.include));
+        state.excludedIds = new Set(Core.normalizeIntArray(parsed.exclude));
+        setDirty(false);
+        renderConfigForm();
+      }
+
+      async function loadCatalogFromRepo() {
+        try {
+          const res = await ghRequest(
+            repoApiBase() +
+              "/contents/config/groups-catalog.json?ref=" +
+              encodeURIComponent(state.defaultBranch)
+          );
+          const parsed = JSON.parse(Core.decodeBase64Utf8(res.content));
+          state.catalogGroups = Core.sanitizeCatalogGroups(parsed && parsed.groups);
+        } catch (err) {
+          if (err.status === 404) {
+            state.catalogGroups = [];
+          } else {
+            throw err;
+          }
+        }
+      }
+
+      async function loadRunsAndWorkflows() {
+        const [wfResp, runsResp] = await Promise.all([
+          ghRequest(repoApiBase() + "/actions/workflows"),
+          ghRequest(repoApiBase() + "/actions/runs?per_page=20"),
+        ]);
+        const workflows = (wfResp && wfResp.workflows) || [];
+        state.syncWorkflow =
+          workflows.find((w) => String(w.path || "").endsWith("/sync.yml")) || null;
+        const allRuns = (runsResp && runsResp.workflow_runs) || [];
+        state.runs = Core.filterPanelRuns(allRuns);
+        renderWorkflowStatus();
+        renderRuns();
+      }
+
+      async function connectAndLoadAll(repoRaw, token, remember) {
+        const parsedRepo = Core.parseRepoInput(repoRaw);
+        const cleanToken = String(token || "").trim();
+        if (!cleanToken) {
+          throw new Error("กรุณากรอก GitHub Fine-grained Token");
+        }
+
+        state.repo = parsedRepo;
+        state.token = cleanToken;
+
+        els.connectSubmitBtn.disabled = true;
+        els.connectSubmitBtn.textContent = "กำลังเชื่อมต่อ...";
+        try {
+          const repoMeta = await ghRequest(repoApiBase());
+          state.defaultBranch = (repoMeta && repoMeta.default_branch) || "main";
+
+          // Verify Contents + Actions permissions before persisting credentials!
+          await Promise.all([loadConfigFromRepo(), loadCatalogFromRepo(), loadRunsAndWorkflows()]);
+
+          saveSessionCredentials(parsedRepo.fullName, cleanToken, remember);
+          state.connected = true;
+          updateSecretsLink();
+          loadChecklistState();
+          if (state.catalogGroups.length > 0) {
+            document.getElementById("setupChecklist").open = false;
+          }
+
+          if (repoMeta && repoMeta.private === false) {
+            showStatus(
+              "warn",
+              "คำเตือนความปลอดภัย: Repository นี้ตั้งค่าเป็น Public! แนะนำให้เปลี่ยนเป็น Private ทันทีเพื่อปกป้องรายชื่อกลุ่มและ Log"
+            );
+          } else {
+            hideStatus();
+          }
+
+          els.repoSubtitle.textContent = parsedRepo.fullName + " (" + state.defaultBranch + ")";
+          els.connStatusBadge.textContent = "เชื่อมต่อแล้ว";
+          els.connStatusBadge.className = "badge badge-success";
+          els.disconnectBtn.classList.remove("hidden");
+          els.connectCard.classList.add("hidden");
+          els.workspaceSection.classList.remove("hidden");
+
+          renderGroups();
+          schedulePollingIfNeeded();
+        } catch (err) {
+          state.connected = false;
+          state.token = "";
+          throw err;
+        } finally {
+          els.connectSubmitBtn.disabled = false;
+          els.connectSubmitBtn.textContent = "เชื่อมต่อ GitHub";
+        }
+      }
+
+      function disconnect() {
+        stopAllTimers();
+        clearSessionCredentials();
+        state.connected = false;
+        state.token = "";
+        state.configSha = null;
+        state.catalogRefreshMeta = null;
+        state.catalogGroups = [];
+        state.selectedIds.clear();
+        state.excludedIds.clear();
+        state.syncWorkflow = null;
+        state.runs = [];
+        setDirty(false);
+        els.tokenInput.value = "";
+        els.repoSubtitle.textContent = "จัดการกลุ่ม โหมดอัตโนมัติ และสั่งโหลดขึ้น Drive 5 TB";
+        els.groupsListContainer.replaceChildren();
+        els.runsContainer.replaceChildren();
+        els.connStatusBadge.textContent = "ยังไม่เชื่อมต่อ";
+        els.connStatusBadge.className = "badge badge-neutral";
+        els.disconnectBtn.classList.add("hidden");
+        els.workspaceSection.classList.add("hidden");
+        els.connectCard.classList.remove("hidden");
+        showStatus("info", "ลบ Token และล้างข้อมูลกลุ่มออกจากเบราว์เซอร์เรียบร้อยแล้ว");
+      }
+
+      // Save config/groups.json back to GitHub
+      async function saveConfig() {
+        if (!state.connected) return false;
+        let nextConfig;
+        try {
+          nextConfig = Core.mergeConfigUpdate(state.config, {
+            auto_sync: els.autoSyncSwitch.checked,
+            mode: getSelectedModeValue(),
+            selectedIds: Array.from(state.selectedIds),
+            excludedIds: Array.from(state.excludedIds),
+            since_date: els.sinceDateInput.value,
+            max_file_size_mb: els.maxSizeInput.value,
+            document_media: els.docMediaChk.checked,
+            timezone: els.timezoneInput.value,
+            monthly_minutes_budget: els.monthlyBudgetInput.value,
+            daily_minutes_cap: els.dailyCapInput.value,
+          });
+        } catch (err) {
+          showStatus("danger", err.message);
+          return false;
+        }
+
+        els.saveConfigBtn.disabled = true;
+        els.saveConfigBtn.textContent = "กำลังบันทึก...";
+        try {
+          const pretty = JSON.stringify(nextConfig, null, 2) + "\n";
+          const body = {
+            message: "chore(web): update config/groups.json",
+            content: Core.encodeBase64Utf8(pretty),
+            branch: state.defaultBranch,
+          };
+          if (state.configSha) {
+            body.sha = state.configSha;
+          }
+          const res = await ghRequest(repoApiBase() + "/contents/config/groups.json", {
+            method: "PUT",
+            body,
+          });
+          state.configSha = res && res.content ? res.content.sha : state.configSha;
+          state.config = nextConfig;
+          setDirty(false);
+          showStatus("success", "บันทึก config/groups.json ขึ้น GitHub เรียบร้อยแล้ว");
+          return true;
+        } catch (err) {
+          if (err.status === 409) {
+            showStatus("warn", err.message, "รีโหลดข้อมูล", () => reloadEverything());
+          } else {
+            showStatus("danger", err.message);
+          }
+          return false;
+        } finally {
+          els.saveConfigBtn.disabled = false;
+          els.saveConfigBtn.textContent = "บันทึกการตั้งค่าขึ้น GitHub";
+        }
+      }
+
+      async function triggerListGroups() {
+        if (!state.connected) return;
+        const prevListRun = state.runs.find((r) =>
+          String(r.path || "").endsWith("/list-groups.yml")
+        );
+        const lastKnownRunId = prevListRun ? prevListRun.id : null;
+        els.refreshGroupsBtn.disabled = true;
+        try {
+          await ghRequest(
+            repoApiBase() + "/actions/workflows/list-groups.yml/dispatches",
+            { method: "POST", body: { ref: state.defaultBranch } }
+          );
+          state.catalogRefreshMeta = {
+            lastKnownRunId,
+            startedAtMs: Date.now(),
+          };
+          showStatus(
+            "info",
+            "ส่งคำสั่งดึงรายชื่อกลุ่ม Telegram แล้ว — ระบบจะโหลดตารางใหม่อัตโนมัติทันทีที่ Workflow เสร็จ (~30–60 วินาที)"
+          );
+          scheduleDelayedTask(async () => {
+            await loadRunsAndWorkflows();
+            schedulePollingIfNeeded();
+          }, 2500);
+        } catch (err) {
+          showStatus("danger", err.message);
+        } finally {
+          els.refreshGroupsBtn.disabled = false;
+        }
+      }
+
+      async function triggerManualSync() {
+        if (!state.connected) return;
+        const mode = getSelectedModeValue();
+        const check = Core.canDispatchManualSync({
+          workflowState: state.syncWorkflow ? state.syncWorkflow.state : "active",
+          mode,
+          selectedCount: state.selectedIds.size,
+          dirty: state.dirty,
+        });
+        if (!check.ok) {
+          if (check.reason === "workflow_disabled") {
+            showStatus(
+              "warn",
+              "Workflow sync.yml ถูกปิดอยู่ (Disabled) จึงยังไม่สามารถสั่งโหลดได้ — กดเปิด Workflow ก่อน",
+              "เปิด Workflow",
+              () => toggleSyncWorkflow()
+            );
+            return;
+          }
+          if (check.reason === "unsaved_config") {
+            showStatus(
+              "warn",
+              "คุณมีการแก้ไขรายการกลุ่มหรือการตั้งค่าที่ยังไม่บันทึก — กรุณากดบันทึกขึ้น GitHub ก่อนสั่งโหลด เพื่อไม่ให้ใช้รายการเก่า",
+              "บันทึกการตั้งค่าก่อน",
+              () => saveConfig()
+            );
+            return;
+          }
+        }
+
+        const groupIds = mode === "selected" ? Array.from(state.selectedIds) : [];
+        const inputs = Core.buildSyncDispatchInputs({
+          groupIds,
+          order: els.manualOrderSelect.value,
+          dryRun: els.manualDryRunChk.checked,
+          ignoreBudget: els.manualIgnoreBudgetChk.checked,
+        });
+
+        els.triggerSyncBtn.disabled = true;
+        try {
+          await ghRequest(
+            repoApiBase() + "/actions/workflows/sync.yml/dispatches",
+            {
+              method: "POST",
+              body: { ref: state.defaultBranch, inputs },
+            }
+          );
+          showStatus(
+            "success",
+            "เริ่มงานดาวน์โหลดขึ้น Google Drive แล้ว! ติดตามสถานะได้ในกล่อง 'ประวัติการรันล่าสุด'"
+          );
+          scheduleDelayedTask(async () => {
+            await loadRunsAndWorkflows();
+            schedulePollingIfNeeded();
+          }, 2500);
+        } catch (err) {
+          showStatus("danger", err.message);
+        } finally {
+          els.triggerSyncBtn.disabled = false;
+        }
+      }
+
+      async function toggleSyncWorkflow() {
+        if (!state.connected || !state.syncWorkflow) return;
+        const currentlyActive = state.syncWorkflow.state === "active";
+        const action = currentlyActive ? "disable" : "enable";
+        els.toggleWorkflowBtn.disabled = true;
+        try {
+          await ghRequest(
+            repoApiBase() + "/actions/workflows/sync.yml/" + action,
+            { method: "PUT" }
+          );
+          await loadRunsAndWorkflows();
+          showStatus(
+            "success",
+            currentlyActive
+              ? "ปิดตารางเวลา Workflow เรียบร้อยแล้ว (ประหยัดนาทีฟรี — หากจะกดโหลดเองให้กดเปิดก่อน)"
+              : "เปิดตารางเวลา Workflow เรียบร้อยแล้ว"
+          );
+        } catch (err) {
+          showStatus("danger", err.message);
+        } finally {
+          els.toggleWorkflowBtn.disabled = false;
+        }
+      }
+
+      async function reloadEverything() {
+        if (!state.connected) return;
+        els.reloadAllBtn.disabled = true;
+        try {
+          await Promise.all([loadConfigFromRepo(), loadCatalogFromRepo(), loadRunsAndWorkflows()]);
+          renderGroups();
+          schedulePollingIfNeeded();
+          showStatus("info", "รีโหลดข้อมูลล่าสุดจาก GitHub เรียบร้อยแล้ว");
+        } catch (err) {
+          showStatus("danger", err.message);
+        } finally {
+          els.reloadAllBtn.disabled = false;
+        }
+      }
+
+      // Wire Events
+      els.themeToggleBtn.addEventListener("click", toggleColorScheme);
+      els.disconnectBtn.addEventListener("click", disconnect);
+      els.openTokenGuideBtn.addEventListener("click", () => tokenDialog.showModal());
+      els.closeTokenGuideBtn.addEventListener("click", () => tokenDialog.close());
+      els.closeTokenGuideTopBtn.addEventListener("click", () => tokenDialog.close());
+
+      els.connectForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await connectAndLoadAll(
+            els.repoInput.value,
+            els.tokenInput.value,
+            els.rememberTokenChk.checked
+          );
+        } catch (err) {
+          showStatus("danger", err.message);
+        }
+      });
+
+      els.checklistItems.addEventListener("change", saveChecklistState);
+
+      els.groupSearchInput.addEventListener("input", () => {
+        state.searchQuery = els.groupSearchInput.value;
+        renderGroups();
+      });
+
+      document.querySelectorAll(".chip[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeFilter = btn.dataset.filter;
+          document.querySelectorAll(".chip[data-filter]").forEach((b) => {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          renderGroups();
+        });
+      });
+
+      els.selectVisibleBtn.addEventListener("click", () => {
+        const mode = getSelectedModeValue();
+        const checkedSet = activeCheckedSet();
+        const visible = Core.filterGroups(getMergedGroups(), {
+          query: state.searchQuery,
+          filter: state.activeFilter,
+          mode,
+          checkedSet,
+        });
+        for (const g of visible) {
+          checkedSet.add(Number(g.group_id));
+        }
+        setDirty(true);
+        renderGroups();
+      });
+
+      els.clearSelectionBtn.addEventListener("click", () => {
+        activeCheckedSet().clear();
+        setDirty(true);
+        renderGroups();
+      });
+
+      els.importCatalogBtn.addEventListener("click", () => {
+        els.importCatalogInput.click();
+      });
+
+      els.importCatalogInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (!Array.isArray(parsed.groups)) {
+            throw new Error("ไฟล์ JSON ต้องมีฟิลด์ groups จากคำสั่ง list-groups");
+          }
+          state.catalogGroups = Core.sanitizeCatalogGroups(parsed.groups);
+          renderGroups();
+          showStatus(
+            "success",
+            "นำเข้ารายชื่อ " + state.catalogGroups.length + " กลุ่มเรียบร้อยแล้ว"
+          );
+        } catch (err) {
+          showStatus("danger", "อ่านไฟล์ JSON ไม่สำเร็จ: " + err.message);
+        } finally {
+          els.importCatalogInput.value = "";
+        }
+      });
+
+      document.querySelectorAll('input[name="selectionMode"]').forEach((r) => {
+        r.addEventListener("change", () => {
+          setDirty(true);
+          renderGroups();
+        });
+      });
+
+      for (const inputEl of [
+        els.autoSyncSwitch,
+        els.sinceDateInput,
+        els.maxSizeInput,
+        els.docMediaChk,
+        els.monthlyBudgetInput,
+        els.dailyCapInput,
+        els.timezoneInput,
+      ]) {
+        inputEl.addEventListener("change", () => setDirty(true));
+      }
+
+      els.saveConfigBtn.addEventListener("click", saveConfig);
+      els.reloadAllBtn.addEventListener("click", reloadEverything);
+      els.refreshGroupsBtn.addEventListener("click", triggerListGroups);
+      els.triggerSyncBtn.addEventListener("click", triggerManualSync);
+      els.toggleWorkflowBtn.addEventListener("click", toggleSyncWorkflow);
+      els.refreshRunsBtn.addEventListener("click", async () => {
+        try {
+          await loadRunsAndWorkflows();
+          schedulePollingIfNeeded();
+        } catch (err) {
+          showStatus("danger", err.message);
+        }
+      });
+
+      // Boot: initialize checklist + auto-reconnect if token saved in session/localStorage
+      loadChecklistState();
+      updateSecretsLink();
+      if (restoreCredentials()) {
+        connectAndLoadAll(
+          els.repoInput.value,
+          els.tokenInput.value,
+          els.rememberTokenChk.checked
+        ).catch((err) => {
+          showStatus("danger", err.message);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

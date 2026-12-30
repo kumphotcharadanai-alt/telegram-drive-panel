@@ -2824,10 +2824,7 @@
         });
         els.checklistProgress.textContent = done + " / " + boxes.length;
         els.checklistProgress.className =
-          "badge " + (done === boxes.length ? "badge-success" : "badge-neutral");
-        if (done === boxes.length) {
-          document.getElementById("setupChecklist").open = false;
-        }
+          "badge " + (done === boxes.length ? "badge-warn" : "badge-neutral");
       }
 
       function saveChecklistState() {
@@ -2841,9 +2838,13 @@
         try {
           localStorage.setItem(checklistStorageKey(), JSON.stringify(data));
         } catch (_) {}
+        const verifiedAll =
+          typeof wizState !== "undefined" &&
+          wizState.secretsWritable === true &&
+          done === boxes.length;
         els.checklistProgress.textContent = done + " / " + boxes.length;
         els.checklistProgress.className =
-          "badge " + (done === boxes.length ? "badge-success" : "badge-neutral");
+          "badge " + (verifiedAll ? "badge-success" : done === boxes.length ? "badge-warn" : "badge-neutral");
       }
 
       // Active Checkbox Set depends on current selection mode
@@ -4430,22 +4431,33 @@
 
       function updateStepperUi() {
         const ghDone = Boolean(state.connected);
-        const tgDone =
+        const verified = wizState.secretsWritable === true;
+        const tgChecked =
           isSecretChecked("TG_API_ID") &&
           isSecretChecked("TG_API_HASH") &&
           isSecretChecked("TG_SESSION");
-        const gdDone = isSecretChecked("GDRIVE_OAUTH_JSON");
+        const gdChecked = isSecretChecked("GDRIVE_OAUTH_JSON");
+        const tgDone = verified && tgChecked;
+        const gdDone = verified && gdChecked;
 
         stepBtnGithub.className = "step-pill " + (ghDone ? "is-done" : "is-current");
         stepSubGithub.textContent = ghDone ? "เชื่อมต่อแล้ว ✓" : "วาง Token";
 
         stepBtnTelegram.className =
           "step-pill " + (tgDone ? "is-done" : ghDone ? "is-current" : "");
-        stepSubTelegram.textContent = tgDone ? "พร้อมแล้ว ✓" : "ล็อกอิน OTP";
+        stepSubTelegram.textContent = tgDone
+          ? "พร้อมแล้ว ✓"
+          : ghDone && wizState.secretsWritable === false
+            ? "รอสิทธิ์เช็ก"
+            : "ล็อกอิน OTP";
 
         stepBtnGdrive.className =
           "step-pill " + (gdDone ? "is-done" : ghDone && tgDone ? "is-current" : "");
-        stepSubGdrive.textContent = gdDone ? "พร้อมแล้ว ✓" : "เชื่อม Google";
+        stepSubGdrive.textContent = gdDone
+          ? "พร้อมแล้ว ✓"
+          : ghDone && wizState.secretsWritable === false
+            ? "รอสิทธิ์เช็ก"
+            : "เชื่อม Google";
       }
 
       stepBtnGithub.addEventListener("click", () => {

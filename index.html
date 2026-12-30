@@ -940,6 +940,112 @@
       color: var(--muted);
       margin-top: 0.5rem;
     }
+
+    /* In-Web Login Wizard */
+    .wizard-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      margin: 0.9rem 0 0.75rem;
+      background: var(--surface-subtle);
+      padding: 0.3rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .wizard-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 40px;
+      padding: 0.45rem 0.6rem;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .wizard-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .wizard-panel {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .wizard-step-box {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .wizard-result-box {
+      border: 1px solid var(--success);
+      background: var(--success-soft);
+      border-radius: 10px;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.88rem;
+    }
+
+    .wizard-note {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .secret-pill {
+      display: inline-block;
+      margin-top: 0.2rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .secret-pill.is-set {
+      color: var(--success);
+    }
+
+    .copy-uri-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .copy-uri-code {
+      flex: 1 1 200px;
+      overflow-wrap: anywhere;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      padding: 0.4rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -1017,42 +1123,220 @@
       </form>
     </section>
 
-    <!-- 2. Setup Checklist (Collapsible) -->
+    <!-- 2. In-Web Login & Setup Wizard (Collapsible) -->
     <details id="setupChecklist" class="collapsible" open>
       <summary>
-        <span>เช็กลิสต์ตั้งค่า 4 Secrets บน GitHub (ทำครั้งเดียวก่อนรันครั้งแรก)</span>
+        <span>ตั้งค่าล็อกอิน Telegram &amp; Google Drive (ทำในหน้าเว็บได้เลย)</span>
         <span id="checklistProgress" class="badge badge-neutral">0 / 4</span>
       </summary>
+
       <p class="muted" style="margin: 0.65rem 0 0;">
-        เพื่อความปลอดภัย GitHub ไม่เปิดให้เว็บอ่านค่า Secrets กลับมาได้ — ติ๊กเช็กเองหลังใส่ครบแล้วที่หน้า GitHub Secrets และอย่าลืมเปลี่ยน Google OAuth Consent Screen เป็น <strong>In production</strong> เพื่อไม่ให้ Token หมดอายุทุก 7 วัน
+        ล็อกอินในหน้านี้ครั้งเดียว ไม่ต้องใช้คอมหรือ Terminal — ระบบจะเข้ารหัสแล้วบันทึก 4 Secrets ลง Private Repo ให้ทันที (หากเปิดสิทธิ์ <strong>Secrets: Read and write</strong> ใน GitHub Token)
       </p>
+
+      <div id="secretsPermNote" class="wizard-note hidden" style="margin-top: 0.6rem;"></div>
+
       <div class="checklist-grid" id="checklistItems">
         <label class="checklist-item">
           <input type="checkbox" data-secret="TG_API_ID" />
-          <span><strong><code>TG_API_ID</code></strong><br /><span class="muted">ตัวเลข API ID จาก my.telegram.org</span></span>
+          <span>
+            <strong><code>TG_API_ID</code></strong><br />
+            <span class="muted">ตัวเลข API ID จาก my.telegram.org</span><br />
+            <span class="secret-pill" data-secret-status="TG_API_ID">ยังไม่ได้ตรวจ</span>
+          </span>
         </label>
         <label class="checklist-item">
           <input type="checkbox" data-secret="TG_API_HASH" />
-          <span><strong><code>TG_API_HASH</code></strong><br /><span class="muted">API Hash จาก my.telegram.org</span></span>
+          <span>
+            <strong><code>TG_API_HASH</code></strong><br />
+            <span class="muted">API Hash จาก my.telegram.org</span><br />
+            <span class="secret-pill" data-secret-status="TG_API_HASH">ยังไม่ได้ตรวจ</span>
+          </span>
         </label>
         <label class="checklist-item">
           <input type="checkbox" data-secret="TG_SESSION" />
-          <span><strong><code>TG_SESSION</code></strong><br /><span class="muted">จากคำสั่ง <code>tg-drive-sync auth-telegram</code></span></span>
+          <span>
+            <strong><code>TG_SESSION</code></strong><br />
+            <span class="muted">ล็อกอิน Telegram ในหน้านี้ด้านล่าง</span><br />
+            <span class="secret-pill" data-secret-status="TG_SESSION">ยังไม่ได้ตรวจ</span>
+          </span>
         </label>
         <label class="checklist-item">
           <input type="checkbox" data-secret="GDRIVE_OAUTH_JSON" />
-          <span><strong><code>GDRIVE_OAUTH_JSON</code></strong><br /><span class="muted">จากคำสั่ง <code>tg-drive-sync auth-gdrive --manual</code> (In production)</span></span>
+          <span>
+            <strong><code>GDRIVE_OAUTH_JSON</code></strong><br />
+            <span class="muted">เชื่อมต่อ Drive 5 TB ด้านล่าง (In production)</span><br />
+            <span class="secret-pill" data-secret-status="GDRIVE_OAUTH_JSON">ยังไม่ได้ตรวจ</span>
+          </span>
         </label>
       </div>
+
+      <!-- Wizard Tabs -->
+      <div class="wizard-tabs" role="tablist" aria-label="ตัวช่วยล็อกอินในหน้าเว็บ">
+        <button
+          type="button"
+          id="tabBtnTelegram"
+          class="wizard-tab"
+          role="tab"
+          aria-selected="true"
+          aria-controls="wizardPanelTelegram"
+        >1. ล็อกอิน Telegram</button>
+        <button
+          type="button"
+          id="tabBtnGdrive"
+          class="wizard-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="wizardPanelGdrive"
+        >2. เชื่อมต่อ Google Drive</button>
+      </div>
+
+      <!-- Tab Panel 1: In-Web Telegram Login -->
+      <div id="wizardPanelTelegram" class="wizard-panel" role="tabpanel" aria-labelledby="tabBtnTelegram">
+        <div class="wizard-note">
+          <strong>ขั้นตอนสั้น ๆ:</strong>
+          1) แตะปุ่มด้านล่างเข้า <code>my.telegram.org</code> → ล็อกอิน → <strong>API development tools</strong> เพื่อคัดลอก <code>api_id</code> และ <code>api_hash</code>
+          2) วางในช่องด้านล่างพร้อมเบอร์โทร แล้วกด <strong>ส่งรหัส OTP</strong> (รหัสจะเด้งเข้าแอป Telegram)
+          <div style="margin-top: 0.45rem;">
+            <a class="btn btn-sm" href="https://my.telegram.org/auth" target="_blank" rel="noopener noreferrer">เปิด my.telegram.org ↗</a>
+          </div>
+        </div>
+
+        <form id="tgLoginForm" class="stack" autocomplete="off">
+          <div class="form-row form-row-2">
+            <div class="field">
+              <label for="tgApiIdInput">Telegram API ID (ตัวเลข)</label>
+              <input id="tgApiIdInput" class="input" type="text" inputmode="numeric" placeholder="เช่น 12345678" required />
+            </div>
+            <div class="field">
+              <label for="tgApiHashInput">Telegram API Hash</label>
+              <input id="tgApiHashInput" class="input" type="password" placeholder="32 ตัวอักษรจาก my.telegram.org" autocomplete="off" spellcheck="false" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="tgPhoneInput">เบอร์โทร Telegram (ใส่ 08... หรือ +66... ได้เลย)</label>
+            <input id="tgPhoneInput" class="input" type="tel" placeholder="เช่น 0812345678 หรือ +66812345678" autocomplete="tel" required />
+          </div>
+          <div class="toolbar">
+            <button type="submit" id="tgSendOtpBtn" class="btn btn-primary btn-mobile-full">ส่งรหัส OTP เข้าแอป Telegram</button>
+            <button type="button" id="tgCancelLoginBtn" class="btn hidden">ยกเลิก</button>
+          </div>
+        </form>
+
+        <div id="tgLoginStatus" class="wizard-note hidden" role="status" aria-live="polite"></div>
+
+        <!-- Dynamic OTP Step -->
+        <form id="tgOtpForm" class="wizard-step-box hidden" autocomplete="off">
+          <strong id="tgOtpPromptTitle">กรอกรหัส OTP ที่ส่งเข้าแอป Telegram</strong>
+          <input id="tgOtpInput" class="input" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="ตัวเลข 5 หลักจากแชท Telegram" required />
+          <div class="toolbar">
+            <button type="submit" id="tgSubmitOtpBtn" class="btn btn-primary btn-mobile-full">ยืนยันรหัส OTP</button>
+          </div>
+        </form>
+
+        <!-- Dynamic 2FA Step -->
+        <form id="tg2faForm" class="wizard-step-box hidden" autocomplete="off">
+          <strong>บัญชีนี้เปิดรหัสผ่าน 2 ชั้น (Two-Step Verification)</strong>
+          <span id="tg2faHintText" class="muted"></span>
+          <input id="tg2faInput" class="input" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน 2FA ของ Telegram" required />
+          <div class="toolbar">
+            <button type="submit" id="tgSubmit2faBtn" class="btn btn-primary btn-mobile-full">ยืนยันรหัส 2FA</button>
+          </div>
+        </form>
+
+        <!-- Telegram Success / Fallback Copy -->
+        <div id="tgResultBox" class="wizard-result-box hidden">
+          <strong id="tgResultTitle">ล็อกอิน Telegram สำเร็จ</strong>
+          <span id="tgResultDesc"></span>
+          <div class="toolbar">
+            <button type="button" id="tgSaveSecretsBtn" class="btn btn-primary btn-sm hidden">บันทึก 3 Secrets ขึ้น GitHub</button>
+            <button type="button" id="tgCopySessionBtn" class="btn btn-sm">คัดลอก TG_SESSION</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Panel 2: In-Web Google Drive Login -->
+      <div id="wizardPanelGdrive" class="wizard-panel hidden" role="tabpanel" aria-labelledby="tabBtnGdrive">
+        <div class="wizard-note">
+          <strong>ขั้นตอนเตรียม Google Cloud (ทำครั้งเดียว ฟรีไม่ต้องผูกบัตร):</strong>
+          <ol class="guide-steps" style="margin: 0.4rem 0 0.5rem;">
+            <li>เข้า <a href="https://console.cloud.google.com/?utm_source=antigravity" target="_blank" rel="noopener noreferrer">Google Cloud Console ↗</a> → สร้างโปรเจกต์ → เปิด <strong>Google Drive API</strong></li>
+            <li>ไปที่ <strong>Google Auth Platform / OAuth consent screen</strong> → เลือก <strong>External</strong> → เพิ่ม Scope <code>https://www.googleapis.com/auth/drive.file</code> → กด <strong>Publish App (In production)</strong> *(สำคัญ! ไม่งั้น Token หมดอายุทุก 7 วัน)*</li>
+            <li>ไปที่ <strong>Clients / Credentials → Create OAuth client ID</strong> → เลือก <strong>Web application</strong> แล้ววาง <strong>Authorized redirect URI</strong> ด้านล่างนี้ (จากนั้นคัดลอก Client ID และ Client Secret มาวาง):</li>
+          </ol>
+          <div class="copy-uri-row">
+            <code id="gdriveRedirectUriCode" class="copy-uri-code">https://kumphotcharadanai-alt.github.io/telegram-drive-panel/</code>
+            <button type="button" id="copyRedirectUriBtn" class="btn btn-sm">คัดลอก URI</button>
+          </div>
+        </div>
+
+        <form id="gdriveLoginForm" class="stack" autocomplete="off">
+          <div class="form-row form-row-2">
+            <div class="field">
+              <label for="gdriveClientIdInput">Google OAuth Client ID</label>
+              <input id="gdriveClientIdInput" class="input" type="text" placeholder="xxxx.apps.googleusercontent.com" spellcheck="false" required />
+            </div>
+            <div class="field">
+              <label for="gdriveClientSecretInput">Google OAuth Client Secret</label>
+              <input id="gdriveClientSecretInput" class="input" type="password" placeholder="GOCSPX-..." autocomplete="off" spellcheck="false" required />
+            </div>
+          </div>
+
+          <fieldset class="mode-fieldset">
+            <legend>ประเภท OAuth Client ที่สร้างไว้</legend>
+            <div class="radio-group">
+              <label class="radio-card">
+                <input type="radio" name="gdriveClientType" value="web" checked />
+                <span><strong>Web application (แนะนำ)</strong><br /><span class="muted">กดอนุญาตแล้วเด้งกลับมาหน้านี้และบันทึกให้อัตโนมัติ</span></span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="gdriveClientType" value="desktop" />
+                <span><strong>Desktop app (กรณีสร้างไว้แล้ว)</strong><br /><span class="muted">เปิดหน้าล็อกอินแล้วคัดลอก URL <code>http://localhost:8085/...</code> มาวางด้านล่าง</span></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button type="submit" id="gdriveStartOAuthBtn" class="btn btn-primary btn-mobile-full">เชื่อมต่อ Google Drive 5 TB (drive.file)</button>
+        </form>
+
+        <!-- Desktop App Paste Redirect URL Box -->
+        <form id="gdriveDesktopPasteForm" class="wizard-step-box hidden" autocomplete="off">
+          <strong>1) แตะปุ่มด้านล่างเพื่ออนุญาตสิทธิ์ Google → 2) วาง URL ที่เด้งกลับมา</strong>
+          <div>
+            <a id="gdriveManualOpenLink" class="btn btn-sm" href="https://accounts.google.com/" target="_blank" rel="noopener noreferrer">เปิดหน้าล็อกอิน Google ↗</a>
+          </div>
+          <span class="muted">หลังกด Allow เบราว์เซอร์จะเด้งไป <code>http://localhost:8085/?...</code> แล้วขึ้นว่าเข้าเว็บไม่ได้ (เรื่องปกติ!) ให้คัดลอก URL ทั้งบรรทัดจากแถบด้านบนมาวางที่นี่:</span>
+          <input id="gdriveDesktopUrlInput" class="input" type="text" placeholder="http://localhost:8085/?state=...&code=..." spellcheck="false" required />
+          <div class="toolbar">
+            <button type="submit" id="gdriveExchangeDesktopBtn" class="btn btn-primary btn-mobile-full">แลกรหัสและสร้าง GDRIVE_OAUTH_JSON</button>
+          </div>
+        </form>
+
+        <div id="gdriveLoginStatus" class="wizard-note hidden" role="status" aria-live="polite"></div>
+
+        <!-- Google Drive Success / Fallback Copy -->
+        <div id="gdriveResultBox" class="wizard-result-box hidden">
+          <strong id="gdriveResultTitle">เชื่อมต่อ Google Drive สำเร็จ</strong>
+          <span id="gdriveResultDesc"></span>
+          <div class="toolbar">
+            <button type="button" id="gdriveSaveSecretBtn" class="btn btn-primary btn-sm hidden">บันทึก GDRIVE_OAUTH_JSON ขึ้น GitHub</button>
+            <button type="button" id="gdriveCopyJsonBtn" class="btn btn-sm">คัดลอก GDRIVE_OAUTH_JSON</button>
+          </div>
+        </div>
+      </div>
+
       <div class="groups-actions" style="margin-top: 0.85rem;">
         <span class="muted">Repo ต้องเป็น <strong>Private</strong> เสมอ ห้ามเปิด Public</span>
-        <a
-          id="openSecretsLink"
-          class="btn btn-sm"
-          href="https://github.com/kumphotcharadanai-alt/telegram-drive-sync/settings/secrets/actions"
-          target="_blank"
-          rel="noopener noreferrer"
-        >เปิดหน้า GitHub Secrets ↗</a>
+        <div class="toolbar">
+          <button type="button" id="recheckSecretsBtn" class="btn btn-sm hidden">เช็กสถานะ Secrets</button>
+          <a
+            id="openSecretsLink"
+            class="btn btn-sm"
+            href="https://github.com/kumphotcharadanai-alt/telegram-drive-sync/settings/secrets/actions"
+            target="_blank"
+            rel="noopener noreferrer"
+          >เปิดหน้า GitHub Secrets ↗</a>
+        </div>
       </div>
     </details>
 
@@ -1268,10 +1552,11 @@
       <li>กดปุ่มด้านล่างเพื่อเปิดหน้าสร้าง Fine-grained Token บน GitHub</li>
       <li>ตั้งชื่อ Token (เช่น <code>tg-drive-panel</code>) และเลือกวันหมดอายุตามต้องการ</li>
       <li>หัวข้อ <strong>Repository access</strong> เลือก <strong>Only select repositories</strong> → เลือกเฉพาะ <code>telegram-drive-sync</code></li>
-      <li>หัวข้อ <strong>Repository permissions</strong> เปิดเพียง <strong>2 สิทธิ์</strong>:
+      <li>หัวข้อ <strong>Repository permissions</strong> เปิดสิทธิ์ดังนี้:
         <ul>
           <li><strong>Contents:</strong> <code>Read and write</code> (อ่าน/บันทึก <code>config/groups.json</code> และอ่านรายชื่อกลุ่ม)</li>
           <li><strong>Actions:</strong> <code>Read and write</code> (กดรัน workflow, ดูสถานะ และเปิด/ปิดตารางเวลา)</li>
+          <li><strong>Secrets:</strong> <code>Read and write</code> <em>(แนะนำสำหรับมือถือ — เพื่อให้หน้าเว็บล็อกอิน Telegram &amp; Google Drive แล้วบันทึก Secrets อัตโนมัติใน 1 คลิก)</em></li>
         </ul>
       </li>
       <li>กด <strong>Generate token</strong> แล้วคัดลอกค่า <code>github_pat_...</code> มาวางในช่องเชื่อมต่อ</li>
@@ -1653,6 +1938,134 @@
         return "เชื่อมต่อ GitHub ไม่สำเร็จ (HTTP " + status + ")" + (safeDetail ? ": " + safeDetail : "");
       }
 
+      const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+
+      function normalizePhoneNumber(raw) {
+        const cleaned = String(raw || "").replace(/[\s\-()]/g, "").trim();
+        if (!cleaned) {
+          throw new Error("กรุณากรอกเบอร์โทร Telegram");
+        }
+        if (/^0\d{8,9}$/.test(cleaned)) {
+          return "+66" + cleaned.slice(1);
+        }
+        if (/^66\d{8,9}$/.test(cleaned)) {
+          return "+" + cleaned;
+        }
+        if (/^\+\d{7,15}$/.test(cleaned)) {
+          return cleaned;
+        }
+        throw new Error("รูปแบบเบอร์โทรไม่ถูกต้อง กรุณาใส่เช่น 0812345678 หรือ +66812345678");
+      }
+
+      function parseGoogleOAuthCallback(rawInput, expectedState) {
+        let cleaned = String(rawInput || "").trim();
+        if (
+          cleaned.length >= 2 &&
+          cleaned[0] === cleaned[cleaned.length - 1] &&
+          (cleaned[0] === '"' || cleaned[0] === "'")
+        ) {
+          cleaned = cleaned.slice(1, -1).trim();
+        }
+        if (!cleaned) {
+          throw new Error("กรุณาวาง Redirect URL ที่ได้จาก Google");
+        }
+        const lower = cleaned.toLowerCase();
+        const looksLikeUrl =
+          cleaned.includes("://") ||
+          lower.startsWith("localhost") ||
+          cleaned.startsWith("?") ||
+          cleaned.includes("code=") ||
+          cleaned.includes("error=");
+        if (!looksLikeUrl) {
+          if (/\s/.test(cleaned)) {
+            throw new Error("URL หรือรหัสอนุญาตจาก Google ไม่ถูกต้อง");
+          }
+          return cleaned;
+        }
+        let normalized = cleaned;
+        if (!cleaned.includes("://")) {
+          if (lower.startsWith("localhost")) {
+            normalized = "http://" + cleaned;
+          } else if (cleaned.startsWith("?")) {
+            normalized = "http://localhost/" + cleaned;
+          } else {
+            normalized = "http://localhost/?" + cleaned;
+          }
+        }
+        let parsed;
+        try {
+          parsed = new URL(normalized);
+        } catch (_) {
+          throw new Error("รูปแบบ Redirect URL ไม่ถูกต้อง");
+        }
+        const errParam = parsed.searchParams.get("error");
+        if (errParam) {
+          throw new Error("Google ปฏิเสธการขอสิทธิ์ (" + errParam + ")");
+        }
+        if (expectedState) {
+          const actualState = (parsed.searchParams.get("state") || "").trim();
+          if (!actualState || actualState !== expectedState) {
+            throw new Error("ค่าตรวจสอบความปลอดภัย state ไม่ตรงกัน กรุณากดเชื่อมต่อ Google Drive ใหม่อีกครั้ง");
+          }
+        }
+        const code = (parsed.searchParams.get("code") || "").trim();
+        if (!code) {
+          throw new Error("ไม่พบพารามิเตอร์ code ใน URL กรุณาคัดลอก URL ทั้งบรรทัดหลังอนุญาตสิทธิ์");
+        }
+        return code;
+      }
+
+      function buildGdriveOAuthPayload(clientId, clientSecret, tokenResp) {
+        const cid = String(clientId || "").trim();
+        const csec = String(clientSecret || "").trim();
+        const refreshToken = String((tokenResp && tokenResp.refresh_token) || "").trim();
+        if (!cid || !csec) {
+          throw new Error("Client ID หรือ Client Secret ว่างเปล่า");
+        }
+        if (!refreshToken) {
+          throw new Error(
+            "Google ไม่ส่ง refresh_token กลับมา — กรุณาไปถอดสิทธิ์แอปเก่าที่ https://myaccount.google.com/permissions แล้วกดเชื่อมต่อใหม่อีกครั้ง"
+          );
+        }
+        return JSON.stringify({
+          client_id: cid,
+          client_secret: csec,
+          refresh_token: refreshToken,
+          token_uri: "https://oauth2.googleapis.com/token",
+          scopes: [DRIVE_SCOPE],
+        });
+      }
+
+      function mapTelegramAuthError(err) {
+        const code = String((err && (err.errorMessage || err.message)) || "");
+        if (code.includes("AUTH_USER_CANCEL")) {
+          return "ยกเลิกการล็อกอิน Telegram แล้ว";
+        }
+        if (code.includes("API_ID_INVALID") || code.includes("API_ID_PUBLISHED_FLOOD")) {
+          return "API ID หรือ API Hash ไม่ถูกต้อง กรุณาตรวจสอบค่าจาก my.telegram.org อีกครั้ง";
+        }
+        if (code.includes("PHONE_NUMBER_INVALID")) {
+          return "เบอร์โทร Telegram ไม่ถูกต้อง กรุณาเช็กเบอร์ (เช่น +66812345678)";
+        }
+        if (code.includes("PHONE_NUMBER_BANNED")) {
+          return "บัญชีหรือเบอร์โทรนี้ถูกจำกัดสิทธิ์โดย Telegram";
+        }
+        if (code.includes("PHONE_CODE_INVALID")) {
+          return "รหัส OTP ไม่ถูกต้อง กรุณากรอกรหัส 5 หลักจากแชท Telegram ใหม่อีกครั้ง";
+        }
+        if (code.includes("PHONE_CODE_EXPIRED")) {
+          return "รหัส OTP หมดอายุแล้ว กรุณากดส่งรหัส OTP ใหม่";
+        }
+        if (code.includes("PASSWORD_HASH_INVALID")) {
+          return "รหัสผ่าน 2FA ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
+        }
+        const flood = code.match(/FLOOD_WAIT_(\d+)/);
+        if (flood) {
+          return "Telegram ขอให้รอ " + flood[1] + " วินาทีก่อนลองใหม่ (FloodWait)";
+        }
+        return "ล็อกอิน Telegram ไม่สำเร็จ: " + (code || "ไม่ทราบสาเหตุ");
+      }
+
       global.TgDrivePanelCore = {
         encodeBase64Utf8,
         decodeBase64Utf8,
@@ -1673,6 +2086,11 @@
         canDispatchManualSync,
         formatThaiDateTime,
         describeApiError,
+        normalizePhoneNumber,
+        parseGoogleOAuthCallback,
+        buildGdriveOAuthPayload,
+        mapTelegramAuthError,
+        DRIVE_SCOPE,
       };
     })(window);
   </script>
@@ -2474,6 +2892,7 @@
 
           renderGroups();
           schedulePollingIfNeeded();
+          refreshSecretsStatus().catch(() => {});
         } catch (err) {
           state.connected = false;
           state.token = "";
@@ -2487,6 +2906,7 @@
       function disconnect() {
         stopAllTimers();
         clearSessionCredentials();
+        resetWizardSecretsOnDisconnect();
         state.connected = false;
         state.token = "";
         state.configSha = null;
@@ -2815,18 +3235,766 @@
         }
       });
 
-      // Boot: initialize checklist + auto-reconnect if token saved in session/localStorage
+      // ============================================================
+      // In-Web Login & Setup Wizard (Telegram + Google Drive + Secrets)
+      // ============================================================
+      const GDRIVE_OAUTH_PENDING_KEY = "tg_drive_panel_gdrive_pending_oauth";
+      const REQUIRED_SECRETS = ["TG_API_ID", "TG_API_HASH", "TG_SESSION", "GDRIVE_OAUTH_JSON"];
+
+      const wizEls = {
+        secretsPermNote: document.getElementById("secretsPermNote"),
+        recheckSecretsBtn: document.getElementById("recheckSecretsBtn"),
+        tabBtnTelegram: document.getElementById("tabBtnTelegram"),
+        tabBtnGdrive: document.getElementById("tabBtnGdrive"),
+        wizardPanelTelegram: document.getElementById("wizardPanelTelegram"),
+        wizardPanelGdrive: document.getElementById("wizardPanelGdrive"),
+        tgLoginForm: document.getElementById("tgLoginForm"),
+        tgApiIdInput: document.getElementById("tgApiIdInput"),
+        tgApiHashInput: document.getElementById("tgApiHashInput"),
+        tgPhoneInput: document.getElementById("tgPhoneInput"),
+        tgSendOtpBtn: document.getElementById("tgSendOtpBtn"),
+        tgCancelLoginBtn: document.getElementById("tgCancelLoginBtn"),
+        tgLoginStatus: document.getElementById("tgLoginStatus"),
+        tgOtpForm: document.getElementById("tgOtpForm"),
+        tgOtpPromptTitle: document.getElementById("tgOtpPromptTitle"),
+        tgOtpInput: document.getElementById("tgOtpInput"),
+        tgSubmitOtpBtn: document.getElementById("tgSubmitOtpBtn"),
+        tg2faForm: document.getElementById("tg2faForm"),
+        tg2faHintText: document.getElementById("tg2faHintText"),
+        tg2faInput: document.getElementById("tg2faInput"),
+        tgSubmit2faBtn: document.getElementById("tgSubmit2faBtn"),
+        tgResultBox: document.getElementById("tgResultBox"),
+        tgResultTitle: document.getElementById("tgResultTitle"),
+        tgResultDesc: document.getElementById("tgResultDesc"),
+        tgSaveSecretsBtn: document.getElementById("tgSaveSecretsBtn"),
+        tgCopySessionBtn: document.getElementById("tgCopySessionBtn"),
+        gdriveRedirectUriCode: document.getElementById("gdriveRedirectUriCode"),
+        copyRedirectUriBtn: document.getElementById("copyRedirectUriBtn"),
+        gdriveLoginForm: document.getElementById("gdriveLoginForm"),
+        gdriveClientIdInput: document.getElementById("gdriveClientIdInput"),
+        gdriveClientSecretInput: document.getElementById("gdriveClientSecretInput"),
+        gdriveStartOAuthBtn: document.getElementById("gdriveStartOAuthBtn"),
+        gdriveDesktopPasteForm: document.getElementById("gdriveDesktopPasteForm"),
+        gdriveDesktopUrlInput: document.getElementById("gdriveDesktopUrlInput"),
+        gdriveExchangeDesktopBtn: document.getElementById("gdriveExchangeDesktopBtn"),
+        gdriveLoginStatus: document.getElementById("gdriveLoginStatus"),
+        gdriveResultBox: document.getElementById("gdriveResultBox"),
+        gdriveResultTitle: document.getElementById("gdriveResultTitle"),
+        gdriveResultDesc: document.getElementById("gdriveResultDesc"),
+        gdriveSaveSecretBtn: document.getElementById("gdriveSaveSecretBtn"),
+        gdriveCopyJsonBtn: document.getElementById("gdriveCopyJsonBtn"),
+      };
+
+      const wizState = {
+        bundlePromise: null,
+        secretsWritable: null,
+        tgController: null,
+        tgOtpResolver: null,
+        tg2faResolver: null,
+        tgGenerated: null, // { apiId, apiHash, sessionString, userLabel }
+        gdriveDesktopPending: null, // { state, codeVerifier, clientId, clientSecret, redirectUri }
+        gdriveGeneratedJson: null,
+      };
+
+      function getWebRedirectUri() {
+        if (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+          return window.location.origin + window.location.pathname;
+        }
+        return "https://kumphotcharadanai-alt.github.io/telegram-drive-panel/";
+      }
+
+      async function copyTextToClipboard(text, btnEl, defaultLabel) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          if (btnEl) {
+            btnEl.textContent = "คัดลอกแล้ว ✓";
+            const timer = setTimeout(() => {
+              state.pendingTimers.delete(timer);
+              btnEl.textContent = defaultLabel;
+            }, 2000);
+            state.pendingTimers.add(timer);
+          }
+        } catch (_) {
+          showStatus("warn", "เบราว์เซอร์ไม่อนุญาตคัดลอกอัตโนมัติ กรุณาลองกดอีกครั้ง");
+        }
+      }
+
+      // Lazy-load self-hosted ./tg-wizard.js (zero external CDNs)
+      function loadWizardBundle() {
+        if (window.TgDriveWizard) {
+          return Promise.resolve(window.TgDriveWizard);
+        }
+        if (wizState.bundlePromise) {
+          return wizState.bundlePromise;
+        }
+        wizState.bundlePromise = new Promise((resolve, reject) => {
+          const scriptEl = document.createElement("script");
+          scriptEl.src = "./tg-wizard.js";
+          scriptEl.async = true;
+          scriptEl.onload = () => {
+            if (window.TgDriveWizard) {
+              resolve(window.TgDriveWizard);
+            } else {
+              wizState.bundlePromise = null;
+              reject(new Error("โหลดโมดูลล็อกอิน (tg-wizard.js) ไม่สำเร็จ"));
+            }
+          };
+          scriptEl.onerror = () => {
+            wizState.bundlePromise = null;
+            reject(
+              new Error(
+                "ไม่พบไฟล์ tg-wizard.js ข้างหน้าเว็บ — กรุณาเปิดผ่านลิงก์เว็บ HTTPS (https://kumphotcharadanai-alt.github.io/telegram-drive-panel/)"
+              )
+            );
+          };
+          document.head.appendChild(scriptEl);
+        });
+        return wizState.bundlePromise;
+      }
+
+      function setWizardTab(tab) {
+        const isTg = tab === "telegram";
+        wizEls.tabBtnTelegram.setAttribute("aria-selected", isTg ? "true" : "false");
+        wizEls.tabBtnGdrive.setAttribute("aria-selected", isTg ? "false" : "true");
+        wizEls.wizardPanelTelegram.classList.toggle("hidden", !isTg);
+        wizEls.wizardPanelGdrive.classList.toggle("hidden", isTg);
+      }
+
+      function showSecretsPermHint(message, showEditTokenLink) {
+        wizEls.secretsPermNote.replaceChildren();
+        const span = document.createElement("span");
+        span.textContent = message;
+        wizEls.secretsPermNote.appendChild(span);
+        if (showEditTokenLink) {
+          wizEls.secretsPermNote.appendChild(document.createTextNode(" "));
+          const a = document.createElement("a");
+          a.href = "https://github.com/settings/personal-access-tokens";
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "แก้สิทธิ์ Token ↗";
+          wizEls.secretsPermNote.appendChild(a);
+        }
+        wizEls.secretsPermNote.classList.remove("hidden");
+      }
+
+      function updateSecretPills(foundMap) {
+        let done = 0;
+        for (const name of REQUIRED_SECRETS) {
+          const pill = document.querySelector('[data-secret-status="' + name + '"]');
+          const box = els.checklistItems.querySelector('input[data-secret="' + name + '"]');
+          const exists = Boolean(foundMap && foundMap[name]);
+          if (pill) {
+            if (foundMap === null) {
+              pill.textContent = "ยังไม่ได้ตรวจ";
+              pill.className = "secret-pill";
+            } else if (exists) {
+              pill.textContent = "บันทึกบน GitHub แล้ว ✓";
+              pill.className = "secret-pill is-set";
+            } else {
+              pill.textContent = "ยังไม่ได้ตั้งค่า";
+              pill.className = "secret-pill";
+            }
+          }
+          if (box && foundMap !== null) {
+            box.checked = exists;
+          }
+          if (box && box.checked) done++;
+        }
+        if (foundMap !== null) {
+          saveChecklistState();
+          if (done === REQUIRED_SECRETS.length) {
+            document.getElementById("setupChecklist").open = false;
+          }
+        }
+      }
+
+      async function refreshSecretsStatus() {
+        if (!state.connected) return;
+        wizEls.recheckSecretsBtn.classList.remove("hidden");
+        try {
+          const res = await ghRequest(repoApiBase() + "/actions/secrets?per_page=100");
+          const map = {};
+          for (const item of (res && res.secrets) || []) {
+            if (item && item.name) map[item.name] = item.updated_at || true;
+          }
+          wizState.secretsWritable = true;
+          wizEls.secretsPermNote.classList.add("hidden");
+          updateSecretPills(map);
+          if (wizState.tgGenerated) wizEls.tgSaveSecretsBtn.classList.remove("hidden");
+          if (wizState.gdriveGeneratedJson) wizEls.gdriveSaveSecretBtn.classList.remove("hidden");
+        } catch (err) {
+          if (err && (err.status === 403 || err.status === 404)) {
+            wizState.secretsWritable = false;
+            showSecretsPermHint(
+              "ทิป: หากเปิดสิทธิ์ Secrets (Read and write) เพิ่มใน GitHub Token หน้าเว็บจะเช็กและบันทึก 4 Secrets ให้แบบอัตโนมัติใน 1 คลิก (หรือล็อกอินด้านล่างแล้วกดคัดลอกไปวางเองก็ได้)",
+              true
+            );
+          }
+        }
+      }
+
+      async function saveSecretsToGitHub(entries) {
+        if (!state.connected) {
+          throw new Error("กรุณาเชื่อมต่อ GitHub Token ด้านบนก่อน");
+        }
+        const wizard = await loadWizardBundle();
+        const keyRes = await ghRequest(repoApiBase() + "/actions/secrets/public-key");
+        if (!keyRes || !keyRes.key || !keyRes.key_id) {
+          throw new Error("ไม่สามารถดึงกุญแจเข้ารหัสของ GitHub Secrets ได้");
+        }
+        for (const [name, value] of entries) {
+          const encryptedValue = wizard.sealGitHubSecret(keyRes.key, String(value));
+          await ghRequest(repoApiBase() + "/actions/secrets/" + encodeURIComponent(name), {
+            method: "PUT",
+            body: {
+              encrypted_value: encryptedValue,
+              key_id: keyRes.key_id,
+            },
+          });
+        }
+        await refreshSecretsStatus();
+      }
+
+      function resetWizardSecretsOnDisconnect() {
+        if (wizState.tgController) {
+          wizState.tgController.cancel();
+          wizState.tgController = null;
+        }
+        wizState.tgOtpResolver = null;
+        wizState.tg2faResolver = null;
+        wizState.tgGenerated = null;
+        wizState.gdriveDesktopPending = null;
+        wizState.gdriveGeneratedJson = null;
+        wizState.secretsWritable = null;
+        wizEls.tgApiHashInput.value = "";
+        wizEls.tgOtpInput.value = "";
+        wizEls.tg2faInput.value = "";
+        wizEls.gdriveClientSecretInput.value = "";
+        wizEls.gdriveDesktopUrlInput.value = "";
+        wizEls.tgOtpForm.classList.add("hidden");
+        wizEls.tg2faForm.classList.add("hidden");
+        wizEls.tgResultBox.classList.add("hidden");
+        wizEls.tgLoginStatus.classList.add("hidden");
+        wizEls.tgCancelLoginBtn.classList.add("hidden");
+        wizEls.gdriveDesktopPasteForm.classList.add("hidden");
+        wizEls.gdriveResultBox.classList.add("hidden");
+        wizEls.gdriveLoginStatus.classList.add("hidden");
+        wizEls.secretsPermNote.classList.add("hidden");
+        wizEls.recheckSecretsBtn.classList.add("hidden");
+        updateSecretPills(null);
+        try {
+          sessionStorage.removeItem(GDRIVE_OAUTH_PENDING_KEY);
+        } catch (_) {}
+      }
+
+      // ---- Telegram In-Web Login Flow ----
+      function setTgStatus(text) {
+        wizEls.tgLoginStatus.textContent = text;
+        wizEls.tgLoginStatus.classList.toggle("hidden", !text);
+      }
+
+      function resetTgInteractiveSteps() {
+        wizEls.tgOtpForm.classList.add("hidden");
+        wizEls.tg2faForm.classList.add("hidden");
+        wizEls.tgCancelLoginBtn.classList.add("hidden");
+        wizEls.tgSendOtpBtn.disabled = false;
+        wizEls.tgSendOtpBtn.textContent = "ส่งรหัส OTP เข้าแอป Telegram";
+        wizState.tgOtpResolver = null;
+        wizState.tg2faResolver = null;
+        wizState.tgController = null;
+      }
+
+      async function handleTelegramLoginSubmit(e) {
+        e.preventDefault();
+        if (wizState.tgController) {
+          await wizState.tgController.cancel();
+        }
+        wizEls.tgResultBox.classList.add("hidden");
+        wizEls.tgOtpForm.classList.add("hidden");
+        wizEls.tg2faForm.classList.add("hidden");
+        wizState.tgGenerated = null;
+
+        let apiId;
+        let apiHash;
+        let phoneNumber;
+        try {
+          apiId = Number(String(wizEls.tgApiIdInput.value || "").trim());
+          if (!Number.isInteger(apiId) || apiId <= 0) {
+            throw new Error("กรุณากรอก Telegram API ID เป็นตัวเลข (จาก my.telegram.org)");
+          }
+          apiHash = String(wizEls.tgApiHashInput.value || "").trim();
+          if (!/^[0-9a-fA-F]{16,64}$/.test(apiHash)) {
+            throw new Error("Telegram API Hash ไม่ถูกต้อง กรุณาคัดลอกใหม่จาก my.telegram.org");
+          }
+          phoneNumber = Core.normalizePhoneNumber(wizEls.tgPhoneInput.value);
+          wizEls.tgPhoneInput.value = phoneNumber;
+        } catch (err) {
+          setTgStatus(err.message);
+          return;
+        }
+
+        wizEls.tgSendOtpBtn.disabled = true;
+        wizEls.tgSendOtpBtn.textContent = "กำลังเชื่อมต่อ Telegram...";
+        wizEls.tgCancelLoginBtn.classList.remove("hidden");
+        setTgStatus("กำลังโหลดโมดูล Telegram และส่งรหัส OTP ไปที่เบอร์ " + phoneNumber + " ...");
+
+        try {
+          const wizard = await loadWizardBundle();
+          const controller = wizard.startTelegramLogin({
+            apiId,
+            apiHash,
+            phoneNumber,
+            onStatus: (msg) => setTgStatus(msg),
+            onNeedCode: (isCodeViaApp) =>
+              new Promise((resolve, reject) => {
+                wizState.tgOtpResolver = { resolve, reject };
+                wizEls.tgOtpPromptTitle.textContent = isCodeViaApp
+                  ? "ส่งรหัส OTP ไปที่แอป Telegram แล้ว — เปิดแชท 'Telegram' แล้วกรอกตัวเลขด้านล่าง:"
+                  : "ส่งรหัส OTP ทาง SMS/แอป Telegram แล้ว — กรอกตัวเลขด้านล่าง:";
+                setTgStatus("รอคุณกรอกรหัส OTP ที่ได้รับจาก Telegram...");
+                wizEls.tgOtpInput.value = "";
+                wizEls.tgOtpForm.classList.remove("hidden");
+                wizEls.tgOtpInput.focus();
+              }),
+            onNeedPassword: (hint) =>
+              new Promise((resolve, reject) => {
+                wizState.tg2faResolver = { resolve, reject };
+                wizEls.tgOtpForm.classList.add("hidden");
+                wizEls.tg2faHintText.textContent = hint ? "คำใบ้รหัสผ่าน: " + hint : "";
+                setTgStatus("บัญชีนี้ตั้งรหัสผ่าน 2 ชั้นไว้ กรุณากรอกรหัส 2FA ด้านล่าง");
+                wizEls.tg2faInput.value = "";
+                wizEls.tg2faForm.classList.remove("hidden");
+                wizEls.tg2faInput.focus();
+              }),
+            onError: async (err) => {
+              const msg = Core.mapTelegramAuthError(err);
+              setTgStatus(msg);
+              const errCode = String((err && (err.errorMessage || err.message)) || "");
+              // Allow retry on wrong OTP or wrong 2FA password; abort on fatal errors
+              if (
+                errCode.includes("PHONE_CODE_INVALID") ||
+                errCode.includes("PASSWORD_HASH_INVALID")
+              ) {
+                return false;
+              }
+              return true;
+            },
+          });
+          wizState.tgController = controller;
+
+          const result = await controller.promise;
+          wizState.tgGenerated = {
+            apiId: String(apiId),
+            apiHash,
+            sessionString: result.sessionString,
+            userLabel: result.userLabel,
+          };
+          wizEls.tgOtpForm.classList.add("hidden");
+          wizEls.tg2faForm.classList.add("hidden");
+          wizEls.tgResultTitle.textContent = "ล็อกอิน Telegram สำเร็จ (" + result.userLabel + ")";
+          wizEls.tgResultBox.classList.remove("hidden");
+
+          if (state.connected) {
+            setTgStatus("กำลังเข้ารหัสและบันทึก TG_API_ID, TG_API_HASH, TG_SESSION ขึ้น GitHub Secrets...");
+            try {
+              await saveSecretsToGitHub([
+                ["TG_API_ID", wizState.tgGenerated.apiId],
+                ["TG_API_HASH", wizState.tgGenerated.apiHash],
+                ["TG_SESSION", wizState.tgGenerated.sessionString],
+              ]);
+              wizEls.tgResultDesc.textContent =
+                "บันทึก TG_API_ID, TG_API_HASH และ TG_SESSION ขึ้น Private Repo อัตโนมัติเรียบร้อยแล้ว! กดปุ่ม 'ดึงรายชื่อกลุ่มใหม่' ด้านล่างได้เลย";
+              wizEls.tgSaveSecretsBtn.classList.add("hidden");
+              setTgStatus("");
+              showStatus(
+                "success",
+                "ล็อกอิน Telegram สำเร็จและบันทึก 3 Secrets ขึ้น GitHub แล้ว! กด 'ดึงรายชื่อกลุ่มใหม่' เพื่อดูรายชื่อกลุ่มของคุณได้เลย"
+              );
+            } catch (saveErr) {
+              wizEls.tgResultDesc.textContent =
+                "สร้าง TG_SESSION สำเร็จแล้ว แต่บันทึกอัตโนมัติไม่ผ่าน (" +
+                saveErr.message +
+                ") — กรุณาเปิดสิทธิ์ Secrets (Read and write) ใน GitHub Token แล้วกดปุ่มบันทึกอีกครั้ง หรือกดคัดลอกไปวางที่หน้า GitHub Secrets เอง";
+              wizEls.tgSaveSecretsBtn.classList.remove("hidden");
+              setTgStatus("");
+              showSecretsPermHint(
+                "Token ปัจจุบันยังไม่ได้เปิดสิทธิ์ Secrets (Read and write) — เปิดเพิ่มแล้วกด 'บันทึก 3 Secrets ขึ้น GitHub' ได้ทันที",
+                true
+              );
+            }
+          } else {
+            wizEls.tgResultDesc.textContent =
+              "สร้าง TG_SESSION สำเร็จแล้ว! เชื่อมต่อ GitHub Token ด้านบนเพื่อบันทึกอัตโนมัติ หรือกดปุ่มคัดลอกด้านล่าง";
+            wizEls.tgSaveSecretsBtn.classList.add("hidden");
+            setTgStatus("");
+          }
+        } catch (err) {
+          setTgStatus(Core.mapTelegramAuthError(err));
+        } finally {
+          resetTgInteractiveSteps();
+        }
+      }
+
+      // ---- Google Drive PKCE OAuth Flow (Web Redirect + Desktop Paste) ----
+      function randomBase64Url(byteLen) {
+        const bytes = new Uint8Array(byteLen);
+        crypto.getRandomValues(bytes);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      async function createPkceChallenge(verifier) {
+        const data = new TextEncoder().encode(verifier);
+        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+        let bin = "";
+        for (let i = 0; i < digest.length; i++) bin += String.fromCharCode(digest[i]);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      function setGdriveStatus(text) {
+        wizEls.gdriveLoginStatus.textContent = text;
+        wizEls.gdriveLoginStatus.classList.toggle("hidden", !text);
+      }
+
+      async function exchangeGoogleCodeForJson(params) {
+        const body = new URLSearchParams({
+          code: params.code,
+          client_id: params.clientId,
+          client_secret: params.clientSecret,
+          redirect_uri: params.redirectUri,
+          grant_type: "authorization_code",
+          code_verifier: params.codeVerifier,
+        });
+        const resp = await fetch("https://oauth2.googleapis.com/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body.toString(),
+          cache: "no-store",
+        });
+        let data = null;
+        try {
+          data = await resp.json();
+        } catch (_) {
+          data = {};
+        }
+        if (!resp.ok) {
+          const detail =
+            (data && (data.error_description || data.error)) || "HTTP " + resp.status;
+          throw new Error("แลก Token กับ Google ไม่สำเร็จ: " + detail);
+        }
+        return Core.buildGdriveOAuthPayload(params.clientId, params.clientSecret, data);
+      }
+
+      async function finalizeGdriveJson(oauthJsonStr) {
+        wizState.gdriveGeneratedJson = oauthJsonStr;
+        wizEls.gdriveDesktopPasteForm.classList.add("hidden");
+        wizEls.gdriveResultTitle.textContent = "เชื่อมต่อ Google Drive สำเร็จ (drive.file)";
+        wizEls.gdriveResultBox.classList.remove("hidden");
+
+        if (state.connected) {
+          setGdriveStatus("กำลังเข้ารหัสและบันทึก GDRIVE_OAUTH_JSON ขึ้น GitHub Secrets...");
+          try {
+            await saveSecretsToGitHub([["GDRIVE_OAUTH_JSON", oauthJsonStr]]);
+            wizEls.gdriveResultDesc.textContent =
+              "บันทึก GDRIVE_OAUTH_JSON ขึ้น Private Repo อัตโนมัติเรียบร้อยแล้ว! พร้อมดูดรูป/คลิปลง Drive 5 TB ได้ทันที";
+            wizEls.gdriveSaveSecretBtn.classList.add("hidden");
+            setGdriveStatus("");
+            showStatus(
+              "success",
+              "เชื่อมต่อ Google Drive 5 TB และบันทึก GDRIVE_OAUTH_JSON ขึ้น GitHub เรียบร้อยแล้ว!"
+            );
+          } catch (saveErr) {
+            wizEls.gdriveResultDesc.textContent =
+              "สร้าง GDRIVE_OAUTH_JSON สำเร็จแล้ว แต่บันทึกอัตโนมัติไม่ผ่าน (" +
+              saveErr.message +
+              ") — เปิดสิทธิ์ Secrets (Read and write) ใน Token แล้วกดบันทึกอีกครั้ง หรือกดคัดลอกไปวางเองที่หน้า GitHub Secrets";
+            wizEls.gdriveSaveSecretBtn.classList.remove("hidden");
+            setGdriveStatus("");
+          }
+        } else {
+          wizEls.gdriveResultDesc.textContent =
+            "สร้าง GDRIVE_OAUTH_JSON สำเร็จแล้ว! เชื่อมต่อ GitHub Token ด้านบนเพื่อบันทึกอัตโนมัติ หรือกดคัดลอกด้านล่าง";
+          wizEls.gdriveSaveSecretBtn.classList.add("hidden");
+          setGdriveStatus("");
+        }
+      }
+
+      async function handleGdriveStartOAuth(e) {
+        e.preventDefault();
+        wizEls.gdriveResultBox.classList.add("hidden");
+        const clientId = String(wizEls.gdriveClientIdInput.value || "").trim();
+        const clientSecret = String(wizEls.gdriveClientSecretInput.value || "").trim();
+        if (!clientId || !clientSecret) {
+          setGdriveStatus("กรุณากรอก Google Client ID และ Client Secret");
+          return;
+        }
+        const checkedType = document.querySelector('input[name="gdriveClientType"]:checked');
+        const clientType = checkedType ? checkedType.value : "web";
+        if (clientType === "web" && window.location.protocol === "file:") {
+          setGdriveStatus(
+            "เปิดจากไฟล์เครื่อง (file://) ไม่รองรับ Web redirect — กรุณาเลือกโหมด Desktop app หรือเปิดผ่าน https://kumphotcharadanai-alt.github.io/telegram-drive-panel/"
+          );
+          return;
+        }
+
+        const oauthState = randomBase64Url(24);
+        const codeVerifier = randomBase64Url(48);
+        const codeChallenge = await createPkceChallenge(codeVerifier);
+        const redirectUri =
+          clientType === "web" ? getWebRedirectUri() : "http://localhost:8085/";
+
+        const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+        authUrl.searchParams.set("client_id", clientId);
+        authUrl.searchParams.set("redirect_uri", redirectUri);
+        authUrl.searchParams.set("response_type", "code");
+        authUrl.searchParams.set("scope", Core.DRIVE_SCOPE);
+        authUrl.searchParams.set("access_type", "offline");
+        authUrl.searchParams.set("prompt", "consent");
+        authUrl.searchParams.set("state", oauthState);
+        authUrl.searchParams.set("code_challenge", codeChallenge);
+        authUrl.searchParams.set("code_challenge_method", "S256");
+
+        if (clientType === "web") {
+          try {
+            sessionStorage.setItem(
+              GDRIVE_OAUTH_PENDING_KEY,
+              JSON.stringify({
+                state: oauthState,
+                codeVerifier,
+                clientId,
+                clientSecret,
+                redirectUri,
+                ts: Date.now(),
+              })
+            );
+          } catch (_) {
+            setGdriveStatus("เบราว์เซอร์บล็อก sessionStorage กรุณาใช้โหมด Desktop app แทน");
+            return;
+          }
+          setGdriveStatus("กำลังพาไปหน้าอนุญาตสิทธิ์ Google Drive...");
+          window.location.assign(authUrl.toString());
+        } else {
+          wizState.gdriveDesktopPending = {
+            state: oauthState,
+            codeVerifier,
+            clientId,
+            clientSecret,
+            redirectUri,
+          };
+          wizEls.gdriveDesktopUrlInput.value = "";
+          const manualLink = document.getElementById("gdriveManualOpenLink");
+          if (manualLink) manualLink.href = authUrl.toString();
+          wizEls.gdriveDesktopPasteForm.classList.remove("hidden");
+          const popup = window.open(authUrl.toString(), "_blank", "noopener,noreferrer");
+          setGdriveStatus(
+            popup
+              ? "เปิดหน้าล็อกอิน Google ในแท็บใหม่แล้ว — กดอนุญาตเสร็จแล้วคัดลอก URL http://localhost:8085/?... มาวางด้านบน"
+              : "แตะปุ่ม 'เปิดหน้าล็อกอิน Google ↗' ด้านบนเพื่ออนุญาตสิทธิ์ แล้วคัดลอก URL ที่เด้งกลับมาวาง"
+          );
+        }
+      }
+
+      async function handlePendingWebGoogleCallback() {
+        const params = new URLSearchParams(window.location.search);
+        if (!params.has("code") && !params.has("error")) {
+          return;
+        }
+        const rawQuery = window.location.search;
+        // Strip sensitive ?code=... from URL bar & history immediately
+        try {
+          window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+        } catch (_) {}
+
+        let pending = null;
+        try {
+          const raw = sessionStorage.getItem(GDRIVE_OAUTH_PENDING_KEY);
+          sessionStorage.removeItem(GDRIVE_OAUTH_PENDING_KEY);
+          if (raw) pending = JSON.parse(raw);
+        } catch (_) {}
+
+        document.getElementById("setupChecklist").open = true;
+        setWizardTab("gdrive");
+
+        if (!pending || !pending.clientId || !pending.clientSecret || !pending.codeVerifier) {
+          setGdriveStatus(
+            "ไม่พบข้อมูลเซสชัน Google OAuth (อาจเปิดคนละแท็บหรือหมดเวลา) กรุณากรอก Client ID/Secret แล้วกดเชื่อมต่อใหม่อีกครั้ง"
+          );
+          return;
+        }
+
+        try {
+          const code = Core.parseGoogleOAuthCallback(rawQuery, pending.state);
+          setGdriveStatus("ได้รับสิทธิ์จาก Google แล้ว กำลังแลก Refresh Token...");
+          const oauthJsonStr = await exchangeGoogleCodeForJson({
+            code,
+            clientId: pending.clientId,
+            clientSecret: pending.clientSecret,
+            redirectUri: pending.redirectUri,
+            codeVerifier: pending.codeVerifier,
+          });
+          await finalizeGdriveJson(oauthJsonStr);
+        } catch (err) {
+          setGdriveStatus(err.message);
+          showStatus("danger", err.message);
+        }
+      }
+
+      // Wire Wizard Events
+      wizEls.gdriveRedirectUriCode.textContent = getWebRedirectUri();
+      wizEls.tabBtnTelegram.addEventListener("click", () => setWizardTab("telegram"));
+      wizEls.tabBtnGdrive.addEventListener("click", () => setWizardTab("gdrive"));
+      wizEls.recheckSecretsBtn.addEventListener("click", () => refreshSecretsStatus());
+      wizEls.copyRedirectUriBtn.addEventListener("click", () =>
+        copyTextToClipboard(wizEls.gdriveRedirectUriCode.textContent, wizEls.copyRedirectUriBtn, "คัดลอก URI")
+      );
+
+      wizEls.tgLoginForm.addEventListener("submit", handleTelegramLoginSubmit);
+      wizEls.tgCancelLoginBtn.addEventListener("click", async () => {
+        if (wizState.tgOtpResolver) {
+          wizState.tgOtpResolver.reject(new Error("AUTH_USER_CANCEL"));
+        }
+        if (wizState.tg2faResolver) {
+          wizState.tg2faResolver.reject(new Error("AUTH_USER_CANCEL"));
+        }
+        if (wizState.tgController) {
+          await wizState.tgController.cancel();
+        }
+        resetTgInteractiveSteps();
+        setTgStatus("ยกเลิกการล็อกอิน Telegram แล้ว");
+      });
+
+      wizEls.tgOtpForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = String(wizEls.tgOtpInput.value || "").replace(/\s+/g, "").trim();
+        if (!code || !wizState.tgOtpResolver) return;
+        const resolver = wizState.tgOtpResolver;
+        wizState.tgOtpResolver = null;
+        setTgStatus("กำลังตรวจสอบรหัส OTP...");
+        resolver.resolve(code);
+      });
+
+      wizEls.tg2faForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const pwd = String(wizEls.tg2faInput.value || "");
+        if (!pwd || !wizState.tg2faResolver) return;
+        const resolver = wizState.tg2faResolver;
+        wizState.tg2faResolver = null;
+        setTgStatus("กำลังตรวจสอบรหัสผ่าน 2FA...");
+        resolver.resolve(pwd);
+      });
+
+      wizEls.tgCopySessionBtn.addEventListener("click", () => {
+        if (wizState.tgGenerated) {
+          copyTextToClipboard(
+            wizState.tgGenerated.sessionString,
+            wizEls.tgCopySessionBtn,
+            "คัดลอก TG_SESSION"
+          );
+        }
+      });
+
+      wizEls.tgSaveSecretsBtn.addEventListener("click", async () => {
+        if (!wizState.tgGenerated) return;
+        wizEls.tgSaveSecretsBtn.disabled = true;
+        try {
+          await saveSecretsToGitHub([
+            ["TG_API_ID", wizState.tgGenerated.apiId],
+            ["TG_API_HASH", wizState.tgGenerated.apiHash],
+            ["TG_SESSION", wizState.tgGenerated.sessionString],
+          ]);
+          wizEls.tgResultDesc.textContent =
+            "บันทึก TG_API_ID, TG_API_HASH และ TG_SESSION ขึ้น GitHub เรียบร้อยแล้ว!";
+          wizEls.tgSaveSecretsBtn.classList.add("hidden");
+          showStatus("success", "บันทึก 3 Secrets ของ Telegram ขึ้น GitHub เรียบร้อยแล้ว!");
+        } catch (err) {
+          showStatus("danger", "บันทึก Secrets ไม่สำเร็จ: " + err.message);
+        } finally {
+          wizEls.tgSaveSecretsBtn.disabled = false;
+        }
+      });
+
+      wizEls.gdriveLoginForm.addEventListener("submit", handleGdriveStartOAuth);
+
+      wizEls.gdriveDesktopPasteForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pending = wizState.gdriveDesktopPending;
+        if (!pending) return;
+        wizEls.gdriveExchangeDesktopBtn.disabled = true;
+        try {
+          const code = Core.parseGoogleOAuthCallback(wizEls.gdriveDesktopUrlInput.value, pending.state);
+          setGdriveStatus("กำลังแลก Refresh Token กับ Google...");
+          const oauthJsonStr = await exchangeGoogleCodeForJson({
+            code,
+            clientId: pending.clientId,
+            clientSecret: pending.clientSecret,
+            redirectUri: pending.redirectUri,
+            codeVerifier: pending.codeVerifier,
+          });
+          wizState.gdriveDesktopPending = null;
+          await finalizeGdriveJson(oauthJsonStr);
+        } catch (err) {
+          setGdriveStatus(err.message);
+        } finally {
+          wizEls.gdriveExchangeDesktopBtn.disabled = false;
+        }
+      });
+
+      wizEls.gdriveCopyJsonBtn.addEventListener("click", () => {
+        if (wizState.gdriveGeneratedJson) {
+          copyTextToClipboard(
+            wizState.gdriveGeneratedJson,
+            wizEls.gdriveCopyJsonBtn,
+            "คัดลอก GDRIVE_OAUTH_JSON"
+          );
+        }
+      });
+
+      wizEls.gdriveSaveSecretBtn.addEventListener("click", async () => {
+        if (!wizState.gdriveGeneratedJson) return;
+        wizEls.gdriveSaveSecretBtn.disabled = true;
+        try {
+          await saveSecretsToGitHub([["GDRIVE_OAUTH_JSON", wizState.gdriveGeneratedJson]]);
+          wizEls.gdriveResultDesc.textContent =
+            "บันทึก GDRIVE_OAUTH_JSON ขึ้น GitHub เรียบร้อยแล้ว!";
+          wizEls.gdriveSaveSecretBtn.classList.add("hidden");
+          showStatus("success", "บันทึก GDRIVE_OAUTH_JSON ขึ้น GitHub เรียบร้อยแล้ว!");
+        } catch (err) {
+          showStatus("danger", "บันทึก GDRIVE_OAUTH_JSON ไม่สำเร็จ: " + err.message);
+        } finally {
+          wizEls.gdriveSaveSecretBtn.disabled = false;
+        }
+      });
+
+      // Boot: initialize checklist + auto-reconnect + complete pending Google OAuth callback
       loadChecklistState();
       updateSecretsLink();
-      if (restoreCredentials()) {
-        connectAndLoadAll(
-          els.repoInput.value,
-          els.tokenInput.value,
-          els.rememberTokenChk.checked
-        ).catch((err) => {
-          showStatus("danger", err.message);
-        });
-      }
+      (async function boot() {
+        if (restoreCredentials()) {
+          try {
+            await connectAndLoadAll(
+              els.repoInput.value,
+              els.tokenInput.value,
+              els.rememberTokenChk.checked
+            );
+          } catch (err) {
+            showStatus("danger", err.message);
+          }
+        }
+        await handlePendingWebGoogleCallback();
+      })();
     })();
   </script>
 </body>

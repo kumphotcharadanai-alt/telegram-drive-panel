@@ -1655,6 +1655,69 @@
       </div>
     </details>
 
+    <!-- 2.5 Live Sync Status & Progress Dashboard -->
+    <section id="syncStatusCard" class="card sync-status-card hidden" aria-labelledby="syncStatusTitle">
+      <div class="card-header">
+        <div>
+          <h2 id="syncStatusTitle" class="card-title">สถานะการดาวน์โหลด (โหลดได้ไหม / ถึงไหนแล้ว / เสร็จหรือยัง)</h2>
+          <p class="card-desc" id="syncStatusUpdatedText">ยังไม่มีข้อมูลสถานะล่าสุด</p>
+        </div>
+        <div class="toolbar">
+          <a
+            id="openDriveFolderLink"
+            class="btn btn-sm btn-primary"
+            href="https://drive.google.com/drive/folders/1LJcE75ZxCTK0xxVFBqTytVb0LmXFvw8D"
+            target="_blank"
+            rel="noopener noreferrer"
+          >เปิดโฟลเดอร์ Drive ↗</a>
+          <button type="button" id="refreshStatusBtn" class="btn btn-sm">รีเฟรชสถานะ</button>
+        </div>
+      </div>
+
+      <div id="syncStatusHero" class="sync-status-hero">
+        <div>
+          <div id="syncHeroTitle" class="sync-hero-title">กำลังโหลดสถานะ...</div>
+          <div id="syncHeroDesc" class="sync-hero-desc"></div>
+        </div>
+        <span id="syncHeroBadge" class="badge badge-neutral">กำลังตรวจ</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">ความพร้อม (โหลดได้ไหม)</div>
+          <div id="kpiCanSync" class="kpi-value">-</div>
+          <div id="kpiCanSyncSub" class="kpi-sub"></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">สถานะทั้งหมด (เสร็จ/ไม่เสร็จ)</div>
+          <div id="kpiCompletion" class="kpi-value">-</div>
+          <div id="kpiCompletionSub" class="kpi-sub"></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">โหลดไปแล้วทั้งหมด</div>
+          <div id="kpiTotalFiles" class="kpi-value">0 ไฟล์</div>
+          <div id="kpiTotalBytes" class="kpi-sub">0 B</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">โควต้าวันนี้ / เดือนนี้</div>
+          <div id="kpiDailyQuota" class="kpi-value">-</div>
+          <div id="kpiMonthlyQuota" class="kpi-sub">-</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="groups-actions" style="font-size: 0.82rem;">
+          <span id="syncProgressLabel">ความคืบหน้ารายกลุ่ม</span>
+          <span id="syncQuotaBarLabel" class="muted"></span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="syncProgressTrack">
+          <div id="syncProgressFill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div id="statusGroupsList" class="status-groups-list"></div>
+    </section>
+
     <!-- 3. Main Control Workspace -->
     <div id="workspaceSection" class="workspace-grid hidden">
       <!-- Left: Groups Picker + Manual Download -->
@@ -2487,6 +2550,209 @@
         };
       }
 
+      function formatBytesHuman(bytes) {
+        const num = Number(bytes);
+        if (!Number.isFinite(num) || num <= 0) return "0 B";
+        const units = ["B", "KB", "MB", "GB", "TB"];
+        let val = num;
+        let idx = 0;
+        while (val >= 1024 && idx < units.length - 1) {
+          val /= 1024;
+          idx++;
+        }
+        return (idx === 0 ? Math.round(val) : val.toFixed(val >= 100 ? 1 : 2)) + " " + units[idx];
+      }
+
+      function sanitizeDriveFolderUrl(folderId) {
+        const clean = String(folderId || "").trim();
+        if (!/^[A-Za-z0-9_-]{10,120}$/.test(clean)) return "";
+        return "https://drive.google.com/drive/folders/" + clean;
+      }
+
+      function describeSyncStatus(syncStatus, opts) {
+        const options = opts || {};
+        const hasActiveSync = Boolean(options.hasActiveSync);
+        const workflowState = options.workflowState || "active";
+        const missingSecrets = Boolean(options.missingSecrets);
+
+        if (hasActiveSync) {
+          return {
+            heroCls: "is-running",
+            badgeText: "กำลังโหลด...",
+            badgeCls: "badge-accent",
+            canDownloadText: "กำลังทำงาน",
+            canDownloadSub: "ระบบกำลังดูด/อัปโหลดอยู่ตอนนี้",
+            headline: "กำลังดาวน์โหลดและอัปโหลดขึ้น Google Drive 5 TB...",
+            detail: "อัปเดตสถานะอัตโนมัติทุก 10 วินาที เมื่อจบรอบจะสรุปยอดล่าสุดให้อัตโนมัติ",
+            completionText: "ยังไม่เสร็จ (กำลังทำ)",
+          };
+        }
+        if (missingSecrets) {
+          return {
+            heroCls: "is-danger",
+            badgeText: "โหลดไม่ได้",
+            badgeCls: "badge-danger",
+            canDownloadText: "ยังโหลดไม่ได้",
+            canDownloadSub: "ยังตั้งค่า 4 Secrets ไม่ครบ",
+            headline: "ยังไม่สามารถโหลดได้ — กรุณาตั้งค่า Telegram & Drive ให้ครบ 4 / 4",
+            detail: "เปิดกล่องขั้นที่ 2–3 ด้านบนเพื่อล็อกอินให้ครบก่อนเริ่มโหลด",
+            completionText: "ยังไม่เริ่ม",
+          };
+        }
+        if (workflowState === "disabled_manually" || workflowState === "disabled_inactivity") {
+          return {
+            heroCls: "is-warn",
+            badgeText: "ปิดอยู่",
+            badgeCls: "badge-warn",
+            canDownloadText: "ปิดชั่วคราว",
+            canDownloadSub: "Workflow sync.yml ถูกปิด",
+            headline: "โหลดไม่ได้ชั่วคราว — ตารางเวลา Workflow ถูกปิดอยู่",
+            detail: "กดปุ่ม 'เปิด Workflow' ในการ์ดด้านล่างเพื่อกลับมาเริ่มโหลด",
+            completionText: "พักชั่วคราว",
+          };
+        }
+        if (!syncStatus || typeof syncStatus !== "object") {
+          return {
+            heroCls: "",
+            badgeText: "รอผลรอบแรก",
+            badgeCls: "badge-neutral",
+            canDownloadText: "พร้อมโหลด",
+            canDownloadSub: "ยังไม่มีไฟล์สรุป sync-status.json",
+            headline: "พร้อมใช้งาน — กดสั่งโหลดหรือรอรอบถัดไปเพื่อบันทึกความคืบหน้าละเอียด",
+            detail: "หลังจบรอบถัดไป หน้านี้จะแสดงยอดไฟล์ ขนาด โควต้า และสถานะเสร็จ/ยังไม่เสร็จอัตโนมัติ",
+            completionText: "ยังไม่มีข้อมูล",
+          };
+        }
+
+        const st = String(syncStatus.overall_status || "");
+        const last = syncStatus.last_run || {};
+        const totals = syncStatus.totals || {};
+        const quota = syncStatus.quota || {};
+        const lastUploadText =
+          Number(last.files_uploaded || 0) > 0
+            ? "รอบล่าสุดอัปโหลด " +
+              Number(last.files_uploaded) +
+              " ไฟล์ (" +
+              formatBytesHuman(last.bytes_uploaded) +
+              ")"
+            : "รอบล่าสุดยังไม่ได้อัปโหลดไฟล์ใหม่";
+
+        if (st === "error") {
+          return {
+            heroCls: "is-danger",
+            badgeText: "โหลดไม่ได้",
+            badgeCls: "badge-danger",
+            canDownloadText: "โหลดไม่ได้",
+            canDownloadSub: "รอบล่าสุดเกิดข้อผิดพลาด",
+            headline: "รอบล่าสุดโหลดไม่สำเร็จ — " + String(last.error || "ตรวจ Log ในรายการด้านล่าง"),
+            detail: lastUploadText,
+            completionText: "ยังไม่เสร็จ (Error)",
+          };
+        }
+        if (st === "paused_daily_cap") {
+          return {
+            heroCls: "is-warn",
+            badgeText: "ครบโควต้าวันนี้",
+            badgeCls: "badge-warn",
+            canDownloadText: "พักถึงพรุ่งนี้",
+            canDownloadSub:
+              "ใช้ครบ " +
+              (quota.daily_minutes_used ?? 0) +
+              "/" +
+              (quota.daily_minutes_cap ?? 45) +
+              " นาทีวันนี้",
+            headline:
+              "หยุดพักอัตโนมัติ — ครบโควต้าดาวน์โหลดวันนี้แล้ว (" +
+              (quota.daily_minutes_cap ?? 45) +
+              " นาที/วัน)",
+            detail:
+              "ระบบจะโหลดต่ออัตโนมัติในวันถัดไป (หรือถ้าอยากโหลดทันที ให้ติ๊ก 'ข้ามเพดานนาที' แล้วกดสั่งโหลดเองได้)",
+            completionText:
+              Number(totals.pending_groups || 0) > 0 ? "ยังไม่เสร็จ (พักชั่วคราว)" : "เสร็จครบแล้ว ✓",
+          };
+        }
+        if (st === "paused_monthly_budget") {
+          return {
+            heroCls: "is-warn",
+            badgeText: "ครบงบเดือนนี้",
+            badgeCls: "badge-warn",
+            canDownloadText: "พักถึงเดือนหน้า",
+            canDownloadSub:
+              "ใช้ครบ " +
+              (quota.monthly_minutes_used ?? 0) +
+              "/" +
+              (quota.monthly_minutes_budget ?? 1700) +
+              " นาที",
+            headline: "หยุดพักอัตโนมัติ — ครบงบนาทีฟรีเดือนนี้แล้ว",
+            detail: "เพื่อไม่ให้เกินโควต้าฟรี GitHub Actions 2,000 นาที/เดือน (กดสั่งโหลดเองแบบข้ามเพดานได้)",
+            completionText: "ยังไม่เสร็จ (ครบงบเดือน)",
+          };
+        }
+        if (st === "paused_flood_wait") {
+          return {
+            heroCls: "is-warn",
+            badgeText: "รอ Telegram",
+            badgeCls: "badge-warn",
+            canDownloadText: "รอคูลดาวน์",
+            canDownloadSub: "Telegram FloodWait",
+            headline: "พักชั่วคราว — Telegram ขอให้รอสักครู่ก่อนโหลดต่อ",
+            detail: "บันทึกจุดค้างไว้แล้ว รอบถัดไปจะโหลดต่อจากเดิมอัตโนมัติ",
+            completionText: "ยังไม่เสร็จ (รอโหลดต่อ)",
+          };
+        }
+        if (st === "auto_off") {
+          return {
+            heroCls: "is-warn",
+            badgeText: "ปิดอัตโนมัติ",
+            badgeCls: "badge-neutral",
+            canDownloadText: "โหลดเองได้",
+            canDownloadSub: "โหมดอัตโนมัติปิดอยู่",
+            headline: "โหมดอัตโนมัติปิดอยู่ — สามารถติ๊กกลุ่มแล้วกดสั่งโหลดเองได้ตลอด",
+            detail: lastUploadText,
+            completionText:
+              Number(totals.pending_groups || 0) > 0 ? "ยังไม่เสร็จ" : "เสร็จครบแล้ว ✓",
+          };
+        }
+        if (st === "dry_run") {
+          return {
+            heroCls: "is-ok",
+            badgeText: "ทดสอบผ่าน ✓",
+            badgeCls: "badge-success",
+            canDownloadText: "โหลดได้ปกติ ✓",
+            canDownloadSub: "ทดสอบ Dry-run ผ่าน",
+            headline: "เชื่อมต่อสำเร็จ (รอบล่าสุดเป็นโหมดทดสอบ Dry-run ไม่ได้อัปโหลดจริง)",
+            detail: "เอาติ๊ก 'Dry-run' ออกเพื่อเริ่มอัปโหลดไฟล์จริงขึ้น Drive 5 TB",
+            completionText:
+              Number(totals.pending_groups || 0) > 0 ? "ยังไม่เสร็จ (ยังไม่โหลดจริง)" : "พร้อมใช้งาน",
+          };
+        }
+        if (st === "caught_up") {
+          return {
+            heroCls: "is-ok",
+            badgeText: "โหลดครบแล้ว ✓",
+            badgeCls: "badge-success",
+            canDownloadText: "โหลดได้ปกติ ✓",
+            canDownloadSub: "รอเก็บไฟล์ใหม่เท่านั้น",
+            headline: "โหลดครบทุกกลุ่มที่เลือกแล้ว ✓",
+            detail: lastUploadText + " · ระบบจะคอยเก็บไฟล์ใหม่ให้อัตโนมัติ",
+            completionText: "เสร็จครบแล้ว ✓",
+          };
+        }
+        return {
+          heroCls: "is-running",
+          badgeText: "กำลังทยอยโหลด",
+          badgeCls: "badge-accent",
+          canDownloadText: "โหลดได้ปกติ ✓",
+          canDownloadSub: "ยังมีไฟล์ทยอยโหลดต่อ",
+          headline:
+            "กำลังทยอยโหลด (ยังไม่เสร็จ) — เหลือ " +
+            Number(totals.pending_groups || 0) +
+            " กลุ่มที่ยังไม่ถึงข้อความล่าสุด",
+          detail: lastUploadText,
+          completionText: "ยังไม่เสร็จ (กำลังทยอยทำ)",
+        };
+      }
+
       global.TgDrivePanelCore = {
         encodeBase64Utf8,
         decodeBase64Utf8,
@@ -2513,6 +2779,9 @@
         mapTelegramAuthError,
         extractTelegramApiCredentials,
         extractGoogleOAuthClient,
+        formatBytesHuman,
+        sanitizeDriveFolderUrl,
+        describeSyncStatus,
         DRIVE_SCOPE,
       };
     })(window);
@@ -2615,6 +2884,7 @@
         selectedIds: new Set(),
         excludedIds: new Set(),
         catalogGroups: [],
+        syncStatus: null,
         catalogUpdatedAt: null,
         searchQuery: "",
         activeFilter: "all",
@@ -2677,6 +2947,27 @@
         runsSubtitle: document.getElementById("runsSubtitle"),
         refreshRunsBtn: document.getElementById("refreshRunsBtn"),
         runsContainer: document.getElementById("runsContainer"),
+        syncStatusCard: document.getElementById("syncStatusCard"),
+        syncStatusUpdatedText: document.getElementById("syncStatusUpdatedText"),
+        openDriveFolderLink: document.getElementById("openDriveFolderLink"),
+        refreshStatusBtn: document.getElementById("refreshStatusBtn"),
+        syncStatusHero: document.getElementById("syncStatusHero"),
+        syncHeroTitle: document.getElementById("syncHeroTitle"),
+        syncHeroDesc: document.getElementById("syncHeroDesc"),
+        syncHeroBadge: document.getElementById("syncHeroBadge"),
+        kpiCanSync: document.getElementById("kpiCanSync"),
+        kpiCanSyncSub: document.getElementById("kpiCanSyncSub"),
+        kpiCompletion: document.getElementById("kpiCompletion"),
+        kpiCompletionSub: document.getElementById("kpiCompletionSub"),
+        kpiTotalFiles: document.getElementById("kpiTotalFiles"),
+        kpiTotalBytes: document.getElementById("kpiTotalBytes"),
+        kpiDailyQuota: document.getElementById("kpiDailyQuota"),
+        kpiMonthlyQuota: document.getElementById("kpiMonthlyQuota"),
+        syncProgressLabel: document.getElementById("syncProgressLabel"),
+        syncQuotaBarLabel: document.getElementById("syncQuotaBarLabel"),
+        syncProgressTrack: document.getElementById("syncProgressTrack"),
+        syncProgressFill: document.getElementById("syncProgressFill"),
+        statusGroupsList: document.getElementById("statusGroupsList"),
       };
 
       // Status Banner
@@ -3186,8 +3477,19 @@
             state.pollTimer = null;
             if (!state.connected) return;
             try {
+              const prevActiveSync = state.runs.some(
+                (r) => String(r.path || "").endsWith("/sync.yml") && Core.isRunActive(r)
+              );
               await loadRunsAndWorkflows();
               if (!state.connected) return;
+              const nowActiveSync = state.runs.some(
+                (r) => String(r.path || "").endsWith("/sync.yml") && Core.isRunActive(r)
+              );
+              if (prevActiveSync && !nowActiveSync) {
+                await loadSyncStatusFromRepo();
+                if (!state.connected) return;
+              }
+              renderSyncStatusCard();
               if (state.catalogRefreshMeta !== null) {
                 const outcome = Core.evaluateCatalogRefreshState(state.runs, {
                   lastKnownRunId: state.catalogRefreshMeta.lastKnownRunId,
@@ -3225,6 +3527,173 @@
         }
       }
 
+      // Render Live Sync Status & Progress Card (STRICTLY textContent; zero HTML injection)
+      function renderSyncStatusCard() {
+        const hasActiveSync = state.runs.some(
+          (r) => String(r.path || "").endsWith("/sync.yml") && Core.isRunActive(r)
+        );
+        const workflowState = state.syncWorkflow ? state.syncWorkflow.state : "active";
+        const missingSecrets =
+          typeof wizState !== "undefined" &&
+          wizState.secretsWritable === true &&
+          REQUIRED_SECRETS.some((name) => !isSecretChecked(name));
+
+        const info = Core.describeSyncStatus(state.syncStatus, {
+          hasActiveSync,
+          workflowState,
+          missingSecrets,
+        });
+
+        els.syncStatusHero.className =
+          "sync-status-hero" + (info.heroCls ? " " + info.heroCls : "");
+        els.syncHeroTitle.textContent = info.headline;
+        els.syncHeroDesc.textContent = info.detail;
+        els.syncHeroBadge.textContent = info.badgeText;
+        els.syncHeroBadge.className = "badge " + info.badgeCls;
+
+        els.kpiCanSync.textContent = info.canDownloadText;
+        els.kpiCanSyncSub.textContent = info.canDownloadSub;
+        els.kpiCompletion.textContent = info.completionText;
+
+        const st = state.syncStatus;
+        if (!st || typeof st !== "object") {
+          els.syncStatusUpdatedText.textContent = "ยังไม่มีไฟล์สรุปสถานะ (config/sync-status.json)";
+          els.kpiCompletionSub.textContent = "รอรอบซิงก์ถัดไป";
+          els.kpiTotalFiles.textContent = "0 ไฟล์";
+          els.kpiTotalBytes.textContent = "0 B";
+          els.kpiDailyQuota.textContent = "-";
+          els.kpiMonthlyQuota.textContent = "-";
+          els.syncProgressLabel.textContent = "ความคืบหน้ารายกลุ่ม: รอข้อมูล";
+          els.syncQuotaBarLabel.textContent = "";
+          els.syncProgressFill.style.width = "0%";
+          els.syncProgressFill.className = "progress-fill";
+          els.syncProgressTrack.setAttribute("aria-valuenow", "0");
+          els.statusGroupsList.replaceChildren();
+          els.openDriveFolderLink.href = "https://drive.google.com/drive/my-drive";
+          return;
+        }
+
+        els.syncStatusUpdatedText.textContent =
+          "อัปเดตล่าสุด: " + Core.formatThaiDateTime(st.updated_at);
+
+        const driveUrl = Core.sanitizeDriveFolderUrl(st.drive_root_folder_id);
+        els.openDriveFolderLink.href = driveUrl || "https://drive.google.com/drive/my-drive";
+
+        const totals = st.totals || {};
+        const quota = st.quota || {};
+        const targetGroups = Number(totals.target_groups || 0);
+        const caughtUpGroups = Number(totals.caught_up_groups || 0);
+        const pendingGroups = Number(totals.pending_groups || 0);
+        const failedCount = Number(totals.failed_messages_count || 0);
+
+        els.kpiCompletionSub.textContent =
+          targetGroups > 0
+            ? "ครบแล้ว " +
+              caughtUpGroups +
+              " / " +
+              targetGroups +
+              " กลุ่ม" +
+              (failedCount > 0 ? " · รอซ้ำ " + failedCount + " ไฟล์" : "")
+            : "ยังไม่ได้ซิงก์กลุ่มใด";
+
+        els.kpiTotalFiles.textContent =
+          Number(totals.synced_files_count || 0).toLocaleString("en-US") + " ไฟล์";
+        els.kpiTotalBytes.textContent = Core.formatBytesHuman(totals.synced_bytes || 0);
+
+        const dailyUsed = Number(quota.daily_minutes_used || 0);
+        const dailyCap = Number(quota.daily_minutes_cap || 45);
+        const monthlyUsed = Number(quota.monthly_minutes_used || 0);
+        const monthlyBudget = Number(quota.monthly_minutes_budget || 1700);
+        els.kpiDailyQuota.textContent = dailyUsed + " / " + dailyCap + " นาที";
+        els.kpiMonthlyQuota.textContent =
+          "เดือนนี้: " + monthlyUsed + " / " + monthlyBudget + " นาที";
+
+        const pct =
+          targetGroups > 0 ? Math.round((caughtUpGroups / targetGroups) * 100) : 0;
+        const barPct =
+          targetGroups > 0 && pendingGroups > 0 && pct === 0
+            ? Math.min(90, Math.max(8, Math.round((dailyUsed / Math.max(1, dailyCap)) * 100)))
+            : pct;
+        els.syncProgressFill.style.width = Math.max(0, Math.min(100, barPct)) + "%";
+        els.syncProgressFill.className =
+          "progress-fill" +
+          (targetGroups > 0 && pendingGroups === 0
+            ? " is-done"
+            : st.overall_status === "paused_daily_cap" ||
+                st.overall_status === "paused_monthly_budget"
+              ? " is-warn"
+              : "");
+        els.syncProgressTrack.setAttribute("aria-valuenow", String(pct));
+        els.syncProgressLabel.textContent =
+          targetGroups > 0
+            ? "กลุ่มที่โหลดเสร็จครบ: " + caughtUpGroups + " / " + targetGroups + " (" + pct + "%)"
+            : "ความคืบหน้ารายกลุ่ม";
+        els.syncQuotaBarLabel.textContent =
+          pendingGroups > 0 ? "กำลังทยอยโหลดอีก " + pendingGroups + " กลุ่ม" : "ครบทุกกลุ่ม ✓";
+
+        // Per-group breakdown rows
+        const container = els.statusGroupsList;
+        container.replaceChildren();
+        const groups = Array.isArray(st.groups) ? st.groups : [];
+        if (groups.length === 0) return;
+
+        const catalogById = new Map(
+          state.catalogGroups.map((g) => [String(g.group_id), g])
+        );
+        const frag = document.createDocumentFragment();
+        for (const g of groups) {
+          const row = document.createElement("div");
+          row.className = "status-group-row";
+
+          const left = document.createElement("div");
+          const nameEl = document.createElement("div");
+          nameEl.className = "status-group-name";
+          const catMatch = catalogById.get(String(g.group_id));
+          nameEl.textContent =
+            g.display_name || (catMatch && catMatch.title) || "กลุ่ม ID " + g.group_id;
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "status-group-meta";
+          const metaParts = [
+            "ID: " + g.group_id,
+            "โหลดแล้ว " + Number(g.synced_files_count || 0).toLocaleString("en-US") + " ไฟล์ (" + Core.formatBytesHuman(g.synced_bytes || 0) + ")",
+          ];
+          if (Number(g.last_synced_id || 0) > 0) {
+            metaParts.push("ถึงข้อความ #" + g.last_synced_id);
+          }
+          if (Number(g.failed_count || 0) > 0) {
+            metaParts.push("รอซ้ำ " + g.failed_count + " ไฟล์");
+          }
+          if (g.last_run_at) {
+            metaParts.push("ล่าสุด " + Core.formatThaiDateTime(g.last_run_at));
+          }
+          metaEl.textContent = metaParts.join(" · ");
+
+          left.appendChild(nameEl);
+          left.appendChild(metaEl);
+
+          const badge = document.createElement("span");
+          if (g.caught_up && Number(g.failed_count || 0) === 0) {
+            badge.className = "badge badge-success";
+            badge.textContent = "เสร็จครบแล้ว ✓";
+          } else if (Number(g.failed_count || 0) > 0) {
+            badge.className = "badge badge-warn";
+            badge.textContent = "ยังไม่เสร็จ (มีไฟล์รอซ้ำ)";
+          } else if (Number(g.synced_files_count || 0) > 0 || Number(g.last_synced_id || 0) > 0) {
+            badge.className = "badge badge-accent";
+            badge.textContent = "ยังไม่เสร็จ (กำลังทยอยโหลด)";
+          } else {
+            badge.className = "badge badge-neutral";
+            badge.textContent = "ยังไม่เริ่ม";
+          }
+
+          row.appendChild(left);
+          row.appendChild(badge);
+          frag.appendChild(row);
+        }
+        container.appendChild(frag);
+      }
+
       // Loaders
       async function loadConfigFromRepo() {
         const res = await ghRequest(
@@ -3253,6 +3722,24 @@
             state.catalogGroups = [];
           } else {
             throw err;
+          }
+        }
+      }
+
+      async function loadSyncStatusFromRepo() {
+        try {
+          const res = await ghRequest(
+            repoApiBase() +
+              "/contents/config/sync-status.json?ref=" +
+              encodeURIComponent(state.defaultBranch)
+          );
+          const parsed = JSON.parse(Core.decodeBase64Utf8(res.content));
+          state.syncStatus = parsed && typeof parsed === "object" ? parsed : null;
+        } catch (err) {
+          if (err.status === 404) {
+            state.syncStatus = null;
+          } else {
+            // Keep existing status visible on transient error
           }
         }
       }
@@ -3288,7 +3775,12 @@
           state.defaultBranch = (repoMeta && repoMeta.default_branch) || "main";
 
           // Verify Contents + Actions permissions before persisting credentials!
-          await Promise.all([loadConfigFromRepo(), loadCatalogFromRepo(), loadRunsAndWorkflows()]);
+          await Promise.all([
+            loadConfigFromRepo(),
+            loadCatalogFromRepo(),
+            loadSyncStatusFromRepo(),
+            loadRunsAndWorkflows(),
+          ]);
 
           saveSessionCredentials(parsedRepo.fullName, cleanToken, remember);
           state.connected = true;
@@ -3312,12 +3804,14 @@
           els.connStatusBadge.className = "badge badge-success";
           els.disconnectBtn.classList.remove("hidden");
           els.connectCard.classList.add("hidden");
+          els.syncStatusCard.classList.remove("hidden");
           els.workspaceSection.classList.remove("hidden");
 
+          renderSyncStatusCard();
           renderGroups();
           schedulePollingIfNeeded();
           updateStepperUi();
-          refreshSecretsStatus().catch(() => {});
+          refreshSecretsStatus().then(() => renderSyncStatusCard()).catch(() => {});
         } catch (err) {
           state.connected = false;
           state.token = "";
@@ -3338,6 +3832,7 @@
         state.configSha = null;
         state.catalogRefreshMeta = null;
         state.catalogGroups = [];
+        state.syncStatus = null;
         state.selectedIds.clear();
         state.excludedIds.clear();
         state.syncWorkflow = null;
@@ -3347,9 +3842,12 @@
         els.repoSubtitle.textContent = "จัดการกลุ่ม โหมดอัตโนมัติ และสั่งโหลดขึ้น Drive 5 TB";
         els.groupsListContainer.replaceChildren();
         els.runsContainer.replaceChildren();
+        els.statusGroupsList.replaceChildren();
+        els.openDriveFolderLink.href = "https://drive.google.com/drive/my-drive";
         els.connStatusBadge.textContent = "ยังไม่เชื่อมต่อ";
         els.connStatusBadge.className = "badge badge-neutral";
         els.disconnectBtn.classList.add("hidden");
+        els.syncStatusCard.classList.add("hidden");
         els.workspaceSection.classList.add("hidden");
         els.connectCard.classList.remove("hidden");
         showStatus("info", "ลบ Token และล้างข้อมูลกลุ่มออกจากเบราว์เซอร์เรียบร้อยแล้ว");
@@ -3532,7 +4030,13 @@
         if (!state.connected) return;
         els.reloadAllBtn.disabled = true;
         try {
-          await Promise.all([loadConfigFromRepo(), loadCatalogFromRepo(), loadRunsAndWorkflows()]);
+          await Promise.all([
+            loadConfigFromRepo(),
+            loadCatalogFromRepo(),
+            loadSyncStatusFromRepo(),
+            loadRunsAndWorkflows(),
+          ]);
+          renderSyncStatusCard();
           renderGroups();
           schedulePollingIfNeeded();
           showStatus("info", "รีโหลดข้อมูลล่าสุดจาก GitHub เรียบร้อยแล้ว");
@@ -3652,9 +4156,22 @@
       els.refreshGroupsBtn.addEventListener("click", triggerListGroups);
       els.triggerSyncBtn.addEventListener("click", triggerManualSync);
       els.toggleWorkflowBtn.addEventListener("click", toggleSyncWorkflow);
+      els.refreshStatusBtn.addEventListener("click", async () => {
+        els.refreshStatusBtn.disabled = true;
+        try {
+          await Promise.all([loadSyncStatusFromRepo(), loadRunsAndWorkflows()]);
+          renderSyncStatusCard();
+          schedulePollingIfNeeded();
+        } catch (err) {
+          showStatus("danger", err.message);
+        } finally {
+          els.refreshStatusBtn.disabled = false;
+        }
+      });
       els.refreshRunsBtn.addEventListener("click", async () => {
         try {
-          await loadRunsAndWorkflows();
+          await Promise.all([loadSyncStatusFromRepo(), loadRunsAndWorkflows()]);
+          renderSyncStatusCard();
           schedulePollingIfNeeded();
         } catch (err) {
           showStatus("danger", err.message);

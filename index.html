@@ -531,7 +531,8 @@
       border-color: color-mix(in srgb, var(--success) 38%, var(--border));
     }
 
-    .sync-status-hero.is-running {
+    .sync-status-hero.is-running,
+    .sync-status-hero.is-accent {
       background: linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 85%, var(--surface)) 0%, var(--surface-subtle) 100%);
       border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
     }
@@ -544,6 +545,125 @@
     .sync-status-hero.is-danger {
       background: linear-gradient(135deg, color-mix(in srgb, var(--danger-soft) 80%, var(--surface)) 0%, var(--surface-subtle) 100%);
       border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+    }
+
+    /* Native indeterminate <progress class="loading-spinner"> per Modern Web Guidance */
+    @property --arc-start {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+    @property --arc-end {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+    @property --progress-dash-animation {
+      syntax: "*";
+      inherits: false;
+      initial-value: , progress-dash 2.4s ease-in-out infinite;
+    }
+
+    progress.loading-spinner:indeterminate::-webkit-progress-bar,
+    progress.loading-spinner:indeterminate::-webkit-progress-value,
+    progress.loading-spinner:indeterminate::-moz-progress-bar,
+    progress.loading-spinner:indeterminate::slider-fill {
+      display: none;
+      background: none;
+    }
+
+    progress.loading-spinner:indeterminate {
+      --_from: calc(90deg + var(--arc-start, 0deg));
+      --_to: calc(90deg + var(--arc-end, 158deg));
+      --size: 18px;
+      --thickness: 2.5px;
+      --spinner-color: var(--accent);
+      --track-color: color-mix(in srgb, var(--accent) 20%, transparent);
+      --spinner-duration: 1.2s;
+      --_used-spinner-duration: var(--spinner-duration);
+
+      display: inline-block;
+      flex: 0 0 auto;
+      inline-size: var(--size);
+      block-size: var(--size);
+      border-radius: 50%;
+      appearance: none;
+      border: 0;
+      background: conic-gradient(
+          from var(--_from),
+          var(--spinner-color) calc(var(--_to) - var(--_from)),
+          transparent 0
+        )
+        var(--track-color);
+      animation:
+        progress-spin var(--_used-spinner-duration) linear infinite
+        var(--progress-dash-animation, );
+    }
+
+    @supports (background-clip: border-area) {
+      progress.loading-spinner:indeterminate {
+        background-clip: border-area;
+        border: var(--thickness) solid transparent;
+        background-origin: border-box;
+      }
+    }
+
+    @supports not (background-clip: border-area) {
+      progress.loading-spinner:indeterminate {
+        --clip-boundary: calc(100% - var(--thickness));
+        -webkit-mask-image: radial-gradient(
+          farthest-side,
+          transparent var(--clip-boundary),
+          black var(--clip-boundary)
+        );
+        mask-image: radial-gradient(
+          farthest-side,
+          transparent var(--clip-boundary),
+          black var(--clip-boundary)
+        );
+        border: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      progress.loading-spinner:indeterminate {
+        forced-color-adjust: none;
+        --spinner-color: CanvasText;
+        --track-color: Canvas;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      progress.loading-spinner:indeterminate {
+        --_used-spinner-duration: 6s;
+        --progress-dash-animation: ;
+        --arc-end: 158deg;
+      }
+    }
+
+    @keyframes progress-spin {
+      to {
+        rotate: 1turn;
+      }
+    }
+
+    @keyframes progress-dash {
+      from {
+        --arc-start: 0deg;
+        --arc-end: 3deg;
+      }
+      50% {
+        --arc-start: 100deg;
+        --arc-end: 358deg;
+      }
+      to {
+        --arc-start: 360deg;
+        --arc-end: 363deg;
+      }
+    }
+
+    .btn:active:not(:disabled) {
+      scale: 0.98;
     }
 
     .sync-hero-body {
@@ -2308,6 +2428,7 @@
         </div>
         <div class="sync-hero-body">
           <div class="sync-hero-top">
+            <progress id="syncActiveSpinner" class="loading-spinner hidden" aria-label="กำลังดาวน์โหลด"></progress>
             <span id="syncHeroBadge" class="badge badge-neutral">กำลังตรวจ</span>
           </div>
           <div id="syncHeroTitle" class="sync-hero-title">กำลังโหลดสถานะ...</div>
@@ -2502,10 +2623,28 @@
             <label class="toggle-row" for="autoSyncSwitch">
               <span class="toggle-row-text">
                 <strong>โหมดอัตโนมัติ (Auto Sync)</strong>
-                <span>ดูดรูปและคลิปจากแรกสุด → ล่าสุดอัตโนมัติทุก 1 ชม.</span>
+                <span>ดูดรูปและคลิปขึ้น Drive อัตโนมัติทุก 1 ชม.</span>
               </span>
               <input id="autoSyncSwitch" type="checkbox" switch />
             </label>
+
+            <label class="toggle-row" for="prioritizeNewMediaSwitch">
+              <span class="toggle-row-text">
+                <strong>โหลดคลิป/รูปใหม่ล่าสุดก่อน</strong>
+                <span>ถ้ามีของใหม่ส่งมาจะลัดคิวโหลดก่อน ถ้าไม่มีจะกลับไปไล่เก็บของเก่าต่อ</span>
+              </span>
+              <input id="prioritizeNewMediaSwitch" type="checkbox" switch checked />
+            </label>
+
+            <div class="field">
+              <label for="parallelDownloadsSelect">ความเร็วการโหลดพร้อมกัน (Parallel)</label>
+              <select id="parallelDownloadsSelect" class="select">
+                <option value="1">ปกติ (ทีละ 1 ไฟล์)</option>
+                <option value="2">เร็ว (พร้อมกัน 2 ไฟล์)</option>
+                <option value="3" selected>เร็วมาก · แนะนำ (พร้อมกัน 3 ไฟล์ + cryptg)</option>
+                <option value="4">สูงสุด (พร้อมกัน 4 ไฟล์)</option>
+              </select>
+            </div>
 
             <fieldset class="mode-fieldset">
               <legend>วิธีเลือกกลุ่มในโหมดอัตโนมัติ</legend>
@@ -2835,6 +2974,16 @@
           throw new Error("เขตเวลา (timezone) '" + tz + "' ไม่ถูกต้อง (ตัวอย่าง: Asia/Bangkok, UTC)");
         }
 
+        const parallelRaw =
+          updates.parallel_downloads !== undefined && updates.parallel_downloads !== ""
+            ? parseOptionalPositiveInt(updates.parallel_downloads, "ความเร็วการโหลดพร้อมกัน")
+            : typeof base.parallel_downloads === "number"
+              ? base.parallel_downloads
+              : undefined;
+        if (parallelRaw !== undefined && parallelRaw !== null && (parallelRaw < 1 || parallelRaw > 5)) {
+          throw new Error("ความเร็วการโหลดพร้อมกันต้องอยู่ระหว่าง 1 ถึง 5");
+        }
+
         const next = Object.assign({}, base, {
           auto_sync: Boolean(updates.auto_sync),
           mode,
@@ -2850,6 +2999,12 @@
           monthly_minutes_budget: monthlyBudget,
           daily_minutes_cap: dailyCap,
         });
+        if (typeof updates.prioritize_new_media === "boolean") {
+          next.prioritize_new_media = updates.prioritize_new_media;
+        }
+        if (parallelRaw !== undefined && parallelRaw !== null) {
+          next.parallel_downloads = parallelRaw;
+        }
         return next;
       }
 
@@ -3034,6 +3189,34 @@
           return { state: "ready", run: newerRun };
         }
         return { state: "failed", run: newerRun };
+      }
+
+      function evaluateSyncDispatchState(runs, meta) {
+        const timeoutMs = (meta && meta.timeoutMs) || 90 * 1000;
+        const startedAtMs = (meta && meta.startedAtMs) || 0;
+        const nowMs = (meta && meta.nowMs) || Date.now();
+        const lastKnownRunId = meta ? meta.lastKnownRunId : null;
+
+        const syncRuns = (runs || []).filter((r) =>
+          String((r && r.path) || "").endsWith("/sync.yml")
+        );
+        const activeRun = syncRuns.find((r) => isRunActive(r));
+        if (activeRun) {
+          return { state: "active", run: activeRun };
+        }
+        const newerRun = syncRuns.find(
+          (r) => lastKnownRunId === null || lastKnownRunId === undefined || r.id !== lastKnownRunId
+        );
+        if (newerRun) {
+          if (isRunActive(newerRun) || String(newerRun.status || "") !== "completed") {
+            return { state: "active", run: newerRun };
+          }
+          return { state: "completed", run: newerRun };
+        }
+        if (nowMs - startedAtMs >= timeoutMs) {
+          return { state: "timeout", run: null };
+        }
+        return { state: "starting", run: null };
       }
 
       function canDispatchManualSync(opts) {
@@ -3448,19 +3631,46 @@
       function describeSyncStatus(syncStatus, opts) {
         const options = opts || {};
         const hasActiveSync = Boolean(options.hasActiveSync);
+        const isStartingSync = Boolean(options.isStartingSync);
+        const activeRunElapsedText = String(options.activeRunElapsedText || "").trim();
+        const queuedSyncCount = Math.max(0, Number(options.queuedSyncCount || 0));
         const workflowState = options.workflowState || "active";
         const missingSecrets = Boolean(options.missingSecrets);
 
         if (hasActiveSync) {
+          const extraParts = [];
+          if (activeRunElapsedText) {
+            extraParts.push("รันไปแล้ว " + activeRunElapsedText);
+          }
+          if (queuedSyncCount > 0) {
+            extraParts.push("รอคิวอีก " + queuedSyncCount + " รอบ");
+          }
+          const detailSuffix = extraParts.length ? " (" + extraParts.join(" · ") + ")" : "";
           return {
             heroCls: "is-running",
             badgeText: "กำลังโหลด...",
             badgeCls: "badge-accent",
             canDownloadText: "กำลังทำงาน",
-            canDownloadSub: "ระบบกำลังดูด/อัปโหลดอยู่ตอนนี้",
+            canDownloadSub: activeRunElapsedText
+              ? "กำลังดูด/อัปโหลด (" + activeRunElapsedText + ")"
+              : "ระบบกำลังดูด/อัปโหลดอยู่ตอนนี้",
             headline: "กำลังดาวน์โหลดและอัปโหลดขึ้น Google Drive 5 TB...",
-            detail: "อัปเดตสถานะอัตโนมัติทุก 10 วินาที เมื่อจบรอบจะสรุปยอดล่าสุดให้อัตโนมัติ",
+            detail:
+              "ยอดไฟล์และพื้นที่จะอัปเดตอัตโนมัติเมื่อจบรอบนี้ (สูงสุด ~28 นาที/รอบ)" +
+              detailSuffix,
             completionText: "ยังไม่เสร็จ (กำลังทำ)",
+          };
+        }
+        if (isStartingSync) {
+          return {
+            heroCls: "is-accent",
+            badgeText: "กำลังเริ่มโหลด...",
+            badgeCls: "badge-accent",
+            canDownloadText: "กำลังเริ่มงาน",
+            canDownloadSub: "ส่งคำสั่งไปยัง GitHub Actions แล้ว",
+            headline: "กำลังเริ่มงานดาวน์โหลดขึ้น Google Drive...",
+            detail: "รอเครื่องทำงานรับคิวสัก 5–15 วินาที หน้านี้จะติดตามให้อัตโนมัติ",
+            completionText: "กำลังเริ่มงาน",
           };
         }
         if (missingSecrets) {
@@ -3662,6 +3872,7 @@
         formatRunDuration,
         filterPanelRuns,
         evaluateCatalogRefreshState,
+        evaluateSyncDispatchState,
         canDispatchManualSync,
         formatThaiDateTime,
         describeApiError,
@@ -3773,7 +3984,9 @@
           max_file_size_mb: null,
           document_media: true,
           monthly_minutes_budget: 1700,
-          daily_minutes_cap: 45,
+          daily_minutes_cap: 180,
+          prioritize_new_media: true,
+          parallel_downloads: 3,
         },
         selectedIds: new Set(),
         excludedIds: new Set(),
@@ -3788,6 +4001,7 @@
         pollTimer: null,
         pendingTimers: new Set(),
         catalogRefreshMeta: null,
+        syncDispatchMeta: null,
       };
 
       // DOM References
@@ -3828,6 +4042,8 @@
         triggerSyncBtn: document.getElementById("triggerSyncBtn"),
         dirtyBadge: document.getElementById("dirtyBadge"),
         autoSyncSwitch: document.getElementById("autoSyncSwitch"),
+        prioritizeNewMediaSwitch: document.getElementById("prioritizeNewMediaSwitch"),
+        parallelDownloadsSelect: document.getElementById("parallelDownloadsSelect"),
         workflowStateText: document.getElementById("workflowStateText"),
         toggleWorkflowBtn: document.getElementById("toggleWorkflowBtn"),
         sinceDateInput: document.getElementById("sinceDateInput"),
@@ -3847,6 +4063,7 @@
         quickSyncBtn: document.getElementById("quickSyncBtn"),
         refreshStatusBtn: document.getElementById("refreshStatusBtn"),
         syncStatusHero: document.getElementById("syncStatusHero"),
+        syncActiveSpinner: document.getElementById("syncActiveSpinner"),
         syncProgressRing: document.getElementById("syncProgressRing"),
         syncRingPct: document.getElementById("syncRingPct"),
         syncRingSub: document.getElementById("syncRingSub"),
@@ -4319,6 +4536,13 @@
       function renderConfigForm() {
         const cfg = state.config;
         els.autoSyncSwitch.checked = Boolean(cfg.auto_sync);
+        if (els.prioritizeNewMediaSwitch) {
+          els.prioritizeNewMediaSwitch.checked = Boolean(cfg.prioritize_new_media);
+        }
+        if (els.parallelDownloadsSelect) {
+          const pVal = Math.min(4, Math.max(1, Number(cfg.parallel_downloads || 3)));
+          els.parallelDownloadsSelect.value = String(pVal);
+        }
         const modeVal = cfg.mode === "all_groups" ? "all_groups" : "selected";
         document.querySelectorAll('input[name="selectionMode"]').forEach((r) => {
           r.checked = r.value === modeVal;
@@ -4330,7 +4554,7 @@
             : "";
         els.docMediaChk.checked = cfg.document_media !== false;
         els.monthlyBudgetInput.value = String(cfg.monthly_minutes_budget || 1700);
-        els.dailyCapInput.value = String(cfg.daily_minutes_cap || 45);
+        els.dailyCapInput.value = String(cfg.daily_minutes_cap || 180);
         els.timezoneInput.value = String(cfg.timezone || "Asia/Bangkok");
         syncModeHints();
       }
@@ -4455,8 +4679,12 @@
         if (!state.connected) return;
 
         const hasActive = state.runs.some((r) => Core.isRunActive(r));
-        if (hasActive || state.catalogRefreshMeta !== null) {
-          els.runsSubtitle.textContent = "กำลังติดตามสถานะแบบเรียลไทม์ (รีเฟรชทุก 10 วินาที)...";
+        const isStartingSync = state.syncDispatchMeta !== null;
+        if (hasActive || isStartingSync || state.catalogRefreshMeta !== null) {
+          const pollMs = isStartingSync && !hasActive ? 4000 : 10000;
+          els.runsSubtitle.textContent = isStartingSync && !hasActive
+            ? "กำลังรอเครื่องดาวน์โหลดเริ่มทำงาน (ตรวจทุก 4 วินาที)..."
+            : "กำลังติดตามสถานะแบบเรียลไทม์ (รีเฟรชทุก 10 วินาที)...";
           state.pollTimer = setTimeout(async () => {
             state.pollTimer = null;
             if (!state.connected) return;
@@ -4469,9 +4697,32 @@
               const nowActiveSync = state.runs.some(
                 (r) => String(r.path || "").endsWith("/sync.yml") && Core.isRunActive(r)
               );
-              if (prevActiveSync && !nowActiveSync) {
-                await loadSyncStatusFromRepo();
+              let shouldReloadStatus = prevActiveSync && !nowActiveSync;
+
+              if (state.syncDispatchMeta !== null) {
+                const syncOutcome = Core.evaluateSyncDispatchState(state.runs, {
+                  lastKnownRunId: state.syncDispatchMeta.lastKnownRunId,
+                  startedAtMs: state.syncDispatchMeta.startedAtMs,
+                  nowMs: Date.now(),
+                });
+                if (syncOutcome.state === "active") {
+                  state.syncDispatchMeta = null;
+                } else if (syncOutcome.state === "completed") {
+                  state.syncDispatchMeta = null;
+                  shouldReloadStatus = true;
+                } else if (syncOutcome.state === "timeout") {
+                  state.syncDispatchMeta = null;
+                  showStatus(
+                    "warn",
+                    "ยังมองไม่เห็นงานใหม่ในคิว GitHub Actions กรุณากด 'รีเฟรช' หรือตรวจแท็บประวัติ"
+                  );
+                }
+              }
+
+              if (shouldReloadStatus) {
+                await Promise.all([loadSyncStatusFromRepo(), loadCatalogFromRepo()]);
                 if (!state.connected) return;
+                renderGroups();
               }
               renderSyncStatusCard();
               if (state.catalogRefreshMeta !== null) {
@@ -4506,7 +4757,7 @@
               }
             } catch (_) {}
             schedulePollingIfNeeded();
-          }, 10000);
+          }, pollMs);
         } else {
           els.runsSubtitle.textContent = "อัปเดตอัตโนมัติทุก 10 วินาทีขณะกำลังทำงาน";
         }
@@ -4514,9 +4765,22 @@
 
       // Render Live Sync Status & Progress Card (STRICTLY textContent; zero HTML injection)
       function renderSyncStatusCard() {
-        const hasActiveSync = state.runs.some(
+        const activeSyncRuns = state.runs.filter(
           (r) => String(r.path || "").endsWith("/sync.yml") && Core.isRunActive(r)
         );
+        const hasActiveSync = activeSyncRuns.length > 0;
+        const isStartingSync = !hasActiveSync && state.syncDispatchMeta !== null;
+        const runningSync =
+          activeSyncRuns.find((r) => String(r.status || "") === "in_progress") ||
+          activeSyncRuns[0] ||
+          null;
+        const queuedSyncCount = Math.max(0, activeSyncRuns.length - 1);
+        const activeRunElapsedText = runningSync
+          ? Core.formatRunDuration(
+              runningSync.run_started_at || runningSync.created_at,
+              new Date().toISOString()
+            )
+          : "";
         const workflowState = state.syncWorkflow ? state.syncWorkflow.state : "active";
         const missingSecrets =
           typeof wizState !== "undefined" &&
@@ -4525,12 +4789,18 @@
 
         const info = Core.describeSyncStatus(state.syncStatus, {
           hasActiveSync,
+          isStartingSync,
+          activeRunElapsedText,
+          queuedSyncCount,
           workflowState,
           missingSecrets,
         });
 
         els.syncStatusHero.className =
           "sync-status-hero" + (info.heroCls ? " " + info.heroCls : "");
+        if (els.syncActiveSpinner) {
+          els.syncActiveSpinner.classList.toggle("hidden", !(hasActiveSync || isStartingSync));
+        }
         els.syncHeroTitle.textContent = info.headline;
         els.syncHeroDesc.textContent = info.detail;
         els.syncHeroBadge.textContent = info.badgeText;
@@ -4540,9 +4810,17 @@
         els.kpiCanSyncSub.textContent = info.canDownloadSub;
         els.kpiCompletion.textContent = info.completionText;
 
+        const isSyncBusy = hasActiveSync || isStartingSync;
         if (els.quickSyncBtn) {
-          els.quickSyncBtn.disabled = hasActiveSync || missingSecrets;
-          els.quickSyncBtn.textContent = hasActiveSync ? "กำลังโหลดอยู่..." : "สั่งโหลดต่อทันที";
+          els.quickSyncBtn.disabled = isSyncBusy || missingSecrets;
+          els.quickSyncBtn.textContent = hasActiveSync
+            ? "กำลังโหลดอยู่..."
+            : isStartingSync
+              ? "กำลังเริ่มโหลด..."
+              : "สั่งโหลดต่อทันที";
+        }
+        if (els.triggerSyncBtn && state.connected) {
+          els.triggerSyncBtn.disabled = isSyncBusy || missingSecrets;
         }
 
         const st = state.syncStatus;
@@ -4939,6 +5217,7 @@
         state.runs = Core.filterPanelRuns(allRuns);
         renderWorkflowStatus();
         renderRuns();
+        renderSyncStatusCard();
       }
 
       async function connectAndLoadAll(repoRaw, token, remember) {
@@ -5019,6 +5298,7 @@
         resetWizardSecretsOnDisconnect();
         state.configSha = null;
         state.catalogRefreshMeta = null;
+        state.syncDispatchMeta = null;
         state.catalogGroups = [];
         state.syncStatus = null;
         state.selectedIds.clear();
@@ -5052,6 +5332,12 @@
         try {
           nextConfig = Core.mergeConfigUpdate(state.config, {
             auto_sync: els.autoSyncSwitch.checked,
+            prioritize_new_media: els.prioritizeNewMediaSwitch
+              ? els.prioritizeNewMediaSwitch.checked
+              : undefined,
+            parallel_downloads: els.parallelDownloadsSelect
+              ? els.parallelDownloadsSelect.value
+              : undefined,
             mode: getSelectedModeValue(),
             selectedIds: Array.from(state.selectedIds),
             excludedIds: Array.from(state.excludedIds),
@@ -5169,8 +5455,16 @@
           dryRun: els.manualDryRunChk.checked,
           ignoreBudget: els.manualIgnoreBudgetChk.checked,
         });
+        const prevSyncRun = state.runs.find((r) =>
+          String(r.path || "").endsWith("/sync.yml")
+        );
+        const lastKnownRunId = prevSyncRun ? prevSyncRun.id : null;
 
         els.triggerSyncBtn.disabled = true;
+        if (els.quickSyncBtn) {
+          els.quickSyncBtn.disabled = true;
+          els.quickSyncBtn.textContent = "กำลังส่งคำสั่ง...";
+        }
         try {
           await ghRequest(
             repoApiBase() + "/actions/workflows/sync.yml/dispatches",
@@ -5179,18 +5473,19 @@
               body: { ref: state.defaultBranch, inputs },
             }
           );
+          state.syncDispatchMeta = {
+            lastKnownRunId,
+            startedAtMs: Date.now(),
+          };
+          renderSyncStatusCard();
+          schedulePollingIfNeeded();
           showStatus(
             "success",
-            "เริ่มงานดาวน์โหลดขึ้น Google Drive แล้ว! ติดตามสถานะได้ในกล่อง 'ประวัติการรันล่าสุด'"
+            "ส่งคำสั่งเริ่มดาวน์โหลดขึ้น Google Drive แล้ว! ระบบกำลังติดตามสถานะให้อัตโนมัติ"
           );
-          scheduleDelayedTask(async () => {
-            await loadRunsAndWorkflows();
-            schedulePollingIfNeeded();
-          }, 2500);
         } catch (err) {
           showStatus("danger", err.message);
-        } finally {
-          els.triggerSyncBtn.disabled = false;
+          renderSyncStatusCard();
         }
       }
 
@@ -5362,6 +5657,8 @@
 
       for (const inputEl of [
         els.autoSyncSwitch,
+        els.prioritizeNewMediaSwitch,
+        els.parallelDownloadsSelect,
         els.sinceDateInput,
         els.maxSizeInput,
         els.docMediaChk,
@@ -5369,7 +5666,9 @@
         els.dailyCapInput,
         els.timezoneInput,
       ]) {
-        inputEl.addEventListener("change", () => setDirty(true));
+        if (inputEl) {
+          inputEl.addEventListener("change", () => setDirty(true));
+        }
       }
 
       els.saveConfigBtn.addEventListener("click", saveConfig);

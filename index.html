@@ -2070,6 +2070,466 @@
       flex-direction: column;
       gap: 0.3rem;
     }
+
+    /* ============================================================
+       Redesigned Mobile-First Settings Tab (Modern Web Guidance)
+       ============================================================ */
+    html {
+      scroll-padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (min-width: 920px) {
+      html {
+        scroll-padding-bottom: 5.5rem;
+      }
+    }
+
+    .settings-summary-box {
+      padding: 0.85rem 0.95rem;
+      border-radius: 15px;
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--accent-soft) 55%, var(--surface)) 0%,
+        var(--surface-subtle) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-inline-size: 0;
+    }
+
+    .settings-summary-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem 0.5rem;
+    }
+
+    .settings-summary-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+    }
+
+    .settings-summary-headline {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .settings-summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.22rem 0.56rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.3;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      max-inline-size: 100%;
+    }
+
+    .summary-pill.is-success {
+      background: var(--success-soft);
+      border-color: color-mix(in srgb, var(--success) 35%, var(--border));
+      color: var(--success);
+    }
+
+    .summary-pill.is-accent {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+      color: var(--accent);
+    }
+
+    .summary-pill.is-warn {
+      background: var(--warn-soft);
+      border-color: color-mix(in srgb, var(--warn) 40%, var(--border));
+      color: var(--warn);
+    }
+
+    .summary-pill.is-danger {
+      background: var(--danger-soft);
+      border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+      color: var(--danger);
+    }
+
+    .settings-summary-filters {
+      font-size: 0.77rem;
+      color: var(--muted);
+      line-height: 1.4;
+      overflow-wrap: break-word;
+    }
+
+    /* 1-Tap Smart Presets */
+    .presets-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      min-inline-size: 0;
+    }
+
+    .presets-label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.25rem 0.5rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .preset-card {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.18rem;
+      min-block-size: 64px;
+      min-inline-size: 0;
+      width: 100%;
+      padding: 0.62rem 0.72rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease, transform 80ms ease;
+    }
+
+    .preset-card:hover {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      background: color-mix(in srgb, var(--accent-soft) 42%, var(--surface));
+    }
+
+    .preset-card:active {
+      transform: scale(0.985);
+    }
+
+    .preset-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+
+    .preset-title {
+      font-size: 0.83rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+      overflow-wrap: break-word;
+    }
+
+    .preset-card[aria-pressed="true"] .preset-title {
+      color: var(--accent);
+    }
+
+    .preset-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.3;
+      overflow-wrap: break-word;
+    }
+
+    /* Settings Form & Grouped Sections */
+    .settings-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      min-inline-size: 0;
+    }
+
+    .settings-form .input,
+    .settings-form .select {
+      font-size: max(1rem, 1em);
+    }
+
+    .settings-group {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.9rem;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-inline-size: 0;
+    }
+
+    .settings-group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem 0.5rem;
+    }
+
+    .settings-group-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .settings-subhead {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-top: 0.25rem;
+      border-top: 1px dashed var(--border);
+      margin-top: 0.15rem;
+    }
+
+    .settings-subhead.is-first {
+      border-top: 0;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .toggle-row.is-compact {
+      padding: 0.72rem 0.85rem;
+      min-block-size: 50px;
+      gap: 0.75rem;
+    }
+
+    .toggle-row.is-compact .toggle-row-text strong {
+      font-size: 0.9rem;
+    }
+
+    .toggle-row.is-compact .toggle-row-text span {
+      font-size: 0.77rem;
+    }
+
+    .media-warning-box {
+      padding: 0.65rem 0.82rem;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--danger) 48%, var(--border));
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.81rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .folder-path-example {
+      display: inline-block;
+      margin-top: 0.28rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      padding: 0.16rem 0.46rem;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .mode-choice:has(input:checked) .folder-path-example {
+      background: var(--surface);
+      border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    }
+
+    .drive-id-preview {
+      font-size: 0.77rem;
+      color: var(--success);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .drive-id-preview.is-error {
+      color: var(--danger);
+    }
+
+    /* Native <details> Settings Accordions (Modern Web Guidance) */
+    details.settings-accordion > summary {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      min-block-size: 44px;
+      padding: 0.1rem 0;
+    }
+
+    .accordion-summary-lead {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-inline-size: 0;
+      flex: 1 1 auto;
+    }
+
+    .accordion-summary-lead::before {
+      content: "";
+      inline-size: 1.05em;
+      block-size: 1.05em;
+      flex-shrink: 0;
+      background-color: var(--muted);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+      rotate: -90deg;
+    }
+
+    details.settings-accordion[open] > summary .accordion-summary-lead::before {
+      rotate: 0deg;
+      background-color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .accordion-summary-lead::before {
+        transition: rotate 0.2s ease, background-color 0.2s ease;
+      }
+    }
+
+    .accordion-summary-meta {
+      flex-shrink: 0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 0.18rem 0.52rem;
+      border-radius: 999px;
+      max-inline-size: 44%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    details.settings-accordion::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    details.settings-accordion:not([open])::details-content {
+      block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details.settings-accordion::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 0.26s;
+        transition-timing-function: ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .accordion-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-top: 0.75rem;
+      margin-top: 0.5rem;
+      border-top: 1px solid var(--border);
+      min-inline-size: 0;
+    }
+
+    /* Post-Interaction Form Validation (:user-invalid + :has()) */
+    .settings-form :is(input, select):user-invalid,
+    .settings-form :is(input, select)[aria-invalid="true"] {
+      border-color: var(--danger);
+      background: color-mix(in srgb, var(--danger-soft) 38%, var(--surface));
+    }
+
+    .field:has(:user-invalid) > label,
+    .field:has([aria-invalid="true"]) > label {
+      color: var(--danger);
+    }
+
+    details.settings-accordion:has(:user-invalid),
+    details.settings-accordion:has([aria-invalid="true"]),
+    .settings-group:has(:user-invalid),
+    .settings-group:has([aria-invalid="true"]) {
+      border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+    }
+
+    /* Sticky Bottom Save Action Bar */
+    .settings-save-bar {
+      position: sticky;
+      bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
+      z-index: 15;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.12);
+    }
+
+    @media (min-width: 920px) {
+      .settings-save-bar {
+        bottom: 0.75rem;
+      }
+    }
+
+    .settings-save-bar.is-dirty {
+      border-color: color-mix(in srgb, var(--warn) 65%, var(--border));
+      background: color-mix(in srgb, var(--warn-soft) 35%, var(--surface));
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--warn) 18%, rgba(15, 23, 42, 0.12));
+    }
+
+    .save-bar-status {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-inline-size: 0;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .settings-save-bar.is-dirty .save-bar-status {
+      color: var(--warn);
+    }
+
+    .save-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex: 1 1 200px;
+      justify-content: flex-end;
+    }
+
+    .save-bar-actions .btn-primary {
+      flex: 1 1 auto;
+      min-inline-size: 145px;
+    }
+
+    @media (min-width: 640px) {
+      .save-bar-actions {
+        flex: 0 1 auto;
+      }
+      .save-bar-actions .btn-primary {
+        flex: 0 0 auto;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2693,64 +3153,502 @@
         <section id="settingsCard" class="card" data-mobile-pane="settings" aria-labelledby="modeCardTitle">
           <div class="card-header">
             <div>
-              <h2 id="modeCardTitle" class="card-title">ตั้งค่าโหมดอัตโนมัติ</h2>
-              <p class="card-desc">ปรับการเลือกกลุ่มและโควต้า แล้วกดบันทึก</p>
+              <h2 id="modeCardTitle" class="card-title">ตั้งค่าระบบทั้งหมด</h2>
+              <p class="card-desc">ปรับครบทุกอย่างในหน้าเดียว เลือกสูตรสำเร็จหรือปรับละเอียดแล้วกดบันทึก</p>
             </div>
             <span id="dirtyBadge" class="badge badge-warn hidden">ยังไม่บันทึก</span>
           </div>
 
-          <div class="stack" style="gap: 0.85rem;">
-            <label class="toggle-row" for="autoSyncSwitch">
-              <span class="toggle-row-text">
-                <strong>โหมดอัตโนมัติ (Auto Sync)</strong>
-                <span>ดูดรูปและคลิปขึ้น Drive อัตโนมัติทุก 1 ชม.</span>
-              </span>
-              <input id="autoSyncSwitch" type="checkbox" switch />
-            </label>
-
-            <label class="toggle-row" for="prioritizeNewMediaSwitch">
-              <span class="toggle-row-text">
-                <strong>โหลดคลิป/รูปใหม่ล่าสุดก่อน</strong>
-                <span>ถ้ามีของใหม่ส่งมาจะลัดคิวโหลดก่อน ถ้าไม่มีจะกลับไปไล่เก็บของเก่าต่อ</span>
-              </span>
-              <input id="prioritizeNewMediaSwitch" type="checkbox" switch checked />
-            </label>
-
-            <div class="field">
-              <label for="parallelDownloadsSelect">ความเร็วการโหลดพร้อมกัน (Parallel)</label>
-              <select id="parallelDownloadsSelect" class="select">
-                <option value="1">ปกติ (ทีละ 1 ไฟล์)</option>
-                <option value="2">เร็ว (พร้อมกัน 2 ไฟล์)</option>
-                <option value="3" selected>เร็วมาก · แนะนำ (พร้อมกัน 3 ไฟล์ + cryptg)</option>
-                <option value="4">สูงสุด (พร้อมกัน 4 ไฟล์)</option>
-              </select>
-            </div>
-
-            <fieldset class="mode-fieldset">
-              <legend>วิธีเลือกกลุ่มในโหมดอัตโนมัติ</legend>
-              <div class="mode-choices">
-                <label class="mode-choice">
-                  <input type="radio" name="selectionMode" value="selected" checked />
-                  <span>
-                    <strong>เลือกเฉพาะกลุ่มที่ติ๊ก</strong><br />
-                    <span class="muted">สำรองเฉพาะกลุ่มที่คุณติ๊กเลือกในหน้า 'เลือกกลุ่ม'</span>
-                  </span>
-                </label>
-                <label class="mode-choice">
-                  <input type="radio" name="selectionMode" value="all_groups" />
-                  <span>
-                    <strong>เอาทุกกลุ่ม ยกเว้นกลุ่มที่ติ๊ก</strong><br />
-                    <span class="muted">สำรองทุกกลุ่มอัตโนมัติ — กลุ่มที่ติ๊กจะถูกยกเว้นไม่โหลด</span>
-                  </span>
-                </label>
+          <div class="stack" style="gap: 0.9rem;">
+            <!-- Live Settings Summary Strip -->
+            <div id="settingsSummaryBox" class="settings-summary-box" role="region" aria-label="สรุปการตั้งค่าปัจจุบัน">
+              <div class="settings-summary-head">
+                <span class="settings-summary-kicker">สรุปค่าที่ตั้งไว้ตอนนี้</span>
               </div>
-            </fieldset>
-
-            <div class="toolbar" style="justify-content: space-between;">
-              <button type="button" id="reloadAllBtn" class="btn btn-sm">รีโหลดข้อมูล</button>
-              <button type="button" id="saveConfigBtn" class="btn btn-primary btn-mobile-full">บันทึกการตั้งค่า</button>
+              <div id="settingsSummaryHeadline" class="settings-summary-headline">อัตโนมัติ (เฉพาะกลุ่มที่ติ๊ก) · โหลดของใหม่ล่าสุดก่อน</div>
+              <div id="settingsSummaryPills" class="settings-summary-pills"></div>
+              <div id="settingsSummaryFilters" class="settings-summary-filters">ไม่มีตัวกรองขนาดและวันที่</div>
             </div>
 
+            <!-- 1-Tap Smart Presets -->
+            <div class="presets-section">
+              <div class="presets-label">
+                <span>สูตรตั้งค่าสำเร็จรูป 1 แตะ</span>
+                <span class="muted">แตะเพื่อเติมค่าอัตโนมัติ</span>
+              </div>
+              <div id="settingsPresetsGrid" class="presets-grid" role="group" aria-label="สูตรตั้งค่าสำเร็จรูป 1 แตะ">
+                <button type="button" class="preset-card" data-preset="fast_balanced" aria-pressed="false">
+                  <span class="preset-title">เร็วแรง + ของใหม่ก่อน · แนะนำ</span>
+                  <span class="preset-sub">3 ไฟล์พร้อมกัน · 180 นาที/วัน · ครบทุกไฟล์</span>
+                </button>
+                <button type="button" class="preset-card" data-preset="quota_saver" aria-pressed="false">
+                  <span class="preset-title">ประหยัดนาทีฟรี</span>
+                  <span class="preset-sub">2 ไฟล์พร้อมกัน · 45 นาที/วัน · งบ 1,700/เดือน</span>
+                </button>
+                <button type="button" class="preset-card" data-preset="videos_only" aria-pressed="false">
+                  <span class="preset-title">ดูดเฉพาะวิดีโอ/คลิป</span>
+                  <span class="preset-sub">โหลดเฉพาะคลิปและไฟล์วิดีโอ (ข้ามรูป/GIF)</span>
+                </button>
+                <button type="button" class="preset-card" data-preset="photos_only" aria-pressed="false">
+                  <span class="preset-title">ดูดเฉพาะรูปภาพ</span>
+                  <span class="preset-sub">โหลดเฉพาะรูปภาพและ GIF (ข้ามวิดีโอ)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Main Settings Form -->
+            <form id="settingsForm" class="settings-form" aria-labelledby="modeCardTitle" novalidate>
+              <!-- Section 1 (Always open): Mode & Speed -->
+              <div class="settings-group">
+                <div class="settings-group-head">
+                  <span class="settings-group-title">1. โหมดหลัก &amp; ความเร็ว</span>
+                  <span class="badge badge-accent">ใช้งานบ่อย</span>
+                </div>
+
+                <label class="toggle-row" for="autoSyncSwitch">
+                  <span class="toggle-row-text">
+                    <strong>โหมดอัตโนมัติ (Auto Sync)</strong>
+                    <span>ดูดรูปและคลิปขึ้น Drive ตามตารางเวลาอัตโนมัติ (ปิด = โหลดเฉพาะตอนกดสั่งเอง)</span>
+                  </span>
+                  <input id="autoSyncSwitch" name="auto_sync" type="checkbox" switch />
+                </label>
+
+                <label class="toggle-row" for="prioritizeNewMediaSwitch">
+                  <span class="toggle-row-text">
+                    <strong>โหลดคลิป/รูปใหม่ล่าสุดก่อน</strong>
+                    <span>ถ้ามีของใหม่ส่งมาจะลัดคิวโหลดก่อน เมื่อครบแล้วค่อยกลับไปไล่เก็บของเก่าต่อ</span>
+                  </span>
+                  <input id="prioritizeNewMediaSwitch" name="prioritize_new_media" type="checkbox" switch checked />
+                </label>
+
+                <fieldset class="mode-fieldset">
+                  <legend>วิธีเลือกกลุ่มในโหมดอัตโนมัติ</legend>
+                  <div class="mode-choices">
+                    <label class="mode-choice">
+                      <input type="radio" name="selectionMode" value="selected" checked />
+                      <span>
+                        <strong>เลือกเฉพาะกลุ่มที่ติ๊ก</strong><br />
+                        <span class="muted">สำรองเฉพาะกลุ่มที่คุณติ๊กเลือกไว้ในแท็บ 'เลือกกลุ่ม'</span>
+                      </span>
+                    </label>
+                    <label class="mode-choice">
+                      <input type="radio" name="selectionMode" value="all_groups" />
+                      <span>
+                        <strong>เอาทุกกลุ่ม ยกเว้นกลุ่มที่ติ๊ก</strong><br />
+                        <span class="muted">สำรองทุกกลุ่มอัตโนมัติ — กลุ่มที่ติ๊กจะถูกยกเว้นไม่โหลด</span>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div class="field">
+                  <label for="parallelDownloadsSelect">ความเร็วการโหลดพร้อมกัน (1–5 ไฟล์)</label>
+                  <select id="parallelDownloadsSelect" name="parallel_downloads" class="select">
+                    <option value="1">1 ไฟล์ · นิ่งสุด (เหมาะกับกลุ่มใหญ่หรือลดโอกาส Telegram หน่วง)</option>
+                    <option value="2">2 ไฟล์ · ประหยัดและเสถียร</option>
+                    <option value="3" selected>3 ไฟล์ · เร็วแรง (แนะนำ · + cryptg)</option>
+                    <option value="4">4 ไฟล์ · เร็วมาก (เหมาะกับคลิปใหญ่เยอะ)</option>
+                    <option value="5">5 ไฟล์ · สูงสุด (เร็วสุด แต่อาจโดน Telegram ขอพักบ่อยขึ้น)</option>
+                  </select>
+                  <span class="field-hint">จำนวนไฟล์ที่ดาวน์โหลดจาก Telegram พร้อมกันในเวลาเดียวกัน</span>
+                </div>
+              </div>
+
+              <!-- Section 2 (Open by default): Media Types & Filters -->
+              <details id="settingsSectionMedia" class="collapsible settings-accordion" open>
+                <summary>
+                  <span class="accordion-summary-lead">2. เลือกประเภทไฟล์ &amp; ตัวกรอง</span>
+                  <span id="mediaSectionBadge" class="accordion-summary-meta">ครบทุกประเภท</span>
+                </summary>
+                <div class="accordion-body">
+                  <div class="settings-subhead is-first">ประเภทไฟล์ที่ต้องการสำรอง</div>
+
+                  <label class="toggle-row is-compact" for="includePhotosSwitch">
+                    <span class="toggle-row-text">
+                      <strong>รูปภาพ (Photos)</strong>
+                      <span>สำรองภาพถ่ายทั่วไปและรูปที่ส่งเป็นไฟล์</span>
+                    </span>
+                    <input id="includePhotosSwitch" name="include_photos" type="checkbox" switch checked />
+                  </label>
+
+                  <label class="toggle-row is-compact" for="includeVideosSwitch">
+                    <span class="toggle-row-text">
+                      <strong>วิดีโอ / คลิป (Videos)</strong>
+                      <span>สำรองคลิปวิดีโอทุกความละเอียดและไฟล์วิดีโอ</span>
+                    </span>
+                    <input id="includeVideosSwitch" name="include_videos" type="checkbox" switch checked />
+                  </label>
+
+                  <label class="toggle-row is-compact" for="includeGifsSwitch">
+                    <span class="toggle-row-text">
+                      <strong>ภาพเคลื่อนไหว (GIF)</strong>
+                      <span>สำรองไฟล์ GIF และอนิเมชันสั้นในกลุ่ม</span>
+                    </span>
+                    <input id="includeGifsSwitch" name="include_gifs" type="checkbox" switch checked />
+                  </label>
+
+                  <label class="toggle-row is-compact" for="docMediaChk">
+                    <span class="toggle-row-text">
+                      <strong>ไฟล์เอกสารไม่บีบอัด (Document Media)</strong>
+                      <span>รวมรูปและวิดีโอที่ส่งแบบ "ส่งเป็นไฟล์" ความละเอียดต้นฉบับ</span>
+                    </span>
+                    <input id="docMediaChk" name="document_media" type="checkbox" switch checked />
+                  </label>
+
+                  <div id="mediaTypeWarning" class="media-warning-box hidden" role="alert">
+                    ต้องเปิดเลือกประเภทไฟล์อย่างน้อย 1 ประเภท (รูปภาพ, วิดีโอ/คลิป หรือ GIF) มิฉะนั้นระบบจะไม่สามารถบันทึกได้
+                  </div>
+
+                  <div class="settings-subhead">ช่วงขนาดไฟล์ (MB)</div>
+                  <div class="form-row form-row-2">
+                    <div class="field">
+                      <label for="minSizeInput">ขนาดไฟล์ขั้นต่ำ (MB)</label>
+                      <input
+                        id="minSizeInput"
+                        name="min_file_size_mb"
+                        class="input"
+                        type="number"
+                        min="1"
+                        step="1"
+                        inputmode="numeric"
+                        placeholder="เว้นว่าง = ไม่จำกัด"
+                      />
+                      <span class="field-hint">ข้ามไฟล์ที่เล็กกว่าค่านี้ (เช่น ใส่ 5 เพื่อข้ามไฟล์เล็ก)</span>
+                    </div>
+                    <div class="field">
+                      <label for="maxSizeInput">ขนาดไฟล์สูงสุด (MB)</label>
+                      <input
+                        id="maxSizeInput"
+                        name="max_file_size_mb"
+                        class="input"
+                        type="number"
+                        min="1"
+                        step="1"
+                        inputmode="numeric"
+                        placeholder="เว้นว่าง = ไม่จำกัด"
+                      />
+                      <span class="field-hint">ข้ามไฟล์ที่ใหญ่กว่าค่านี้ (ต้องมากกว่าหรือเท่ากับขั้นต่ำ)</span>
+                    </div>
+                  </div>
+
+                  <div class="settings-subhead">ช่วงวันที่ของข้อความ</div>
+                  <div class="form-row form-row-2">
+                    <div class="field">
+                      <label for="sinceDateInput">เริ่มโหลดตั้งแต่วันที่</label>
+                      <input id="sinceDateInput" name="since_date" class="input" type="date" />
+                      <span class="field-hint">เว้นว่าง = เก็บย้อนหลังตั้งแต่ข้อความแรกสุด</span>
+                    </div>
+                    <div class="field">
+                      <label for="untilDateInput">โหลดถึงวันที่</label>
+                      <input id="untilDateInput" name="until_date" class="input" type="date" />
+                      <span class="field-hint">เว้นว่าง = เก็บถึงปัจจุบัน (ต้องไม่น้อยกว่าวันเริ่มต้น)</span>
+                    </div>
+                  </div>
+
+                  <div class="toolbar" style="justify-content: flex-end;">
+                    <button type="button" id="clearFiltersBtn" class="btn btn-sm">ล้างตัวกรองขนาด/วันที่</button>
+                  </div>
+                </div>
+              </details>
+
+              <!-- Section 3 (Collapsible): Google Drive Folder & Timezone -->
+              <details id="settingsSectionDrive" class="collapsible settings-accordion">
+                <summary>
+                  <span class="accordion-summary-lead">3. โฟลเดอร์ Google Drive &amp; เขตเวลา</span>
+                  <span id="driveSectionBadge" class="accordion-summary-meta">กลุ่ม/ปี/เดือน</span>
+                </summary>
+                <div class="accordion-body">
+                  <div class="field">
+                    <label for="driveRootFolderNameInput">ชื่อโฟลเดอร์หลักบน Google Drive</label>
+                    <input
+                      id="driveRootFolderNameInput"
+                      name="drive_root_folder_name"
+                      class="input"
+                      type="text"
+                      value="TelegramBackup"
+                      required
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                    />
+                    <span class="field-hint">ชื่อโฟลเดอร์แม่ที่จะสร้างใน My Drive เมื่อไม่ได้ระบุรหัสโฟลเดอร์ด้านล่าง</span>
+                  </div>
+
+                  <div class="field">
+                    <label for="driveRootFolderIdInput">ลิงก์หรือรหัสโฟลเดอร์ปลายทาง (ไม่บังคับ)</label>
+                    <div class="input-with-actions">
+                      <input
+                        id="driveRootFolderIdInput"
+                        name="drive_root_folder_id"
+                        class="input"
+                        type="text"
+                        placeholder="วางลิงก์ Drive หรือรหัสโฟลเดอร์ (เว้นว่าง = ใช้โฟลเดอร์เดิม)"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                      />
+                      <button
+                        type="button"
+                        class="btn btn-sm input-action-btn"
+                        data-paste-target="driveRootFolderIdInput"
+                      >วาง</button>
+                    </div>
+                    <span class="field-hint">เว้นว่าง = ใช้โฟลเดอร์เดิมอัตโนมัติ · วางลิงก์ <code>https://drive.google.com/drive/folders/...</code> ได้เลย ระบบจะดึงรหัสให้เอง</span>
+                    <span id="driveFolderIdPreview" class="drive-id-preview hidden" role="status"></span>
+                  </div>
+
+                  <fieldset class="mode-fieldset">
+                    <legend>รูปแบบการจัดเรียงโฟลเดอร์บน Drive</legend>
+                    <div class="mode-choices">
+                      <label class="mode-choice">
+                        <input type="radio" name="folderStructure" value="group_year_month" checked />
+                        <span>
+                          <strong>แยกตามกลุ่ม / ปี / เดือน (แนะนำ)</strong><br />
+                          <span class="muted">ค้นหาย้อนหลังง่าย โฟลเดอร์ไม่แน่นเกินไป</span><br />
+                          <span class="folder-path-example"><span data-folder-root-preview>TelegramBackup</span>/ชื่อกลุ่ม/2026-05/ไฟล์.mp4</span>
+                        </span>
+                      </label>
+                      <label class="mode-choice">
+                        <input type="radio" name="folderStructure" value="group_year" />
+                        <span>
+                          <strong>แยกตามกลุ่ม / ปี</strong><br />
+                          <span class="muted">รวมไฟล์ทั้งปีไว้ด้วยกัน เปิดไล่ดูต่อปีสะดวก</span><br />
+                          <span class="folder-path-example"><span data-folder-root-preview>TelegramBackup</span>/ชื่อกลุ่ม/2026/ไฟล์.mp4</span>
+                        </span>
+                      </label>
+                      <label class="mode-choice">
+                        <input type="radio" name="folderStructure" value="group_flat" />
+                        <span>
+                          <strong>รวมไว้ในโฟลเดอร์กลุ่มเดียว</strong><br />
+                          <span class="muted">ไม่แยกโฟลเดอร์ปี/เดือน เห็นทุกไฟล์ในห้องเดียว</span><br />
+                          <span class="folder-path-example"><span data-folder-root-preview>TelegramBackup</span>/ชื่อกลุ่ม/ไฟล์.mp4</span>
+                        </span>
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <div class="field">
+                    <label for="timezonePresetSelect">เขตเวลาโฟลเดอร์และโควต้ารายวัน</label>
+                    <select id="timezonePresetSelect" class="select">
+                      <option value="Asia/Bangkok" selected>ไทย / กรุงเทพฯ (Asia/Bangkok · UTC+7)</option>
+                      <option value="Asia/Singapore">สิงคโปร์ (Asia/Singapore · UTC+8)</option>
+                      <option value="Asia/Tokyo">ญี่ปุ่น / โตเกียว (Asia/Tokyo · UTC+9)</option>
+                      <option value="UTC">เวลามาตรฐานสากล (UTC)</option>
+                      <option value="Europe/London">อังกฤษ / ลอนดอน (Europe/London)</option>
+                      <option value="America/New_York">สหรัฐฯ ตะวันออก (America/New_York)</option>
+                      <option value="America/Los_Angeles">สหรัฐฯ ตะวันตก (America/Los_Angeles)</option>
+                      <option value="__custom__">กำหนดเขตเวลาเอง (พิมพ์ชื่อ IANA)...</option>
+                    </select>
+                    <span class="field-hint">ใช้กำหนดวันที่ของโฟลเดอร์และเวลารีเซ็ตโควต้าประจำวัน</span>
+                  </div>
+
+                  <div id="timezoneCustomWrap" class="field hidden">
+                    <label for="timezoneInput">ชื่อเขตเวลา IANA (กำหนดเอง)</label>
+                    <input
+                      id="timezoneInput"
+                      name="timezone"
+                      class="input"
+                      type="text"
+                      list="timezoneDatalist"
+                      value="Asia/Bangkok"
+                      placeholder="เช่น Asia/Bangkok, UTC, Europe/Berlin"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                    />
+                    <datalist id="timezoneDatalist">
+                      <option value="Asia/Bangkok"></option>
+                      <option value="Asia/Singapore"></option>
+                      <option value="Asia/Tokyo"></option>
+                      <option value="Asia/Seoul"></option>
+                      <option value="Asia/Hong_Kong"></option>
+                      <option value="UTC"></option>
+                      <option value="Europe/London"></option>
+                      <option value="Europe/Berlin"></option>
+                      <option value="America/New_York"></option>
+                      <option value="America/Los_Angeles"></option>
+                      <option value="Australia/Sydney"></option>
+                    </datalist>
+                    <span class="field-hint">พิมพ์ชื่อเขตเวลามาตรฐาน IANA เช่น <code>Asia/Bangkok</code></span>
+                  </div>
+                </div>
+              </details>
+
+              <!-- Section 4 (Collapsible): Free Quota, Performance & Stability -->
+              <details id="settingsSectionQuota" class="collapsible settings-accordion">
+                <summary>
+                  <span class="accordion-summary-lead">4. โควต้าฟรี &amp; ประสิทธิภาพต่อรอบ</span>
+                  <span id="quotaSectionBadge" class="accordion-summary-meta">180 นาที/วัน</span>
+                </summary>
+                <div class="accordion-body">
+                  <div class="settings-subhead is-first">โควต้านาทีฟรี GitHub Actions</div>
+                  <div class="form-row form-row-2">
+                    <div class="field">
+                      <label for="dailyCapInput">เพดานโหลดต่อวัน (นาที)</label>
+                      <input
+                        id="dailyCapInput"
+                        name="daily_minutes_cap"
+                        class="input"
+                        type="number"
+                        min="5"
+                        max="600"
+                        step="1"
+                        inputmode="numeric"
+                        value="180"
+                        required
+                      />
+                      <span class="field-hint">พักอัตโนมัติเมื่อวันนี้ใช้ครบตามนี้ (5–600 นาที)</span>
+                    </div>
+                    <div class="field">
+                      <label for="monthlyBudgetInput">งบนาทีฟรีต่อเดือน (นาที)</label>
+                      <input
+                        id="monthlyBudgetInput"
+                        name="monthly_minutes_budget"
+                        class="input"
+                        type="number"
+                        min="60"
+                        max="5000"
+                        step="1"
+                        inputmode="numeric"
+                        value="1700"
+                        required
+                      />
+                      <span class="field-hint">กันใช้เกินโควต้าฟรี GitHub 2,000 นาที/เดือน (60–5,000)</span>
+                    </div>
+                  </div>
+
+                  <div class="settings-subhead">ขีดจำกัดต่อการรัน 1 รอบ</div>
+                  <div class="form-row form-row-2">
+                    <div class="field">
+                      <label for="maxRunMinutesInput">เวลาสูงสุดต่อรอบ (นาที)</label>
+                      <input
+                        id="maxRunMinutesInput"
+                        name="max_run_minutes"
+                        class="input"
+                        type="number"
+                        min="5"
+                        max="40"
+                        step="1"
+                        inputmode="numeric"
+                        value="28"
+                        required
+                      />
+                      <span class="field-hint">เซฟจุดค้างและจบรอบอย่างปลอดภัย (5–40 นาที)</span>
+                    </div>
+                    <div class="field">
+                      <label for="maxFilesPerRunInput">จำนวนไฟล์สูงสุดต่อรอบ</label>
+                      <input
+                        id="maxFilesPerRunInput"
+                        name="max_files_per_run"
+                        class="input"
+                        type="number"
+                        min="1"
+                        max="2000"
+                        step="1"
+                        inputmode="numeric"
+                        value="500"
+                        required
+                      />
+                      <span class="field-hint">อัปโหลดสูงสุดกี่ไฟล์ต่อ 1 รอบ (1–2,000 ไฟล์)</span>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="chunkFilesPerGroupInput">จำนวนไฟล์ต่อกลุ่มต่อรอบ</label>
+                    <input
+                      id="chunkFilesPerGroupInput"
+                      name="chunk_files_per_group"
+                      class="input"
+                      type="number"
+                      min="1"
+                      max="200"
+                      step="1"
+                      inputmode="numeric"
+                      value="30"
+                      required
+                    />
+                    <span class="field-hint">โหลดครบกี่ไฟล์แล้วสลับไปกลุ่มถัดไป เพื่อไม่ให้กลุ่มเดียวค้างคิว (1–200 ไฟล์)</span>
+                  </div>
+
+                  <div class="settings-subhead">ความเสถียร &amp; การลองซ้ำ</div>
+                  <div class="form-row form-row-2">
+                    <div class="field">
+                      <label for="maxRetriesInput">จำนวนลองซ้ำเมื่อไฟล์พลาด</label>
+                      <input
+                        id="maxRetriesInput"
+                        name="max_retries"
+                        class="input"
+                        type="number"
+                        min="1"
+                        max="10"
+                        step="1"
+                        inputmode="numeric"
+                        value="3"
+                        required
+                      />
+                      <span class="field-hint">ลองโหลดซ้ำกี่ครั้งเมื่อเน็ตสะดุด (1–10 ครั้ง)</span>
+                    </div>
+                    <div class="field">
+                      <label for="stallTimeoutInput">เวลารอไฟล์ค้าง (วินาที)</label>
+                      <input
+                        id="stallTimeoutInput"
+                        name="download_stall_timeout_seconds"
+                        class="input"
+                        type="number"
+                        min="30"
+                        max="600"
+                        step="1"
+                        inputmode="numeric"
+                        value="180"
+                        required
+                      />
+                      <span class="field-hint">ถ้าไฟล์ไม่ขยับเกินนี้จะตัดและลองใหม่ (30–600 วินาที)</span>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="floodWaitMaxInput">เวลารอ Telegram หน่วงสูงสุด (วินาที)</label>
+                    <input
+                      id="floodWaitMaxInput"
+                      name="flood_wait_max_sleep_seconds"
+                      class="input"
+                      type="number"
+                      min="10"
+                      max="600"
+                      step="1"
+                      inputmode="numeric"
+                      value="120"
+                      required
+                    />
+                    <span class="field-hint">หาก Telegram ขอให้รอนานกว่านี้จะพักรอบทันทีแทนการรอกินนาทีฟรี (10–600 วินาที)</span>
+                  </div>
+
+                  <div class="settings-subhead">สถานะตารางเวลาบน GitHub</div>
+                  <div class="run-row">
+                    <div class="run-info">
+                      <div class="run-title">สถานะตารางเวลาบน GitHub (Cron)</div>
+                      <div class="run-sub" id="workflowStateText">กำลังตรวจสอบ...</div>
+                    </div>
+                    <button type="button" id="toggleWorkflowBtn" class="btn btn-sm" disabled>
+                      สลับเปิด/ปิด
+                    </button>
+                  </div>
+                </div>
+              </details>
+
+              <!-- Sticky Save Action Bar -->
+              <div id="settingsSaveBar" class="settings-save-bar">
+                <div class="save-bar-status">
+                  <span id="saveBarHint">พร้อมใช้งาน ✓</span>
+                </div>
+                <div class="save-bar-actions">
+                  <button type="button" id="reloadAllBtn" class="btn btn-sm">รีโหลด</button>
+                  <button type="submit" id="saveConfigBtn" class="btn btn-primary">บันทึกการตั้งค่า</button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Preserved External Cron Setup Box -->
             <details id="cronJobSetupBox" class="collapsible">
               <summary>
                 <span>ตัวปลุกเช็กของใหม่ทุก 30 นาที (ฟรี 0 บาท)</span>
@@ -2836,57 +3734,14 @@
               </div>
             </details>
 
-            <details class="collapsible">
-              <summary>
-                <span>ตั้งค่าขั้นสูง / โควต้า / ตัวกรอง</span>
-                <span class="muted">ไม่บังคับ</span>
-              </summary>
-              <div class="stack" style="gap: 0.75rem; margin-top: 0.8rem;">
-                <div class="run-row">
-                  <div class="run-info">
-                    <div class="run-title">สถานะตารางเวลาบน GitHub (Cron)</div>
-                    <div class="run-sub" id="workflowStateText">กำลังตรวจสอบ...</div>
-                  </div>
-                  <button type="button" id="toggleWorkflowBtn" class="btn btn-sm" disabled>
-                    สลับเปิด/ปิด
-                  </button>
-                </div>
-                <div class="field">
-                  <label for="sinceDateInput">เริ่มโหลดตั้งแต่วันที่ (<code>YYYY-MM-DD</code>)</label>
-                  <input id="sinceDateInput" class="input" type="date" />
-                  <span class="field-hint">เว้นว่าง = โหลดย้อนหลังทั้งหมดตั้งแต่ข้อความแรกสุด</span>
-                </div>
-                <div class="field">
-                  <label for="maxSizeInput">ขนาดไฟล์สูงสุดต่อคลิป (MB)</label>
-                  <input id="maxSizeInput" class="input" type="number" min="1" step="1" placeholder="เว้นว่าง = ไม่จำกัด (Drive 5 TB)" />
-                </div>
-                <label class="check-label">
-                  <input id="docMediaChk" type="checkbox" checked />
-                  <span>รวมรูป/วิดีโอที่ส่งแบบไฟล์เอกสารไม่บีบอัด</span>
-                </label>
-                <div class="form-row form-row-2">
-                  <div class="field">
-                    <label for="monthlyBudgetInput">งบนาที/เดือน</label>
-                    <input id="monthlyBudgetInput" class="input" type="number" min="60" max="5000" value="1700" />
-                  </div>
-                  <div class="field">
-                    <label for="dailyCapInput">เพดานโหลด/วัน (นาที)</label>
-                    <input id="dailyCapInput" class="input" type="number" min="5" max="600" value="45" />
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="timezoneInput">เขตเวลาโฟลเดอร์ (IANA Timezone)</label>
-                  <input id="timezoneInput" class="input" type="text" value="Asia/Bangkok" />
-                </div>
-                <div class="run-row">
-                  <div class="run-info">
-                    <div class="run-title">บัญชี Telegram &amp; Google Drive (Secrets)</div>
-                    <div class="run-sub">เปิดหน้าล็อกอินใหม่กรณีเปลี่ยนบัญชีหรือต่ออายุ Token</div>
-                  </div>
-                  <button type="button" id="openAccountSetupBtn" class="btn btn-sm">เปิดหน้าตั้งค่าบัญชี</button>
-                </div>
+            <!-- Preserved Account Secrets Row -->
+            <div class="run-row">
+              <div class="run-info">
+                <div class="run-title">บัญชี Telegram &amp; Google Drive (Secrets)</div>
+                <div class="run-sub">เปิดหน้าล็อกอินใหม่กรณีเปลี่ยนบัญชีหรือต่ออายุ Token</div>
               </div>
-            </details>
+              <button type="button" id="openAccountSetupBtn" class="btn btn-sm">เปิดหน้าตั้งค่าบัญชี</button>
+            </div>
           </div>
         </section>
 
@@ -3071,6 +3926,14 @@
         return { owner, repo, fullName: owner + "/" + repo };
       }
 
+      const DRIVE_FOLDER_ID_RE = /^[A-Za-z0-9_-]{10,120}$/;
+      const IANA_TIMEZONE_RE = /^[A-Za-z][A-Za-z0-9_+\-/]*$/;
+      const VALID_FOLDER_STRUCTURES = new Set([
+        "group_year_month",
+        "group_year",
+        "group_flat",
+      ]);
+
       function parseOptionalPositiveInt(raw, fieldLabel) {
         if (raw === null || raw === undefined || String(raw).trim() === "") {
           return null;
@@ -3082,13 +3945,32 @@
         return num;
       }
 
-      function validateSinceDate(raw) {
+      function parseBoundedInt(raw, fallback, min, max, fieldLabel) {
+        if (raw === undefined || raw === null) {
+          return fallback;
+        }
+        const trimmed = String(raw).trim();
+        if (!trimmed) {
+          throw new Error(
+            "กรุณากรอก " + fieldLabel + " (จำนวนเต็มระหว่าง " + min + " ถึง " + max + ")"
+          );
+        }
+        const num = Number(trimmed);
+        if (!Number.isInteger(num) || num < min || num > max) {
+          throw new Error(
+            fieldLabel + " ต้องเป็นจำนวนเต็มระหว่าง " + min + " ถึง " + max
+          );
+        }
+        return num;
+      }
+
+      function validateIsoDate(raw, fieldLabel) {
         if (raw === null || raw === undefined || String(raw).trim() === "") {
           return null;
         }
         const str = String(raw).trim();
         if (!ISO_DATE_RE.test(str)) {
-          throw new Error("วันที่เริ่มต้น (since_date) ต้องอยู่ในรูปแบบ YYYY-MM-DD");
+          throw new Error(fieldLabel + " ต้องอยู่ในรูปแบบ YYYY-MM-DD");
         }
         const [y, m, d] = str.split("-").map(Number);
         const dt = new Date(Date.UTC(y, m - 1, d));
@@ -3097,9 +3979,64 @@
           dt.getUTCMonth() !== m - 1 ||
           dt.getUTCDate() !== d
         ) {
-          throw new Error("วันที่เริ่มต้น (since_date) ไม่ใช่วันที่ที่มีอยู่จริง");
+          throw new Error(fieldLabel + " ไม่ใช่วันที่ที่มีอยู่จริง");
         }
         return str;
+      }
+
+      function validateSinceDate(raw) {
+        return validateIsoDate(raw, "วันที่เริ่มต้น (since_date)");
+      }
+
+      function extractDriveFolderId(raw) {
+        if (raw === null || raw === undefined) {
+          return null;
+        }
+        const trimmed = String(raw).trim();
+        if (!trimmed) {
+          return null;
+        }
+        if (DRIVE_FOLDER_ID_RE.test(trimmed)) {
+          return trimmed;
+        }
+        let candidateUrl = trimmed;
+        if (/^drive\.google\.com\//i.test(candidateUrl)) {
+          candidateUrl = "https://" + candidateUrl;
+        }
+        if (candidateUrl.startsWith("https://") || candidateUrl.startsWith("http://")) {
+          let parsed;
+          try {
+            parsed = new URL(candidateUrl);
+          } catch (_) {
+            throw new Error("ลิงก์โฟลเดอร์ Google Drive ไม่ถูกต้อง");
+          }
+          if (
+            parsed.protocol !== "https:" ||
+            parsed.hostname.toLowerCase() !== "drive.google.com"
+          ) {
+            throw new Error(
+              "รองรับเฉพาะลิงก์ https://drive.google.com/drive/folders/... เท่านั้น"
+            );
+          }
+          const folderMatch = parsed.pathname.match(
+            /^\/drive(?:\/(?:u\/\d+|mobile))?\/folders\/([A-Za-z0-9_-]{10,120})(?:\/.*)?$/
+          );
+          if (folderMatch) {
+            return folderMatch[1];
+          }
+          if (parsed.pathname === "/open" || parsed.pathname === "/folderview") {
+            const qId = String(parsed.searchParams.get("id") || "").trim();
+            if (DRIVE_FOLDER_ID_RE.test(qId)) {
+              return qId;
+            }
+          }
+          throw new Error(
+            "ไม่พบรหัสโฟลเดอร์ในลิงก์ Google Drive (ต้องเป็นลิงก์โฟลเดอร์ /drive/folders/...)"
+          );
+        }
+        throw new Error(
+          "ลิงก์หรือรหัสโฟลเดอร์ Google Drive ไม่ถูกต้อง (วางลิงก์โฟลเดอร์เต็มหรือเว้นว่าง)"
+        );
       }
 
       function normalizeIntArray(ids) {
@@ -3115,60 +4052,427 @@
         return out;
       }
 
+      const SETTINGS_PRESETS = {
+        fast_balanced: {
+          id: "fast_balanced",
+          label: "เร็วแรง + ของใหม่ก่อน · แนะนำ",
+          values: {
+            auto_sync: true,
+            prioritize_new_media: true,
+            parallel_downloads: 3,
+            daily_minutes_cap: 180,
+            max_run_minutes: 28,
+            max_files_per_run: 500,
+            chunk_files_per_group: 30,
+            include_photos: true,
+            include_videos: true,
+            include_gifs: true,
+            document_media: true,
+          },
+        },
+        quota_saver: {
+          id: "quota_saver",
+          label: "ประหยัดนาทีฟรี",
+          values: {
+            auto_sync: true,
+            prioritize_new_media: true,
+            parallel_downloads: 2,
+            daily_minutes_cap: 45,
+            max_run_minutes: 20,
+            max_files_per_run: 200,
+            chunk_files_per_group: 20,
+            monthly_minutes_budget: 1700,
+          },
+        },
+        videos_only: {
+          id: "videos_only",
+          label: "ดูดเฉพาะวิดีโอ/คลิป",
+          values: {
+            include_photos: false,
+            include_videos: true,
+            include_gifs: false,
+            document_media: true,
+          },
+        },
+        photos_only: {
+          id: "photos_only",
+          label: "ดูดเฉพาะรูปภาพ",
+          values: {
+            include_photos: true,
+            include_videos: false,
+            include_gifs: true,
+            document_media: true,
+          },
+        },
+      };
+
+      function getSettingsPreset(name) {
+        const key = String(name || "").trim();
+        if (!Object.prototype.hasOwnProperty.call(SETTINGS_PRESETS, key)) {
+          return null;
+        }
+        const preset = SETTINGS_PRESETS[key];
+        return {
+          id: preset.id,
+          label: preset.label,
+          values: Object.assign({}, preset.values),
+        };
+      }
+
+      function summarizeSettingsThai(rawCfg) {
+        const cfg = rawCfg || {};
+        const autoSync = Boolean(cfg.auto_sync);
+        const modeText =
+          cfg.mode === "all_groups" ? "ทุกกลุ่มยกเว้นที่ติ๊ก" : "เฉพาะกลุ่มที่ติ๊ก";
+        const orderText = cfg.prioritize_new_media ? "ของใหม่ก่อน" : "เก่า → ใหม่";
+
+        const photos = cfg.include_photos !== false;
+        const videos = cfg.include_videos !== false;
+        const gifs = cfg.include_gifs !== false;
+        const docMedia = cfg.document_media !== false;
+
+        let mediaLabel = "";
+        let mediaTone = "accent";
+        if (!photos && !videos && !gifs) {
+          mediaLabel = "ยังไม่เลือกประเภทไฟล์ (!)";
+          mediaTone = "danger";
+        } else if (photos && videos && gifs) {
+          mediaLabel = docMedia ? "รูป + วิดีโอ + GIF" : "รูป + วิดีโอ + GIF (ไม่รวมเอกสาร)";
+        } else {
+          const parts = [];
+          if (photos) parts.push("รูปภาพ");
+          if (videos) parts.push("วิดีโอ/คลิป");
+          if (gifs) parts.push("GIF");
+          mediaLabel =
+            (parts.length === 1 ? "เฉพาะ" + parts[0] : parts.join(" + ")) +
+            (docMedia ? "" : " (ไม่รวมเอกสาร)");
+        }
+
+        const parallelNum = Math.min(5, Math.max(1, Number(cfg.parallel_downloads || 3)));
+        const speedLabel = "พร้อมกัน " + parallelNum + " ไฟล์";
+
+        const dailyCap = Number(cfg.daily_minutes_cap || 180);
+        const quotaLabel = dailyCap + " นาที/วัน";
+
+        const folderKey = VALID_FOLDER_STRUCTURES.has(cfg.folder_structure)
+          ? cfg.folder_structure
+          : "group_year_month";
+        const folderLabel =
+          folderKey === "group_year"
+            ? "กลุ่ม/ปี"
+            : folderKey === "group_flat"
+              ? "โฟลเดอร์กลุ่มเดียว"
+              : "กลุ่ม/ปี/เดือน";
+
+        const filterParts = [];
+        const minMb =
+          cfg.min_file_size_mb !== null &&
+          cfg.min_file_size_mb !== undefined &&
+          String(cfg.min_file_size_mb).trim() !== ""
+            ? Number(cfg.min_file_size_mb)
+            : null;
+        const maxMb =
+          cfg.max_file_size_mb !== null &&
+          cfg.max_file_size_mb !== undefined &&
+          String(cfg.max_file_size_mb).trim() !== ""
+            ? Number(cfg.max_file_size_mb)
+            : null;
+        if (minMb && maxMb) {
+          filterParts.push("ขนาด " + minMb + "–" + maxMb + " MB");
+        } else if (minMb) {
+          filterParts.push("ขนาด ≥ " + minMb + " MB");
+        } else if (maxMb) {
+          filterParts.push("ขนาด ≤ " + maxMb + " MB");
+        }
+
+        const since = cfg.since_date ? String(cfg.since_date).trim() : "";
+        const until = cfg.until_date ? String(cfg.until_date).trim() : "";
+        if (since && until) {
+          filterParts.push("วันที่ " + since + " ถึง " + until);
+        } else if (since) {
+          filterParts.push("ตั้งแต่ " + since);
+        } else if (until) {
+          filterParts.push("ถึงวันที่ " + until);
+        }
+
+        if (cfg.drive_root_folder_id && String(cfg.drive_root_folder_id).trim()) {
+          filterParts.push("ปลายทาง: โฟลเดอร์ที่ระบุเอง");
+        }
+
+        const filtersText = filterParts.length
+          ? "ตัวกรอง: " + filterParts.join(" · ")
+          : "ไม่มีตัวกรองขนาดและวันที่ (สำรองทั้งหมด)";
+
+        const headline =
+          (autoSync ? "อัตโนมัติ" : "กดโหลดเอง") +
+          " (" +
+          modeText +
+          ") · " +
+          orderText;
+
+        const badges = [
+          {
+            label: "โหมด",
+            value: autoSync ? "อัตโนมัติ" : "กดโหลดเอง",
+            tone: autoSync ? "success" : "neutral",
+          },
+          { label: "ไฟล์", value: mediaLabel, tone: mediaTone },
+          { label: "ความเร็ว", value: speedLabel, tone: "neutral" },
+          { label: "โควต้า", value: quotaLabel, tone: "neutral" },
+          { label: "โฟลเดอร์", value: folderLabel, tone: "neutral" },
+        ];
+
+        const text = [headline, mediaLabel, speedLabel, quotaLabel, folderLabel]
+          .concat(filterParts)
+          .join(" · ");
+
+        return {
+          headline,
+          badges,
+          filtersText,
+          text,
+          mediaLabel,
+          folderLabel,
+          quotaLabel,
+        };
+      }
+
       function mergeConfigUpdate(baseConfig, updates) {
         const base = Object.assign({}, baseConfig || {});
-        const mode = updates.mode === "all_groups" ? "all_groups" : "selected";
-        const sinceDate = validateSinceDate(updates.since_date);
-        const maxFileSizeMb = parseOptionalPositiveInt(
-          updates.max_file_size_mb,
-          "ขนาดไฟล์สูงสุด (MB)"
-        );
-        const monthlyBudget =
-          parseOptionalPositiveInt(updates.monthly_minutes_budget, "งบนาที/เดือน") ??
-          (typeof base.monthly_minutes_budget === "number" ? base.monthly_minutes_budget : 1700);
-        const dailyCap =
-          parseOptionalPositiveInt(updates.daily_minutes_cap, "เพดานโหลด/วัน") ??
-          (typeof base.daily_minutes_cap === "number" ? base.daily_minutes_cap : 45);
-        const tz = String(updates.timezone || base.timezone || "Asia/Bangkok").trim();
+        const upd = updates || {};
+        const mode = upd.mode === "all_groups" ? "all_groups" : "selected";
+
+        // Media type flags
+        const includePhotos =
+          typeof upd.include_photos === "boolean"
+            ? upd.include_photos
+            : base.include_photos !== false;
+        const includeVideos =
+          typeof upd.include_videos === "boolean"
+            ? upd.include_videos
+            : base.include_videos !== false;
+        const includeGifs =
+          typeof upd.include_gifs === "boolean"
+            ? upd.include_gifs
+            : base.include_gifs !== false;
+        const documentMedia =
+          typeof upd.document_media === "boolean"
+            ? upd.document_media
+            : base.document_media !== false;
+
+        if (!includePhotos && !includeVideos && !includeGifs) {
+          throw new Error(
+            "ต้องเปิดเลือกประเภทไฟล์อย่างน้อย 1 ประเภท (รูปภาพ, วิดีโอ/คลิป หรือ GIF)"
+          );
+        }
+
+        // Date filters
+        const sinceDate =
+          upd.since_date !== undefined
+            ? validateIsoDate(upd.since_date, "วันที่เริ่มต้น (since_date)")
+            : base.since_date !== undefined
+              ? validateIsoDate(base.since_date, "วันที่เริ่มต้น (since_date)")
+              : null;
+        const untilDate =
+          upd.until_date !== undefined
+            ? validateIsoDate(upd.until_date, "วันที่สิ้นสุด (until_date)")
+            : base.until_date !== undefined
+              ? validateIsoDate(base.until_date, "วันที่สิ้นสุด (until_date)")
+              : null;
+        if (sinceDate && untilDate && untilDate < sinceDate) {
+          throw new Error(
+            "วันที่สิ้นสุด (until_date) ต้องมากกว่าหรือเท่ากับวันที่เริ่มต้น (since_date)"
+          );
+        }
+
+        // File size filters
+        const minFileSizeMb =
+          upd.min_file_size_mb !== undefined
+            ? parseOptionalPositiveInt(upd.min_file_size_mb, "ขนาดไฟล์ขั้นต่ำ (MB)")
+            : base.min_file_size_mb !== undefined
+              ? parseOptionalPositiveInt(base.min_file_size_mb, "ขนาดไฟล์ขั้นต่ำ (MB)")
+              : null;
+        const maxFileSizeMb =
+          upd.max_file_size_mb !== undefined
+            ? parseOptionalPositiveInt(upd.max_file_size_mb, "ขนาดไฟล์สูงสุด (MB)")
+            : base.max_file_size_mb !== undefined
+              ? parseOptionalPositiveInt(base.max_file_size_mb, "ขนาดไฟล์สูงสุด (MB)")
+              : null;
+        if (
+          minFileSizeMb !== null &&
+          maxFileSizeMb !== null &&
+          minFileSizeMb > maxFileSizeMb
+        ) {
+          throw new Error("ขนาดไฟล์ขั้นต่ำ (MB) ต้องน้อยกว่าหรือเท่ากับขนาดไฟล์สูงสุด (MB)");
+        }
+
+        // Google Drive & folder layout
+        let driveRootFolderName;
+        if (upd.drive_root_folder_name !== undefined) {
+          driveRootFolderName = String(upd.drive_root_folder_name || "").trim();
+          if (!driveRootFolderName) {
+            throw new Error("กรุณากรอกชื่อโฟลเดอร์หลักบน Google Drive (เช่น TelegramBackup)");
+          }
+        } else {
+          driveRootFolderName =
+            typeof base.drive_root_folder_name === "string" &&
+            base.drive_root_folder_name.trim()
+              ? base.drive_root_folder_name.trim()
+              : "TelegramBackup";
+        }
+
+        const driveRootFolderId =
+          upd.drive_root_folder_id !== undefined
+            ? extractDriveFolderId(upd.drive_root_folder_id)
+            : base.drive_root_folder_id !== undefined
+              ? base.drive_root_folder_id
+              : null;
+
+        let folderStructure;
+        if (upd.folder_structure !== undefined) {
+          const fsVal = String(upd.folder_structure || "").trim();
+          if (!VALID_FOLDER_STRUCTURES.has(fsVal)) {
+            throw new Error(
+              "รูปแบบการจัดโฟลเดอร์ (folder_structure) ไม่ถูกต้อง"
+            );
+          }
+          folderStructure = fsVal;
+        } else {
+          folderStructure = VALID_FOLDER_STRUCTURES.has(base.folder_structure)
+            ? base.folder_structure
+            : "group_year_month";
+        }
+
+        // Timezone
+        const tz = String(
+          upd.timezone !== undefined ? upd.timezone : base.timezone || "Asia/Bangkok"
+        ).trim();
         if (!tz) {
           throw new Error("กรุณากรอกเขตเวลา (เช่น Asia/Bangkok)");
+        }
+        if (!IANA_TIMEZONE_RE.test(tz)) {
+          throw new Error(
+            "เขตเวลา (timezone) '" + tz + "' ไม่ถูกต้อง (ต้องใช้ชื่อ IANA เช่น Asia/Bangkok, UTC)"
+          );
         }
         try {
           new Intl.DateTimeFormat("en-US", { timeZone: tz });
         } catch (_) {
-          throw new Error("เขตเวลา (timezone) '" + tz + "' ไม่ถูกต้อง (ตัวอย่าง: Asia/Bangkok, UTC)");
+          throw new Error(
+            "เขตเวลา (timezone) '" + tz + "' ไม่ถูกต้อง (ตัวอย่าง: Asia/Bangkok, UTC)"
+          );
         }
 
-        const parallelRaw =
-          updates.parallel_downloads !== undefined && updates.parallel_downloads !== ""
-            ? parseOptionalPositiveInt(updates.parallel_downloads, "ความเร็วการโหลดพร้อมกัน")
-            : typeof base.parallel_downloads === "number"
-              ? base.parallel_downloads
-              : undefined;
-        if (parallelRaw !== undefined && parallelRaw !== null && (parallelRaw < 1 || parallelRaw > 5)) {
-          throw new Error("ความเร็วการโหลดพร้อมกันต้องอยู่ระหว่าง 1 ถึง 5");
+        // Speed, quota & stability bounds
+        let parallelVal;
+        if (upd.parallel_downloads !== undefined && upd.parallel_downloads !== null) {
+          parallelVal = parseBoundedInt(
+            upd.parallel_downloads,
+            3,
+            1,
+            5,
+            "ความเร็วการโหลดพร้อมกัน"
+          );
+        } else if (typeof base.parallel_downloads === "number") {
+          parallelVal = base.parallel_downloads;
         }
+
+        const maxRunMinutes = parseBoundedInt(
+          upd.max_run_minutes,
+          typeof base.max_run_minutes === "number" ? base.max_run_minutes : 28,
+          5,
+          40,
+          "เวลาสูงสุดต่อรอบ (นาที)"
+        );
+        const maxFilesPerRun = parseBoundedInt(
+          upd.max_files_per_run,
+          typeof base.max_files_per_run === "number" ? base.max_files_per_run : 500,
+          1,
+          2000,
+          "จำนวนไฟล์สูงสุดต่อรอบ"
+        );
+        const chunkFilesPerGroup = parseBoundedInt(
+          upd.chunk_files_per_group,
+          typeof base.chunk_files_per_group === "number"
+            ? base.chunk_files_per_group
+            : 30,
+          1,
+          200,
+          "จำนวนไฟล์ต่อกลุ่มต่อรอบ"
+        );
+        const dailyCap = parseBoundedInt(
+          upd.daily_minutes_cap,
+          typeof base.daily_minutes_cap === "number" ? base.daily_minutes_cap : 180,
+          5,
+          600,
+          "เพดานโหลด/วัน (นาที)"
+        );
+        const monthlyBudget = parseBoundedInt(
+          upd.monthly_minutes_budget,
+          typeof base.monthly_minutes_budget === "number"
+            ? base.monthly_minutes_budget
+            : 1700,
+          60,
+          5000,
+          "งบนาที/เดือน"
+        );
+        const maxRetries = parseBoundedInt(
+          upd.max_retries,
+          typeof base.max_retries === "number" ? base.max_retries : 3,
+          1,
+          10,
+          "จำนวนลองซ้ำเมื่อไฟล์พลาด"
+        );
+        const stallTimeout = parseBoundedInt(
+          upd.download_stall_timeout_seconds,
+          typeof base.download_stall_timeout_seconds === "number"
+            ? base.download_stall_timeout_seconds
+            : 180,
+          30,
+          600,
+          "เวลารอไฟล์ค้าง (วินาที)"
+        );
+        const floodWaitMax = parseBoundedInt(
+          upd.flood_wait_max_sleep_seconds,
+          typeof base.flood_wait_max_sleep_seconds === "number"
+            ? base.flood_wait_max_sleep_seconds
+            : 120,
+          10,
+          600,
+          "เวลารอ Telegram หน่วงสูงสุด (วินาที)"
+        );
 
         const next = Object.assign({}, base, {
-          auto_sync: Boolean(updates.auto_sync),
+          auto_sync: Boolean(upd.auto_sync),
           mode,
-          include: normalizeIntArray(updates.selectedIds),
-          exclude: normalizeIntArray(updates.excludedIds),
-          timezone: tz,
-          since_date: sinceDate,
+          include: normalizeIntArray(upd.selectedIds),
+          exclude: normalizeIntArray(upd.excludedIds),
+          include_photos: includePhotos,
+          include_videos: includeVideos,
+          include_gifs: includeGifs,
+          document_media: documentMedia,
+          min_file_size_mb: minFileSizeMb,
           max_file_size_mb: maxFileSizeMb,
-          document_media:
-            typeof updates.document_media === "boolean"
-              ? updates.document_media
-              : base.document_media !== false,
-          monthly_minutes_budget: monthlyBudget,
+          since_date: sinceDate,
+          until_date: untilDate,
+          drive_root_folder_name: driveRootFolderName,
+          drive_root_folder_id: driveRootFolderId,
+          folder_structure: folderStructure,
+          timezone: tz,
+          max_run_minutes: maxRunMinutes,
+          max_files_per_run: maxFilesPerRun,
+          chunk_files_per_group: chunkFilesPerGroup,
           daily_minutes_cap: dailyCap,
+          monthly_minutes_budget: monthlyBudget,
+          max_retries: maxRetries,
+          download_stall_timeout_seconds: stallTimeout,
+          flood_wait_max_sleep_seconds: floodWaitMax,
         });
-        if (typeof updates.prioritize_new_media === "boolean") {
-          next.prioritize_new_media = updates.prioritize_new_media;
+        if (typeof upd.prioritize_new_media === "boolean") {
+          next.prioritize_new_media = upd.prioritize_new_media;
         }
-        if (parallelRaw !== undefined && parallelRaw !== null) {
-          next.parallel_downloads = parallelRaw;
+        if (parallelVal !== undefined && parallelVal !== null) {
+          next.parallel_downloads = parallelVal;
         }
         return next;
       }
@@ -4052,6 +5356,9 @@
         parseRepoInput,
         parseOptionalPositiveInt,
         validateSinceDate,
+        extractDriveFolderId,
+        getSettingsPreset,
+        summarizeSettingsThai,
         normalizeIntArray,
         mergeConfigUpdate,
         sanitizeCatalogGroups,
@@ -4171,14 +5478,28 @@
           mode: "selected",
           include: [],
           exclude: [],
-          timezone: "Asia/Bangkok",
-          since_date: null,
-          max_file_size_mb: null,
+          include_photos: true,
+          include_videos: true,
+          include_gifs: true,
           document_media: true,
-          monthly_minutes_budget: 1700,
-          daily_minutes_cap: 180,
+          min_file_size_mb: null,
+          max_file_size_mb: null,
+          since_date: null,
+          until_date: null,
+          drive_root_folder_name: "TelegramBackup",
+          drive_root_folder_id: null,
+          folder_structure: "group_year_month",
+          timezone: "Asia/Bangkok",
           prioritize_new_media: true,
           parallel_downloads: 3,
+          max_run_minutes: 28,
+          max_files_per_run: 500,
+          chunk_files_per_group: 30,
+          daily_minutes_cap: 180,
+          monthly_minutes_budget: 1700,
+          max_retries: 3,
+          download_stall_timeout_seconds: 180,
+          flood_wait_max_sleep_seconds: 120,
         },
         selectedIds: new Set(),
         excludedIds: new Set(),
@@ -4233,17 +5554,46 @@
         manualIgnoreBudgetChk: document.getElementById("manualIgnoreBudgetChk"),
         triggerSyncBtn: document.getElementById("triggerSyncBtn"),
         dirtyBadge: document.getElementById("dirtyBadge"),
+        settingsForm: document.getElementById("settingsForm"),
+        settingsSummaryBox: document.getElementById("settingsSummaryBox"),
+        settingsSummaryHeadline: document.getElementById("settingsSummaryHeadline"),
+        settingsSummaryPills: document.getElementById("settingsSummaryPills"),
+        settingsSummaryFilters: document.getElementById("settingsSummaryFilters"),
+        settingsPresetsGrid: document.getElementById("settingsPresetsGrid"),
+        settingsSaveBar: document.getElementById("settingsSaveBar"),
+        saveBarHint: document.getElementById("saveBarHint"),
+        mediaSectionBadge: document.getElementById("mediaSectionBadge"),
+        driveSectionBadge: document.getElementById("driveSectionBadge"),
+        quotaSectionBadge: document.getElementById("quotaSectionBadge"),
         autoSyncSwitch: document.getElementById("autoSyncSwitch"),
         prioritizeNewMediaSwitch: document.getElementById("prioritizeNewMediaSwitch"),
         parallelDownloadsSelect: document.getElementById("parallelDownloadsSelect"),
+        includePhotosSwitch: document.getElementById("includePhotosSwitch"),
+        includeVideosSwitch: document.getElementById("includeVideosSwitch"),
+        includeGifsSwitch: document.getElementById("includeGifsSwitch"),
+        docMediaChk: document.getElementById("docMediaChk"),
+        mediaTypeWarning: document.getElementById("mediaTypeWarning"),
+        minSizeInput: document.getElementById("minSizeInput"),
+        maxSizeInput: document.getElementById("maxSizeInput"),
+        sinceDateInput: document.getElementById("sinceDateInput"),
+        untilDateInput: document.getElementById("untilDateInput"),
+        clearFiltersBtn: document.getElementById("clearFiltersBtn"),
+        driveRootFolderNameInput: document.getElementById("driveRootFolderNameInput"),
+        driveRootFolderIdInput: document.getElementById("driveRootFolderIdInput"),
+        driveFolderIdPreview: document.getElementById("driveFolderIdPreview"),
+        timezonePresetSelect: document.getElementById("timezonePresetSelect"),
+        timezoneCustomWrap: document.getElementById("timezoneCustomWrap"),
+        timezoneInput: document.getElementById("timezoneInput"),
+        dailyCapInput: document.getElementById("dailyCapInput"),
+        monthlyBudgetInput: document.getElementById("monthlyBudgetInput"),
+        maxRunMinutesInput: document.getElementById("maxRunMinutesInput"),
+        maxFilesPerRunInput: document.getElementById("maxFilesPerRunInput"),
+        chunkFilesPerGroupInput: document.getElementById("chunkFilesPerGroupInput"),
+        maxRetriesInput: document.getElementById("maxRetriesInput"),
+        stallTimeoutInput: document.getElementById("stallTimeoutInput"),
+        floodWaitMaxInput: document.getElementById("floodWaitMaxInput"),
         workflowStateText: document.getElementById("workflowStateText"),
         toggleWorkflowBtn: document.getElementById("toggleWorkflowBtn"),
-        sinceDateInput: document.getElementById("sinceDateInput"),
-        maxSizeInput: document.getElementById("maxSizeInput"),
-        docMediaChk: document.getElementById("docMediaChk"),
-        monthlyBudgetInput: document.getElementById("monthlyBudgetInput"),
-        dailyCapInput: document.getElementById("dailyCapInput"),
-        timezoneInput: document.getElementById("timezoneInput"),
         reloadAllBtn: document.getElementById("reloadAllBtn"),
         saveConfigBtn: document.getElementById("saveConfigBtn"),
         runsSubtitle: document.getElementById("runsSubtitle"),
@@ -4480,6 +5830,14 @@
         els.dirtyBadge.classList.toggle("hidden", !isDirty);
         if (els.mobileDirtyDot) {
           els.mobileDirtyDot.classList.toggle("hidden", !isDirty);
+        }
+        if (els.settingsSaveBar) {
+          els.settingsSaveBar.classList.toggle("is-dirty", Boolean(isDirty));
+        }
+        if (els.saveBarHint) {
+          els.saveBarHint.textContent = isDirty
+            ? "มีการแก้ไขที่ยังไม่บันทึก — แตะบันทึกเพื่อใช้งาน"
+            : "บันทึกเป็นปัจจุบันแล้ว ✓";
         }
       }
 
@@ -4839,31 +6197,317 @@
         container.appendChild(frag);
       }
 
+      function getSelectedFolderStructureValue() {
+        const checked = document.querySelector('input[name="folderStructure"]:checked');
+        return checked && checked.value ? checked.value : "group_year_month";
+      }
+
+      function getEffectiveTimezoneValue() {
+        if (els.timezonePresetSelect && els.timezonePresetSelect.value !== "__custom__") {
+          return els.timezonePresetSelect.value;
+        }
+        return els.timezoneInput ? els.timezoneInput.value.trim() : "Asia/Bangkok";
+      }
+
+      function syncTimezoneControls(tzValue) {
+        const tz = String(tzValue || "Asia/Bangkok").trim() || "Asia/Bangkok";
+        if (els.timezoneInput) {
+          els.timezoneInput.value = tz;
+        }
+        if (els.timezonePresetSelect) {
+          const hasPreset = Array.from(els.timezonePresetSelect.options).some(
+            (opt) => opt.value === tz && opt.value !== "__custom__"
+          );
+          els.timezonePresetSelect.value = hasPreset ? tz : "__custom__";
+          if (els.timezoneCustomWrap) {
+            els.timezoneCustomWrap.classList.toggle("hidden", hasPreset);
+          }
+        }
+      }
+
+      function updateDriveFolderIdPreview(showErrors) {
+        if (!els.driveRootFolderIdInput || !els.driveFolderIdPreview) return;
+        const raw = String(els.driveRootFolderIdInput.value || "").trim();
+        if (!raw) {
+          els.driveFolderIdPreview.classList.add("hidden");
+          els.driveFolderIdPreview.classList.remove("is-error");
+          els.driveFolderIdPreview.textContent = "";
+          els.driveRootFolderIdInput.setAttribute("aria-invalid", "false");
+          return;
+        }
+        try {
+          const cleanId = Core.extractDriveFolderId(raw);
+          els.driveRootFolderIdInput.setAttribute("aria-invalid", "false");
+          els.driveFolderIdPreview.classList.remove("hidden", "is-error");
+          els.driveFolderIdPreview.textContent =
+            cleanId !== raw
+              ? "ดึงรหัสโฟลเดอร์ได้แล้ว ✓ (" + cleanId + ")"
+              : "รหัสโฟลเดอร์ถูกต้อง ✓";
+        } catch (err) {
+          if (showErrors) {
+            els.driveRootFolderIdInput.setAttribute("aria-invalid", "true");
+            els.driveFolderIdPreview.classList.remove("hidden");
+            els.driveFolderIdPreview.classList.add("is-error");
+            els.driveFolderIdPreview.textContent = err.message;
+          } else {
+            els.driveFolderIdPreview.classList.add("hidden");
+          }
+        }
+      }
+
+      function collectSettingsDraft() {
+        return {
+          auto_sync: els.autoSyncSwitch ? els.autoSyncSwitch.checked : false,
+          prioritize_new_media: els.prioritizeNewMediaSwitch
+            ? els.prioritizeNewMediaSwitch.checked
+            : true,
+          parallel_downloads: els.parallelDownloadsSelect
+            ? Number(els.parallelDownloadsSelect.value || 3)
+            : 3,
+          mode: getSelectedModeValue(),
+          include_photos: els.includePhotosSwitch ? els.includePhotosSwitch.checked : true,
+          include_videos: els.includeVideosSwitch ? els.includeVideosSwitch.checked : true,
+          include_gifs: els.includeGifsSwitch ? els.includeGifsSwitch.checked : true,
+          document_media: els.docMediaChk ? els.docMediaChk.checked : true,
+          min_file_size_mb: els.minSizeInput ? els.minSizeInput.value : "",
+          max_file_size_mb: els.maxSizeInput ? els.maxSizeInput.value : "",
+          since_date: els.sinceDateInput ? els.sinceDateInput.value : "",
+          until_date: els.untilDateInput ? els.untilDateInput.value : "",
+          drive_root_folder_name: els.driveRootFolderNameInput
+            ? els.driveRootFolderNameInput.value.trim() || "TelegramBackup"
+            : "TelegramBackup",
+          drive_root_folder_id: els.driveRootFolderIdInput
+            ? els.driveRootFolderIdInput.value.trim()
+            : "",
+          folder_structure: getSelectedFolderStructureValue(),
+          timezone: getEffectiveTimezoneValue(),
+          daily_minutes_cap: els.dailyCapInput ? Number(els.dailyCapInput.value || 180) : 180,
+          monthly_minutes_budget: els.monthlyBudgetInput
+            ? Number(els.monthlyBudgetInput.value || 1700)
+            : 1700,
+          max_run_minutes: els.maxRunMinutesInput
+            ? Number(els.maxRunMinutesInput.value || 28)
+            : 28,
+          max_files_per_run: els.maxFilesPerRunInput
+            ? Number(els.maxFilesPerRunInput.value || 500)
+            : 500,
+          chunk_files_per_group: els.chunkFilesPerGroupInput
+            ? Number(els.chunkFilesPerGroupInput.value || 30)
+            : 30,
+        };
+      }
+
+      function updatePresetButtonStates(draft) {
+        if (!els.settingsPresetsGrid) return;
+        els.settingsPresetsGrid.querySelectorAll("[data-preset]").forEach((btn) => {
+          const preset = Core.getSettingsPreset(btn.getAttribute("data-preset"));
+          if (!preset) {
+            btn.setAttribute("aria-pressed", "false");
+            return;
+          }
+          const matches = Object.entries(preset.values).every(
+            ([k, v]) => draft[k] === v
+          );
+          btn.setAttribute("aria-pressed", matches ? "true" : "false");
+        });
+      }
+
+      function updateSettingsSummary() {
+        const draft = collectSettingsDraft();
+        const summary = Core.summarizeSettingsThai(draft);
+
+        if (els.settingsSummaryHeadline) {
+          els.settingsSummaryHeadline.textContent = summary.headline;
+        }
+        if (els.settingsSummaryPills) {
+          els.settingsSummaryPills.replaceChildren();
+          const frag = document.createDocumentFragment();
+          for (const badge of summary.badges) {
+            const pill = document.createElement("span");
+            pill.className = "summary-pill is-" + (badge.tone || "neutral");
+            pill.textContent = badge.label + ": " + badge.value;
+            frag.appendChild(pill);
+          }
+          els.settingsSummaryPills.appendChild(frag);
+        }
+        if (els.settingsSummaryFilters) {
+          els.settingsSummaryFilters.textContent = summary.filtersText;
+        }
+        if (els.mediaSectionBadge) {
+          els.mediaSectionBadge.textContent = summary.mediaLabel;
+        }
+        if (els.driveSectionBadge) {
+          els.driveSectionBadge.textContent = summary.folderLabel;
+        }
+        if (els.quotaSectionBadge) {
+          els.quotaSectionBadge.textContent = summary.quotaLabel;
+        }
+        if (els.mediaTypeWarning) {
+          const noMedia =
+            !draft.include_photos && !draft.include_videos && !draft.include_gifs;
+          els.mediaTypeWarning.classList.toggle("hidden", !noMedia);
+        }
+        document.querySelectorAll("[data-folder-root-preview]").forEach((node) => {
+          node.textContent = draft.drive_root_folder_name || "TelegramBackup";
+        });
+        updatePresetButtonStates(draft);
+      }
+
+      function resetSettingsAriaInvalid(targets) {
+        const list =
+          targets ||
+          (els.settingsForm ? els.settingsForm.querySelectorAll("input, select") : []);
+        for (const el of list) {
+          if (el && typeof el.setAttribute === "function") {
+            el.setAttribute("aria-invalid", "false");
+          }
+        }
+      }
+
+      function applySettingsPreset(presetName) {
+        const preset = Core.getSettingsPreset(presetName);
+        if (!preset) return;
+        const v = preset.values;
+        const touched = [];
+        if (typeof v.auto_sync === "boolean" && els.autoSyncSwitch) {
+          els.autoSyncSwitch.checked = v.auto_sync;
+          touched.push(els.autoSyncSwitch);
+        }
+        if (typeof v.prioritize_new_media === "boolean" && els.prioritizeNewMediaSwitch) {
+          els.prioritizeNewMediaSwitch.checked = v.prioritize_new_media;
+          touched.push(els.prioritizeNewMediaSwitch);
+        }
+        if (typeof v.parallel_downloads === "number" && els.parallelDownloadsSelect) {
+          els.parallelDownloadsSelect.value = String(v.parallel_downloads);
+          touched.push(els.parallelDownloadsSelect);
+        }
+        if (typeof v.daily_minutes_cap === "number" && els.dailyCapInput) {
+          els.dailyCapInput.value = String(v.daily_minutes_cap);
+          touched.push(els.dailyCapInput);
+        }
+        if (typeof v.monthly_minutes_budget === "number" && els.monthlyBudgetInput) {
+          els.monthlyBudgetInput.value = String(v.monthly_minutes_budget);
+          touched.push(els.monthlyBudgetInput);
+        }
+        if (typeof v.max_run_minutes === "number" && els.maxRunMinutesInput) {
+          els.maxRunMinutesInput.value = String(v.max_run_minutes);
+          touched.push(els.maxRunMinutesInput);
+        }
+        if (typeof v.max_files_per_run === "number" && els.maxFilesPerRunInput) {
+          els.maxFilesPerRunInput.value = String(v.max_files_per_run);
+          touched.push(els.maxFilesPerRunInput);
+        }
+        if (typeof v.chunk_files_per_group === "number" && els.chunkFilesPerGroupInput) {
+          els.chunkFilesPerGroupInput.value = String(v.chunk_files_per_group);
+          touched.push(els.chunkFilesPerGroupInput);
+        }
+        if (typeof v.include_photos === "boolean" && els.includePhotosSwitch) {
+          els.includePhotosSwitch.checked = v.include_photos;
+          touched.push(els.includePhotosSwitch);
+        }
+        if (typeof v.include_videos === "boolean" && els.includeVideosSwitch) {
+          els.includeVideosSwitch.checked = v.include_videos;
+          touched.push(els.includeVideosSwitch);
+        }
+        if (typeof v.include_gifs === "boolean" && els.includeGifsSwitch) {
+          els.includeGifsSwitch.checked = v.include_gifs;
+          touched.push(els.includeGifsSwitch);
+        }
+        if (typeof v.document_media === "boolean" && els.docMediaChk) {
+          els.docMediaChk.checked = v.document_media;
+          touched.push(els.docMediaChk);
+        }
+        resetSettingsAriaInvalid(touched);
+        updateSettingsSummary();
+        setDirty(true);
+        showStatus(
+          "info",
+          "ใช้สูตร '" + preset.label + "' แล้ว — แตะปุ่ม 'บันทึกการตั้งค่า' ด้านล่างเพื่อเริ่มใช้งาน"
+        );
+      }
+
       // Render Config Form from state.config
       function renderConfigForm() {
-        const cfg = state.config;
+        const cfg = state.config || {};
         els.autoSyncSwitch.checked = Boolean(cfg.auto_sync);
         if (els.prioritizeNewMediaSwitch) {
           els.prioritizeNewMediaSwitch.checked = Boolean(cfg.prioritize_new_media);
         }
         if (els.parallelDownloadsSelect) {
-          const pVal = Math.min(4, Math.max(1, Number(cfg.parallel_downloads || 3)));
+          const pVal = Math.min(5, Math.max(1, Number(cfg.parallel_downloads || 3)));
           els.parallelDownloadsSelect.value = String(pVal);
         }
         const modeVal = cfg.mode === "all_groups" ? "all_groups" : "selected";
         document.querySelectorAll('input[name="selectionMode"]').forEach((r) => {
           r.checked = r.value === modeVal;
         });
-        els.sinceDateInput.value = cfg.since_date || "";
+
+        // Media & Date Filters
+        if (els.includePhotosSwitch) els.includePhotosSwitch.checked = cfg.include_photos !== false;
+        if (els.includeVideosSwitch) els.includeVideosSwitch.checked = cfg.include_videos !== false;
+        if (els.includeGifsSwitch) els.includeGifsSwitch.checked = cfg.include_gifs !== false;
+        els.docMediaChk.checked = cfg.document_media !== false;
+        if (els.minSizeInput) {
+          els.minSizeInput.value =
+            cfg.min_file_size_mb !== null && cfg.min_file_size_mb !== undefined
+              ? String(cfg.min_file_size_mb)
+              : "";
+        }
         els.maxSizeInput.value =
           cfg.max_file_size_mb !== null && cfg.max_file_size_mb !== undefined
             ? String(cfg.max_file_size_mb)
             : "";
-        els.docMediaChk.checked = cfg.document_media !== false;
-        els.monthlyBudgetInput.value = String(cfg.monthly_minutes_budget || 1700);
+        els.sinceDateInput.value = cfg.since_date || "";
+        if (els.untilDateInput) {
+          els.untilDateInput.value = cfg.until_date || "";
+        }
+
+        // Google Drive & Folder Layout
+        if (els.driveRootFolderNameInput) {
+          els.driveRootFolderNameInput.value = String(
+            cfg.drive_root_folder_name || "TelegramBackup"
+          );
+        }
+        if (els.driveRootFolderIdInput) {
+          els.driveRootFolderIdInput.value = cfg.drive_root_folder_id
+            ? String(cfg.drive_root_folder_id)
+            : "";
+        }
+        const fsVal =
+          cfg.folder_structure === "group_year" || cfg.folder_structure === "group_flat"
+            ? cfg.folder_structure
+            : "group_year_month";
+        document.querySelectorAll('input[name="folderStructure"]').forEach((r) => {
+          r.checked = r.value === fsVal;
+        });
+        syncTimezoneControls(cfg.timezone || "Asia/Bangkok");
+
+        // Quota, Speed & Stability
         els.dailyCapInput.value = String(cfg.daily_minutes_cap || 180);
-        els.timezoneInput.value = String(cfg.timezone || "Asia/Bangkok");
+        els.monthlyBudgetInput.value = String(cfg.monthly_minutes_budget || 1700);
+        if (els.maxRunMinutesInput) {
+          els.maxRunMinutesInput.value = String(cfg.max_run_minutes || 28);
+        }
+        if (els.maxFilesPerRunInput) {
+          els.maxFilesPerRunInput.value = String(cfg.max_files_per_run || 500);
+        }
+        if (els.chunkFilesPerGroupInput) {
+          els.chunkFilesPerGroupInput.value = String(cfg.chunk_files_per_group || 30);
+        }
+        if (els.maxRetriesInput) {
+          els.maxRetriesInput.value = String(cfg.max_retries || 3);
+        }
+        if (els.stallTimeoutInput) {
+          els.stallTimeoutInput.value = String(cfg.download_stall_timeout_seconds || 180);
+        }
+        if (els.floodWaitMaxInput) {
+          els.floodWaitMaxInput.value = String(cfg.flood_wait_max_sleep_seconds || 120);
+        }
+
+        resetSettingsAriaInvalid();
+        updateDriveFolderIdPreview(false);
         syncModeHints();
+        updateSettingsSummary();
       }
 
       // Render Workflow Enabled/Disabled Status
@@ -5641,23 +7285,65 @@
         try {
           nextConfig = Core.mergeConfigUpdate(state.config, {
             auto_sync: els.autoSyncSwitch.checked,
+            mode: getSelectedModeValue(),
+            selectedIds: Array.from(state.selectedIds),
+            excludedIds: Array.from(state.excludedIds),
+            include_photos: els.includePhotosSwitch ? els.includePhotosSwitch.checked : true,
+            include_videos: els.includeVideosSwitch ? els.includeVideosSwitch.checked : true,
+            include_gifs: els.includeGifsSwitch ? els.includeGifsSwitch.checked : true,
+            document_media: els.docMediaChk.checked,
+            min_file_size_mb: els.minSizeInput ? els.minSizeInput.value : "",
+            max_file_size_mb: els.maxSizeInput.value,
+            since_date: els.sinceDateInput.value,
+            until_date: els.untilDateInput ? els.untilDateInput.value : "",
+            drive_root_folder_name: els.driveRootFolderNameInput
+              ? els.driveRootFolderNameInput.value
+              : undefined,
+            drive_root_folder_id: els.driveRootFolderIdInput
+              ? els.driveRootFolderIdInput.value
+              : undefined,
+            folder_structure: getSelectedFolderStructureValue(),
+            timezone: getEffectiveTimezoneValue(),
             prioritize_new_media: els.prioritizeNewMediaSwitch
               ? els.prioritizeNewMediaSwitch.checked
               : undefined,
             parallel_downloads: els.parallelDownloadsSelect
               ? els.parallelDownloadsSelect.value
               : undefined,
-            mode: getSelectedModeValue(),
-            selectedIds: Array.from(state.selectedIds),
-            excludedIds: Array.from(state.excludedIds),
-            since_date: els.sinceDateInput.value,
-            max_file_size_mb: els.maxSizeInput.value,
-            document_media: els.docMediaChk.checked,
-            timezone: els.timezoneInput.value,
-            monthly_minutes_budget: els.monthlyBudgetInput.value,
+            max_run_minutes: els.maxRunMinutesInput ? els.maxRunMinutesInput.value : undefined,
+            max_files_per_run: els.maxFilesPerRunInput
+              ? els.maxFilesPerRunInput.value
+              : undefined,
+            chunk_files_per_group: els.chunkFilesPerGroupInput
+              ? els.chunkFilesPerGroupInput.value
+              : undefined,
             daily_minutes_cap: els.dailyCapInput.value,
+            monthly_minutes_budget: els.monthlyBudgetInput.value,
+            max_retries: els.maxRetriesInput ? els.maxRetriesInput.value : undefined,
+            download_stall_timeout_seconds: els.stallTimeoutInput
+              ? els.stallTimeoutInput.value
+              : undefined,
+            flood_wait_max_sleep_seconds: els.floodWaitMaxInput
+              ? els.floodWaitMaxInput.value
+              : undefined,
           });
         } catch (err) {
+          if (els.settingsForm) {
+            let firstInvalid = null;
+            els.settingsForm.querySelectorAll("input, select").forEach((el) => {
+              if (el === els.driveRootFolderIdInput) return;
+              if (el.validity && !el.validity.valid) {
+                el.setAttribute("aria-invalid", "true");
+                if (!firstInvalid) firstInvalid = el;
+              }
+            });
+            if (firstInvalid) {
+              const parentDetails = firstInvalid.closest("details");
+              if (parentDetails) parentDetails.open = true;
+              firstInvalid.focus();
+            }
+          }
+          updateDriveFolderIdPreview(true);
           showStatus("danger", err.message);
           return false;
         }
@@ -5680,6 +7366,7 @@
           });
           state.configSha = res && res.content ? res.content.sha : state.configSha;
           state.config = nextConfig;
+          renderConfigForm();
           setDirty(false);
           showStatus("success", "บันทึก config/groups.json ขึ้น GitHub เรียบร้อยแล้ว");
           return true;
@@ -5692,7 +7379,7 @@
           return false;
         } finally {
           els.saveConfigBtn.disabled = false;
-          els.saveConfigBtn.textContent = "บันทึกการตั้งค่าขึ้น GitHub";
+          els.saveConfigBtn.textContent = "บันทึกการตั้งค่า";
         }
       }
 
@@ -5969,26 +7656,151 @@
         r.addEventListener("change", () => {
           setDirty(true);
           renderGroups();
+          updateSettingsSummary();
         });
       });
 
-      for (const inputEl of [
+      document.querySelectorAll('input[name="folderStructure"]').forEach((r) => {
+        r.addEventListener("change", () => {
+          setDirty(true);
+          updateSettingsSummary();
+        });
+      });
+
+      if (els.timezonePresetSelect) {
+        els.timezonePresetSelect.addEventListener("change", () => {
+          const val = els.timezonePresetSelect.value;
+          const isCustom = val === "__custom__";
+          if (els.timezoneCustomWrap) {
+            els.timezoneCustomWrap.classList.toggle("hidden", !isCustom);
+          }
+          if (!isCustom && els.timezoneInput) {
+            els.timezoneInput.value = val;
+            els.timezoneInput.setAttribute("aria-invalid", "false");
+          } else if (isCustom && els.timezoneInput) {
+            els.timezoneInput.focus();
+          }
+          setDirty(true);
+          updateSettingsSummary();
+        });
+      }
+
+      if (els.driveRootFolderIdInput) {
+        els.driveRootFolderIdInput.addEventListener("input", () => {
+          setDirty(true);
+          updateDriveFolderIdPreview(false);
+          updateSettingsSummary();
+        });
+        els.driveRootFolderIdInput.addEventListener("blur", () => {
+          updateDriveFolderIdPreview(true);
+        });
+      }
+
+      if (els.settingsPresetsGrid) {
+        els.settingsPresetsGrid.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            applySettingsPreset(btn.getAttribute("data-preset"));
+          });
+        });
+      }
+
+      if (els.clearFiltersBtn) {
+        els.clearFiltersBtn.addEventListener("click", () => {
+          for (const el of [
+            els.minSizeInput,
+            els.maxSizeInput,
+            els.sinceDateInput,
+            els.untilDateInput,
+          ]) {
+            if (el) {
+              el.value = "";
+              el.setAttribute("aria-invalid", "false");
+            }
+          }
+          setDirty(true);
+          updateSettingsSummary();
+          showStatus(
+            "info",
+            "ล้างตัวกรองขนาดไฟล์และวันที่แล้ว — แตะ 'บันทึกการตั้งค่า' เพื่อยืนยัน"
+          );
+        });
+      }
+
+      const settingsChangeInputs = [
         els.autoSyncSwitch,
         els.prioritizeNewMediaSwitch,
         els.parallelDownloadsSelect,
-        els.sinceDateInput,
-        els.maxSizeInput,
+        els.includePhotosSwitch,
+        els.includeVideosSwitch,
+        els.includeGifsSwitch,
         els.docMediaChk,
-        els.monthlyBudgetInput,
-        els.dailyCapInput,
+        els.minSizeInput,
+        els.maxSizeInput,
+        els.sinceDateInput,
+        els.untilDateInput,
+        els.driveRootFolderNameInput,
         els.timezoneInput,
-      ]) {
-        if (inputEl) {
-          inputEl.addEventListener("change", () => setDirty(true));
+        els.dailyCapInput,
+        els.monthlyBudgetInput,
+        els.maxRunMinutesInput,
+        els.maxFilesPerRunInput,
+        els.chunkFilesPerGroupInput,
+        els.maxRetriesInput,
+        els.stallTimeoutInput,
+        els.floodWaitMaxInput,
+      ];
+      for (const inputEl of settingsChangeInputs) {
+        if (!inputEl) continue;
+        inputEl.addEventListener("change", () => {
+          setDirty(true);
+          updateSettingsSummary();
+        });
+        if (
+          inputEl.tagName === "INPUT" &&
+          inputEl.type !== "checkbox" &&
+          inputEl.type !== "radio"
+        ) {
+          inputEl.addEventListener("input", () => {
+            setDirty(true);
+            updateSettingsSummary();
+          });
         }
       }
 
-      els.saveConfigBtn.addEventListener("click", saveConfig);
+      // Sync aria-invalid after user interaction inside Settings form (Modern Web Guidance)
+      if (els.settingsForm) {
+        els.settingsForm.querySelectorAll("input, select").forEach((el) => {
+          if (!el.hasAttribute("aria-invalid")) {
+            el.setAttribute("aria-invalid", "false");
+          }
+        });
+        els.settingsForm.addEventListener(
+          "blur",
+          (e) => {
+            const target = e.target;
+            if (!target || !target.matches || !target.matches("input, select")) return;
+            if (target === els.driveRootFolderIdInput) return;
+            if (typeof target.validity === "object") {
+              target.setAttribute("aria-invalid", target.validity.valid ? "false" : "true");
+            }
+          },
+          true
+        );
+        els.settingsForm.addEventListener("input", (e) => {
+          const target = e.target;
+          if (!target || !target.matches || !target.matches("input, select")) return;
+          if (target === els.driveRootFolderIdInput) return;
+          if (target.getAttribute("aria-invalid") === "true" && target.validity && target.validity.valid) {
+            target.setAttribute("aria-invalid", "false");
+          }
+        });
+        els.settingsForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          saveConfig();
+        });
+      }
+
+      updateSettingsSummary();
       els.reloadAllBtn.addEventListener("click", reloadEverything);
       els.refreshGroupsBtn.addEventListener("click", triggerListGroups);
       els.triggerSyncBtn.addEventListener("click", triggerManualSync);

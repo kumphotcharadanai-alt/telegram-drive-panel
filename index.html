@@ -3065,14 +3065,14 @@
           type="button"
           id="scanCountsBtn"
           class="btn btn-soft"
-          aria-label="สแกนจำนวนไฟล์ทั้งหมดจาก Telegram"
+          aria-label="สแกนจำนวนไฟล์เฉพาะกลุ่มที่เลือกจาก Telegram"
         >
           <progress
             id="scanCountsSpinner"
             class="loading-spinner hidden"
             aria-label="กำลังสแกนจำนวนไฟล์"
           ></progress>
-          <span id="scanCountsBtnLabel">สแกนจำนวนไฟล์</span>
+          <span id="scanCountsBtnLabel">สแกนกลุ่มที่เลือก</span>
         </button>
         <a
           id="openDriveFolderLink"
@@ -3171,9 +3171,9 @@
                 type="button"
                 id="scanGroupsCountsBtn"
                 class="btn btn-sm btn-soft"
-                aria-label="สแกนจำนวนไฟล์ในรายชื่อกลุ่ม"
+                aria-label="สแกนจำนวนไฟล์เฉพาะกลุ่มที่เลือก"
               >
-                สแกนจำนวนไฟล์
+                สแกนกลุ่มที่เลือก
               </button>
               <button type="button" id="refreshGroupsBtn" class="btn btn-sm btn-primary">
                 ดึงกลุ่มใหม่
@@ -5542,8 +5542,8 @@
       }
 
       function buildScanCountsDispatchInputs(opts) {
-        const rawScope = String((opts && opts.scanScope) || "all").trim();
-        const scanScope = rawScope === "selected" ? "selected" : "all";
+        const rawScope = String((opts && opts.scanScope) || "selected").trim();
+        const scanScope = rawScope === "all" ? "all" : "selected";
         const inputs = { scan_scope: scanScope };
         const cleanIds = normalizeIntArray(opts && opts.groupIds);
         if (cleanIds.length > 0) {
@@ -6466,32 +6466,39 @@
         els.catalogScanSummary.replaceChildren();
 
         const left = document.createElement("span");
+        const targetIds = getSelectedScanTargetIds();
+        const selSum = Core.summarizeCheckedGroupsMedia(list, new Set(targetIds));
         if (isScanning) {
-          left.textContent = "กำลังสแกนจำนวนไฟล์ล่าสุดจาก Telegram...";
-        } else if (scan.countedGroups === 0) {
+          left.textContent = "กำลังสแกนจำนวนไฟล์เฉพาะกลุ่มที่เลือก...";
+        } else if (targetIds.length === 0) {
           left.textContent =
             "พบ " +
             scan.totalGroups +
-            " กลุ่ม · ยังไม่ได้สแกนจำนวนไฟล์ — กดปุ่ม 'สแกนจำนวนไฟล์' ด้านบน";
+            " กลุ่ม · ติ๊กเลือกกลุ่มที่ต้องการแล้วกด 'สแกนกลุ่มที่เลือก' (สแกนเฉพาะกลุ่มที่เลือกเพื่อไม่ให้หนัก)";
+        } else if (selSum.countedChecked === 0) {
+          left.textContent =
+            "เลือกไว้ " +
+            selSum.checkedCount +
+            " กลุ่ม (จาก " +
+            scan.totalGroups +
+            " กลุ่ม) · กด 'สแกนกลุ่มที่เลือก' เพื่อดูจำนวนไฟล์";
         } else {
           let txt =
-            "สแกนแล้ว " +
-            scan.countedGroups +
+            "กลุ่มที่เลือก " +
+            selSum.countedChecked +
             "/" +
-            scan.totalGroups +
+            selSum.checkedCount +
             " กลุ่ม · รวม " +
-            scan.totalMedia.toLocaleString("en-US") +
+            selSum.totalMedia.toLocaleString("en-US") +
             " ไฟล์";
-          if (scan.hasBreakdown) {
-            const bd = formatMediaBreakdownText(
-              scan.totalPhotos,
-              scan.totalVideos,
-              scan.totalGifs
-            );
-            if (bd) txt += " (" + bd + ")";
-          }
-          if (scan.uncountedGroups > 0) {
-            txt += " · ยังไม่ได้นับอีก " + scan.uncountedGroups + " กลุ่ม";
+          const bd = formatMediaBreakdownText(
+            selSum.totalPhotos,
+            selSum.totalVideos,
+            selSum.totalGifs
+          );
+          if (bd) txt += " (" + bd + ")";
+          if (selSum.checkedCount > selSum.countedChecked) {
+            txt += " · กดสแกนเพื่ออัปเดตอีก " + (selSum.checkedCount - selSum.countedChecked) + " กลุ่มที่เพิ่งเลือก";
           }
           left.textContent = txt;
         }
@@ -7162,28 +7169,26 @@
 
         if (isScanning) {
           const scanningSpan = document.createElement("span");
-          scanningSpan.textContent = "กำลังสแกนจำนวนไฟล์ล่าสุดจาก Telegram — ตัวเลขจะเด้งอัปเดตอัตโนมัติ...";
+          scanningSpan.textContent = "กำลังสแกนจำนวนไฟล์เฉพาะกลุ่มที่เลือก — ตัวเลขจะเด้งอัปเดตอัตโนมัติ...";
           pillsWrap.appendChild(scanningSpan);
         } else if (hasActiveGroupBreakdown) {
           const bd = formatMediaBreakdownText(photos, videos, gifs);
           const span = document.createElement("span");
-          span.textContent = "แยกประเภทกลุ่มที่ซิงก์: " + bd;
+          span.textContent = "แยกประเภทกลุ่มที่เลือก: " + bd;
           pillsWrap.appendChild(span);
         } else if (catScan.hasBreakdown) {
-          const bd = formatMediaBreakdownText(
-            catScan.totalPhotos,
-            catScan.totalVideos,
-            catScan.totalGifs
-          );
-          const span = document.createElement("span");
-          span.textContent =
-            "ทุกกลุ่ม (" +
-            catScan.countedGroups +
-            "/" +
-            catScan.totalGroups +
-            "): " +
-            bd;
-          pillsWrap.appendChild(span);
+          const selIds = new Set(getSelectedScanTargetIds());
+          const selSum = Core.summarizeCheckedGroupsMedia(merged, selIds);
+          if (selSum.countedChecked > 0) {
+            const bd = formatMediaBreakdownText(
+              selSum.totalPhotos,
+              selSum.totalVideos,
+              selSum.totalGifs
+            );
+            const span = document.createElement("span");
+            span.textContent = "กลุ่มที่เลือก (" + selSum.countedChecked + " กลุ่ม): " + bd;
+            pillsWrap.appendChild(span);
+          }
         }
 
         els.mediaBreakdownStrip.appendChild(pillsWrap);
@@ -7267,39 +7272,50 @@
                   nowMs: Date.now(),
                 });
                 if (outcome.state === "ready") {
+                  const scannedTargets =
+                    state.catalogRefreshMeta && Array.isArray(state.catalogRefreshMeta.targetIds)
+                      ? state.catalogRefreshMeta.targetIds
+                      : getSelectedScanTargetIds();
                   state.catalogRefreshMeta = null;
                   await Promise.all([loadCatalogFromRepo(), loadSyncStatusFromRepo()]);
                   if (!state.connected) return;
                   renderGroups();
                   renderSyncStatusCard();
-                  const scan = Core.summarizeCatalogScan(state.catalogMeta, getMergedGroups());
-                  if (mode === "scan_counts" && scan.countedGroups > 0) {
-                    const bd = scan.hasBreakdown
-                      ? " (" +
-                        formatMediaBreakdownText(
-                          scan.totalPhotos,
-                          scan.totalVideos,
-                          scan.totalGifs
-                        ) +
-                        ")"
-                      : "";
+                  const mergedNow = getMergedGroups();
+                  const scan = Core.summarizeCatalogScan(state.catalogMeta, mergedNow);
+                  const selSummary = Core.summarizeCheckedGroupsMedia(
+                    mergedNow,
+                    new Set(scannedTargets)
+                  );
+                  if (mode === "scan_counts" && selSummary.countedChecked > 0) {
+                    const bd = formatMediaBreakdownText(
+                      selSummary.totalPhotos,
+                      selSummary.totalVideos,
+                      selSummary.totalGifs
+                    );
+                    const bdPart = bd ? " (" + bd + ")" : "";
                     const fwNote = scan.truncatedByFloodWait
                       ? " · Telegram จำกัดความเร็วชั่วคราวบางกลุ่ม"
                       : "";
                     showStatus(
                       "success",
-                      "สแกนจำนวนไฟล์เสร็จแล้ว! " +
-                        scan.countedGroups +
-                        "/" +
-                        scan.totalGroups +
+                      "สแกนกลุ่มที่เลือกเสร็จแล้ว! " +
+                        selSummary.countedChecked +
                         " กลุ่ม · รวม " +
-                        scan.totalMedia.toLocaleString("en-US") +
+                        selSummary.totalMedia.toLocaleString("en-US") +
                         " ไฟล์" +
-                        bd +
+                        bdPart +
                         fwNote
                     );
+                  } else if (mode === "scan_counts" && scan.countedGroups > 0) {
+                    showStatus(
+                      "success",
+                      "สแกนจำนวนไฟล์เสร็จแล้ว! รวม " +
+                        scan.totalMedia.toLocaleString("en-US") +
+                        " ไฟล์"
+                    );
                   } else {
-                    showStatus("success", "อัปเดตรายชื่อกลุ่มและยอดไฟล์คงเหลือล่าสุดเรียบร้อยแล้ว");
+                    showStatus("success", "อัปเดตรายชื่อกลุ่มและยอดไฟล์กลุ่มที่เลือกล่าสุดเรียบร้อยแล้ว");
                   }
                 } else if (outcome.state === "failed") {
                   state.catalogRefreshMeta = null;
@@ -7409,11 +7425,11 @@
           els.scanCountsSpinner.classList.toggle("hidden", !isScanning);
         }
         if (els.scanCountsBtnLabel) {
-          els.scanCountsBtnLabel.textContent = isScanning ? "กำลังสแกน..." : "สแกนจำนวนไฟล์";
+          els.scanCountsBtnLabel.textContent = isScanning ? "กำลังสแกน..." : "สแกนกลุ่มที่เลือก";
         }
         if (els.scanGroupsCountsBtn) {
           els.scanGroupsCountsBtn.disabled = isScanning || missingSecrets;
-          els.scanGroupsCountsBtn.textContent = isScanning ? "กำลังสแกน..." : "สแกนจำนวนไฟล์";
+          els.scanGroupsCountsBtn.textContent = isScanning ? "กำลังสแกน..." : "สแกนกลุ่มที่เลือก";
         }
         if (els.triggerSyncBtn && state.connected) {
           els.triggerSyncBtn.disabled = isSyncBusy || missingSecrets;
@@ -8077,12 +8093,38 @@
         }
       }
 
+      function getSelectedScanTargetIds() {
+        const mode = getSelectedModeValue();
+        if (mode === "selected") {
+          return Array.from(state.selectedIds);
+        }
+        const merged = getMergedGroups();
+        if (merged.length === 0) return [];
+        return merged
+          .filter(
+            (g) =>
+              (g.chat_type === "group" || g.chat_type === "supergroup") &&
+              !state.excludedIds.has(g.group_id)
+          )
+          .map((g) => g.group_id);
+      }
+
       async function triggerScanFileCounts(scanScope) {
         if (!state.connected) return;
         if (isScanCountsActive()) {
           showStatus(
             "info",
-            "กำลังสแกนจำนวนไฟล์จาก Telegram อยู่แล้ว — ตัวเลขจะเด้งอัปเดตอัตโนมัติทันทีที่เสร็จ"
+            "กำลังสแกนจำนวนไฟล์เฉพาะกลุ่มที่เลือกอยู่แล้ว — ตัวเลขจะเด้งอัปเดตอัตโนมัติทันทีที่เสร็จ"
+          );
+          return;
+        }
+        const effectiveScope = scanScope === "all" ? "all" : "selected";
+        const mode = getSelectedModeValue();
+        const targetIds = effectiveScope === "selected" ? getSelectedScanTargetIds() : [];
+        if (effectiveScope === "selected" && mode === "selected" && targetIds.length === 0) {
+          showStatus(
+            "warn",
+            "ยังไม่ได้เลือกกลุ่มที่จะสแกน — กรุณาติ๊กเลือกอย่างน้อย 1 กลุ่มในแท็บ 'เลือกกลุ่ม' ก่อนครับ"
           );
           return;
         }
@@ -8091,7 +8133,8 @@
         );
         const lastKnownRunId = prevListRun ? prevListRun.id : null;
         const inputs = Core.buildScanCountsDispatchInputs({
-          scanScope: scanScope === "selected" ? "selected" : "all",
+          scanScope: effectiveScope,
+          groupIds: effectiveScope === "selected" ? targetIds : undefined,
         });
 
         if (els.scanCountsBtn) els.scanCountsBtn.disabled = true;
@@ -8105,13 +8148,18 @@
             lastKnownRunId,
             startedAtMs: Date.now(),
             mode: "scan_counts",
+            targetIds,
           };
           renderSyncStatusCard();
           renderGroups();
           schedulePollingIfNeeded();
+          const targetDesc =
+            targetIds.length > 0 ? targetIds.length + " กลุ่มที่เลือก" : "กลุ่มที่เลือกไว้";
           showStatus(
             "info",
-            "กำลังสแกนจำนวนไฟล์ล่าสุดจาก Telegram (รูป / วิดีโอ / GIF) — ตัวเลขจะเด้งอัปเดตอัตโนมัติภายใน ~30–45 วินาที"
+            "กำลังสแกนจำนวนไฟล์เฉพาะ " +
+              targetDesc +
+              " — เร็วและไม่หนักเครื่อง ตัวเลขจะเด้งอัปเดตอัตโนมัติทันทีที่เสร็จ"
           );
         } catch (err) {
           showStatus("danger", err.message);
@@ -8126,9 +8174,13 @@
           String(r.path || "").endsWith("/list-groups.yml")
         );
         const lastKnownRunId = prevListRun ? prevListRun.id : null;
+        const targetIds = getSelectedScanTargetIds();
         els.refreshGroupsBtn.disabled = true;
         try {
-          const inputs = Core.buildScanCountsDispatchInputs({ scanScope: "all" });
+          const inputs = Core.buildScanCountsDispatchInputs({
+            scanScope: "selected",
+            groupIds: targetIds.length > 0 ? targetIds : undefined,
+          });
           await ghRequest(
             repoApiBase() + "/actions/workflows/list-groups.yml/dispatches",
             { method: "POST", body: { ref: state.defaultBranch, inputs } }
@@ -8137,12 +8189,13 @@
             lastKnownRunId,
             startedAtMs: Date.now(),
             mode: "list_groups",
+            targetIds,
           };
           renderSyncStatusCard();
           renderGroups();
           showStatus(
             "info",
-            "ส่งคำสั่งดึงรายชื่อกลุ่มและสแกนจำนวนไฟล์แล้ว — ระบบจะอัปเดตอัตโนมัติทันทีที่เสร็จ (~30–45 วินาที)"
+            "ส่งคำสั่งดึงรายชื่อกลุ่ม (และนับไฟล์เฉพาะกลุ่มที่เลือก) แล้ว — ระบบจะอัปเดตอัตโนมัติทันทีที่เสร็จ"
           );
           scheduleDelayedTask(async () => {
             await loadRunsAndWorkflows();
@@ -8552,10 +8605,10 @@
       els.reloadAllBtn.addEventListener("click", reloadEverything);
       els.refreshGroupsBtn.addEventListener("click", triggerListGroups);
       if (els.scanCountsBtn) {
-        els.scanCountsBtn.addEventListener("click", () => triggerScanFileCounts("all"));
+        els.scanCountsBtn.addEventListener("click", () => triggerScanFileCounts("selected"));
       }
       if (els.scanGroupsCountsBtn) {
-        els.scanGroupsCountsBtn.addEventListener("click", () => triggerScanFileCounts("all"));
+        els.scanGroupsCountsBtn.addEventListener("click", () => triggerScanFileCounts("selected"));
       }
       els.triggerSyncBtn.addEventListener("click", triggerManualSync);
       els.toggleWorkflowBtn.addEventListener("click", toggleSyncWorkflow);

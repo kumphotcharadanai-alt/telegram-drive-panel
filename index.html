@@ -888,11 +888,25 @@
       margin-top: 0.1rem;
     }
 
-    /* Quick Primary Actions Row (Mobile 2-col thumb-friendly) */
+    /* Quick Primary Actions Row (Mobile: full-width primary + 2 equal thumb actions; Desktop: 3 cols) */
     .quick-actions-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.6rem;
+    }
+
+    .quick-actions-grid .btn-primary {
+      grid-column: 1 / -1;
+    }
+
+    @media (min-width: 780px) {
+      .quick-actions-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .quick-actions-grid .btn-primary {
+        grid-column: auto;
+      }
     }
 
     .quick-actions-grid .btn {
@@ -900,6 +914,55 @@
       min-block-size: 46px;
       padding: 0.6rem 0.75rem;
       font-size: 0.88rem;
+      gap: 0.45rem;
+    }
+
+    .media-breakdown-strip,
+    .catalog-scan-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem 0.75rem;
+      padding: 0.62rem 0.85rem;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+      background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface-subtle));
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .media-breakdown-strip .muted,
+    .catalog-scan-summary .muted {
+      font-size: 0.75rem;
+    }
+
+    .breakdown-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .is-count-updated {
+        animation: countPop 420ms ease-out;
+      }
+
+      @keyframes countPop {
+        0% {
+          scale: 1;
+          color: var(--accent);
+        }
+        40% {
+          scale: 1.07;
+          color: var(--accent);
+        }
+        100% {
+          scale: 1;
+        }
+      }
     }
 
     /* Status Pill Strip (Readiness + Completion) */
@@ -2976,9 +3039,22 @@
         </div>
       </div>
 
-      <!-- 2 Primary Mobile Thumb Actions -->
+      <!-- 3 Primary Mobile Thumb Actions -->
       <div class="quick-actions-grid">
         <button type="button" id="quickSyncBtn" class="btn btn-primary">สั่งโหลดต่อทันที</button>
+        <button
+          type="button"
+          id="scanCountsBtn"
+          class="btn btn-soft"
+          aria-label="สแกนจำนวนไฟล์ทั้งหมดจาก Telegram"
+        >
+          <progress
+            id="scanCountsSpinner"
+            class="loading-spinner hidden"
+            aria-label="กำลังสแกนจำนวนไฟล์"
+          ></progress>
+          <span id="scanCountsBtnLabel">สแกนจำนวนไฟล์</span>
+        </button>
         <a
           id="openDriveFolderLink"
           class="btn btn-soft"
@@ -3026,6 +3102,9 @@
         </div>
       </div>
 
+      <!-- Media Type Breakdown & Scan Timestamp Strip -->
+      <div id="mediaBreakdownStrip" class="media-breakdown-strip hidden" aria-label="สรุปจำนวนไฟล์แยกประเภท"></div>
+
       <!-- Google Drive Storage Capacity Meter -->
       <div id="driveStorageBox" class="storage-box">
         <div class="progress-header">
@@ -3069,6 +3148,14 @@
               </p>
             </div>
             <div class="toolbar">
+              <button
+                type="button"
+                id="scanGroupsCountsBtn"
+                class="btn btn-sm btn-soft"
+                aria-label="สแกนจำนวนไฟล์ในรายชื่อกลุ่ม"
+              >
+                สแกนจำนวนไฟล์
+              </button>
               <button type="button" id="refreshGroupsBtn" class="btn btn-sm btn-primary">
                 ดึงกลุ่มใหม่
               </button>
@@ -3100,6 +3187,8 @@
               </div>
             </div>
           </div>
+
+          <div id="catalogScanSummary" class="catalog-scan-summary hidden"></div>
 
           <div id="groupsListContainer" class="groups-list" role="region" aria-label="รายการกลุ่ม Telegram" tabindex="0"></div>
 
@@ -4477,6 +4566,12 @@
         return next;
       }
 
+      function sanitizeOptionalNonNegInt(raw) {
+        if (raw === null || raw === undefined || raw === "") return null;
+        const n = Number(raw);
+        return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
+      }
+
       function sanitizeCatalogGroups(rawGroups) {
         if (!Array.isArray(rawGroups)) return [];
         const out = [];
@@ -4489,14 +4584,11 @@
           const syncedCount = Number(item.synced_files_count);
           const syncedBytes = Number(item.synced_bytes);
           const lastId = Number(item.last_synced_id);
-          const totalMedia =
-            item.total_media_count === null || item.total_media_count === undefined
-              ? null
-              : Number(item.total_media_count);
-          const remFiles =
-            item.remaining_files === null || item.remaining_files === undefined
-              ? null
-              : Number(item.remaining_files);
+          const totalMedia = sanitizeOptionalNonNegInt(item.total_media_count);
+          const photosCount = sanitizeOptionalNonNegInt(item.photos_count);
+          const videosCount = sanitizeOptionalNonNegInt(item.videos_count);
+          const gifsCount = sanitizeOptionalNonNegInt(item.gifs_count);
+          const remFiles = sanitizeOptionalNonNegInt(item.remaining_files);
           const pctVal =
             item.progress_percent === null || item.progress_percent === undefined
               ? null
@@ -4509,12 +4601,11 @@
             selected: Boolean(item.selected),
             synced_files_count: Number.isFinite(syncedCount) && syncedCount >= 0 ? syncedCount : 0,
             synced_bytes: Number.isFinite(syncedBytes) && syncedBytes >= 0 ? syncedBytes : 0,
-            total_media_count:
-              totalMedia !== null && Number.isFinite(totalMedia) && totalMedia >= 0
-                ? totalMedia
-                : null,
-            remaining_files:
-              remFiles !== null && Number.isFinite(remFiles) && remFiles >= 0 ? remFiles : null,
+            total_media_count: totalMedia,
+            photos_count: photosCount,
+            videos_count: videosCount,
+            gifs_count: gifsCount,
+            remaining_files: remFiles,
             progress_percent:
               pctVal !== null && Number.isFinite(pctVal) && pctVal >= 0 && pctVal <= 100
                 ? Math.round(pctVal)
@@ -5350,6 +5441,118 @@
         };
       }
 
+      function buildScanCountsDispatchInputs(opts) {
+        const rawScope = String((opts && opts.scanScope) || "all").trim();
+        const scanScope = rawScope === "selected" ? "selected" : "all";
+        const inputs = { scan_scope: scanScope };
+        const cleanIds = normalizeIntArray(opts && opts.groupIds);
+        if (cleanIds.length > 0) {
+          inputs.group_ids = cleanIds.join(",");
+        }
+        return inputs;
+      }
+
+      function summarizeCatalogScan(catalogMeta, groups) {
+        const list = Array.isArray(groups) ? groups : [];
+        let countedGroups = 0;
+        let totalMedia = 0;
+        let totalPhotos = 0;
+        let totalVideos = 0;
+        let totalGifs = 0;
+        let hasBreakdown = false;
+
+        for (const g of list) {
+          if (!g || typeof g !== "object") continue;
+          const total = sanitizeOptionalNonNegInt(g.total_media_count);
+          if (total !== null) {
+            countedGroups += 1;
+            totalMedia += total;
+          }
+          const p = sanitizeOptionalNonNegInt(g.photos_count);
+          const v = sanitizeOptionalNonNegInt(g.videos_count);
+          const gf = sanitizeOptionalNonNegInt(g.gifs_count);
+          if (p !== null || v !== null || gf !== null) {
+            hasBreakdown = true;
+            totalPhotos += p || 0;
+            totalVideos += v || 0;
+            totalGifs += gf || 0;
+          }
+        }
+
+        const meta = catalogMeta && typeof catalogMeta === "object" ? catalogMeta : {};
+        const scanSummary =
+          meta.scan_summary && typeof meta.scan_summary === "object"
+            ? meta.scan_summary
+            : meta;
+        const scannedAt =
+          typeof meta.scanned_at === "string" && meta.scanned_at.trim()
+            ? meta.scanned_at.trim()
+            : typeof scanSummary.scanned_at === "string" && scanSummary.scanned_at.trim()
+              ? scanSummary.scanned_at.trim()
+              : null;
+
+        return {
+          totalGroups: list.length,
+          countedGroups,
+          uncountedGroups: Math.max(0, list.length - countedGroups),
+          totalMedia,
+          totalPhotos,
+          totalVideos,
+          totalGifs,
+          hasBreakdown,
+          scannedAt,
+          truncatedByFloodWait: Boolean(scanSummary && scanSummary.truncated_by_flood_wait),
+        };
+      }
+
+      function summarizeCheckedGroupsMedia(groups, checkedSet) {
+        const set = checkedSet instanceof Set ? checkedSet : new Set(normalizeIntArray(checkedSet));
+        const list = Array.isArray(groups) ? groups : [];
+        let checkedCount = 0;
+        let countedChecked = 0;
+        let totalMedia = 0;
+        let remainingFiles = 0;
+        let syncedFiles = 0;
+        let totalPhotos = 0;
+        let totalVideos = 0;
+        let totalGifs = 0;
+        let hasBreakdown = false;
+
+        for (const g of list) {
+          if (!g || !set.has(Number(g.group_id))) continue;
+          checkedCount += 1;
+          syncedFiles += Math.max(0, Number(g.synced_files_count || 0));
+          const total = sanitizeOptionalNonNegInt(g.total_media_count);
+          if (total !== null) {
+            countedChecked += 1;
+            totalMedia += total;
+            const rem = sanitizeOptionalNonNegInt(g.remaining_files);
+            remainingFiles += rem !== null ? rem : Math.max(0, total - Number(g.synced_files_count || 0));
+          }
+          const p = sanitizeOptionalNonNegInt(g.photos_count);
+          const v = sanitizeOptionalNonNegInt(g.videos_count);
+          const gf = sanitizeOptionalNonNegInt(g.gifs_count);
+          if (p !== null || v !== null || gf !== null) {
+            hasBreakdown = true;
+            totalPhotos += p || 0;
+            totalVideos += v || 0;
+            totalGifs += gf || 0;
+          }
+        }
+
+        return {
+          checkedCount,
+          countedChecked,
+          totalMedia,
+          remainingFiles,
+          syncedFiles,
+          totalPhotos,
+          totalVideos,
+          totalGifs,
+          hasBreakdown,
+        };
+      }
+
       global.TgDrivePanelCore = {
         encodeBase64Utf8,
         decodeBase64Utf8,
@@ -5362,6 +5565,9 @@
         normalizeIntArray,
         mergeConfigUpdate,
         sanitizeCatalogGroups,
+        buildScanCountsDispatchInputs,
+        summarizeCatalogScan,
+        summarizeCheckedGroupsMedia,
         filterGroups,
         sanitizeGitHubUrl,
         buildSyncDispatchInputs,
@@ -5504,6 +5710,7 @@
         selectedIds: new Set(),
         excludedIds: new Set(),
         catalogGroups: [],
+        catalogMeta: null,
         syncStatus: null,
         catalogUpdatedAt: null,
         searchQuery: "",
@@ -5512,9 +5719,11 @@
         syncWorkflow: null,
         runs: [],
         pollTimer: null,
+        idlePollTimer: null,
         pendingTimers: new Set(),
         catalogRefreshMeta: null,
         syncDispatchMeta: null,
+        lastRenderedCounts: null,
       };
 
       // DOM References
@@ -5540,6 +5749,8 @@
         openSecretsLink: document.getElementById("openSecretsLink"),
         workspaceSection: document.getElementById("workspaceSection"),
         groupsModeHint: document.getElementById("groupsModeHint"),
+        scanGroupsCountsBtn: document.getElementById("scanGroupsCountsBtn"),
+        catalogScanSummary: document.getElementById("catalogScanSummary"),
         refreshGroupsBtn: document.getElementById("refreshGroupsBtn"),
         importCatalogBtn: document.getElementById("importCatalogBtn"),
         importCatalogInput: document.getElementById("importCatalogInput"),
@@ -5603,6 +5814,10 @@
         syncStatusUpdatedText: document.getElementById("syncStatusUpdatedText"),
         openDriveFolderLink: document.getElementById("openDriveFolderLink"),
         quickSyncBtn: document.getElementById("quickSyncBtn"),
+        scanCountsBtn: document.getElementById("scanCountsBtn"),
+        scanCountsSpinner: document.getElementById("scanCountsSpinner"),
+        scanCountsBtnLabel: document.getElementById("scanCountsBtnLabel"),
+        mediaBreakdownStrip: document.getElementById("mediaBreakdownStrip"),
         refreshStatusBtn: document.getElementById("refreshStatusBtn"),
         syncStatusHero: document.getElementById("syncStatusHero"),
         syncActiveSpinner: document.getElementById("syncActiveSpinner"),
@@ -5993,7 +6208,65 @@
       function getMergedGroups() {
         const byId = new Map();
         for (const g of state.catalogGroups) {
-          byId.set(Number(g.group_id), g);
+          byId.set(Number(g.group_id), Object.assign({}, g));
+        }
+        const liveGroups =
+          state.syncStatus && Array.isArray(state.syncStatus.groups)
+            ? state.syncStatus.groups
+            : [];
+        for (const lg of liveGroups) {
+          const gid = Number(lg && lg.group_id);
+          if (!Number.isSafeInteger(gid)) continue;
+          const existing = byId.get(gid);
+          if (existing) {
+            if (lg.display_name && (!existing.title || existing.title.startsWith("กลุ่ม ID "))) {
+              existing.title = String(lg.display_name);
+            }
+            if (typeof lg.synced_files_count === "number") {
+              existing.synced_files_count = lg.synced_files_count;
+            }
+            if (typeof lg.synced_bytes === "number") {
+              existing.synced_bytes = lg.synced_bytes;
+            }
+            if (typeof lg.total_media_count === "number") {
+              existing.total_media_count = lg.total_media_count;
+            }
+            if (typeof lg.remaining_files === "number") {
+              existing.remaining_files = lg.remaining_files;
+            }
+            if (typeof lg.photos_count === "number") {
+              existing.photos_count = lg.photos_count;
+            }
+            if (typeof lg.videos_count === "number") {
+              existing.videos_count = lg.videos_count;
+            }
+            if (typeof lg.gifs_count === "number") {
+              existing.gifs_count = lg.gifs_count;
+            }
+            if (typeof lg.last_synced_id === "number") {
+              existing.last_synced_id = lg.last_synced_id;
+            }
+            if (typeof lg.caught_up === "boolean") {
+              existing.caught_up = lg.caught_up;
+            }
+          } else {
+            byId.set(gid, {
+              group_id: gid,
+              title: String(lg.display_name || "Group " + gid),
+              chat_type: "supergroup",
+              is_forum: Boolean(lg.is_forum),
+              synced_files_count: Number(lg.synced_files_count || 0),
+              synced_bytes: Number(lg.synced_bytes || 0),
+              total_media_count:
+                typeof lg.total_media_count === "number" ? lg.total_media_count : null,
+              photos_count: typeof lg.photos_count === "number" ? lg.photos_count : null,
+              videos_count: typeof lg.videos_count === "number" ? lg.videos_count : null,
+              gifs_count: typeof lg.gifs_count === "number" ? lg.gifs_count : null,
+              remaining_files: typeof lg.remaining_files === "number" ? lg.remaining_files : null,
+              last_synced_id: Number(lg.last_synced_id || 0),
+              caught_up: Boolean(lg.caught_up),
+            });
+          }
         }
         for (const id of [...state.selectedIds, ...state.excludedIds]) {
           if (!byId.has(id)) {
@@ -6009,6 +6282,20 @@
           }
         }
         return Array.from(byId.values());
+      }
+
+      function formatMediaBreakdownText(photos, videos, gifs) {
+        const parts = [];
+        if (typeof photos === "number" && Number.isFinite(photos) && photos >= 0) {
+          parts.push("รูป " + photos.toLocaleString("en-US"));
+        }
+        if (typeof videos === "number" && Number.isFinite(videos) && videos >= 0) {
+          parts.push("วิดีโอ " + videos.toLocaleString("en-US"));
+        }
+        if (typeof gifs === "number" && Number.isFinite(gifs) && gifs >= 0) {
+          parts.push("GIF " + gifs.toLocaleString("en-US"));
+        }
+        return parts.join(" · ");
       }
 
       function syncModeHints() {
@@ -6030,8 +6317,20 @@
 
         const manualIds = Array.from(state.selectedIds);
         if (mode === "selected" && manualIds.length > 0) {
-          els.manualSelectionSummary.textContent =
-            "จะสั่งโหลดเฉพาะ " + manualIds.length + " กลุ่มที่ติ๊กไว้ด้านบนทันที";
+          const checkedSummary = Core.summarizeCheckedGroupsMedia(
+            getMergedGroups(),
+            state.selectedIds
+          );
+          let detail = "จะสั่งโหลดเฉพาะ " + manualIds.length + " กลุ่มที่ติ๊กไว้ด้านบนทันที";
+          if (checkedSummary.countedChecked > 0) {
+            detail +=
+              " · รวม " +
+              checkedSummary.totalMedia.toLocaleString("en-US") +
+              " ไฟล์ (เหลือ " +
+              checkedSummary.remainingFiles.toLocaleString("en-US") +
+              " ไฟล์)";
+          }
+          els.manualSelectionSummary.textContent = detail;
           els.triggerSyncBtn.textContent =
             "สั่งโหลด " + manualIds.length + " กลุ่มที่เลือกขึ้น Drive ทันที";
         } else if (mode === "all_groups") {
@@ -6047,6 +6346,64 @@
         }
       }
 
+      function renderCatalogScanSummary(merged) {
+        if (!els.catalogScanSummary) return;
+        const list = Array.isArray(merged) ? merged : getMergedGroups();
+        if (list.length === 0) {
+          els.catalogScanSummary.classList.add("hidden");
+          els.catalogScanSummary.replaceChildren();
+          return;
+        }
+        const scan = Core.summarizeCatalogScan(state.catalogMeta, list);
+        const isScanning =
+          state.catalogRefreshMeta !== null ||
+          state.runs.some(
+            (r) => String(r.path || "").endsWith("/list-groups.yml") && Core.isRunActive(r)
+          );
+
+        els.catalogScanSummary.classList.remove("hidden");
+        els.catalogScanSummary.replaceChildren();
+
+        const left = document.createElement("span");
+        if (isScanning) {
+          left.textContent = "กำลังสแกนจำนวนไฟล์ล่าสุดจาก Telegram...";
+        } else if (scan.countedGroups === 0) {
+          left.textContent =
+            "พบ " +
+            scan.totalGroups +
+            " กลุ่ม · ยังไม่ได้สแกนจำนวนไฟล์ — กดปุ่ม 'สแกนจำนวนไฟล์' ด้านบน";
+        } else {
+          let txt =
+            "สแกนแล้ว " +
+            scan.countedGroups +
+            "/" +
+            scan.totalGroups +
+            " กลุ่ม · รวม " +
+            scan.totalMedia.toLocaleString("en-US") +
+            " ไฟล์";
+          if (scan.hasBreakdown) {
+            const bd = formatMediaBreakdownText(
+              scan.totalPhotos,
+              scan.totalVideos,
+              scan.totalGifs
+            );
+            if (bd) txt += " (" + bd + ")";
+          }
+          if (scan.uncountedGroups > 0) {
+            txt += " · ยังไม่ได้นับอีก " + scan.uncountedGroups + " กลุ่ม";
+          }
+          left.textContent = txt;
+        }
+        els.catalogScanSummary.appendChild(left);
+
+        if (scan.scannedAt && !isScanning) {
+          const right = document.createElement("span");
+          right.className = "muted";
+          right.textContent = "สแกนล่าสุด " + Core.formatThaiDateTime(scan.scannedAt);
+          els.catalogScanSummary.appendChild(right);
+        }
+      }
+
       // Render Groups List (STRICTLY safe textContent DOM API)
       function renderGroups() {
         syncModeHints();
@@ -6056,13 +6413,14 @@
         const mode = getSelectedModeValue();
         const checkedSet = activeCheckedSet();
         const merged = getMergedGroups();
+        renderCatalogScanSummary(merged);
 
         if (merged.length === 0) {
           const empty = document.createElement("div");
           empty.className = "empty-state";
           const p = document.createElement("p");
           p.textContent =
-            "ยังไม่มีรายชื่อกลุ่ม — กดปุ่ม 'ดึงรายชื่อกลุ่มใหม่' ด้านบน (ต้องตั้ง 4 Secrets บน GitHub ก่อน) หรือกด 'นำเข้า JSON' จากไฟล์ groups-catalog.json";
+            "ยังไม่มีรายชื่อกลุ่ม — กดปุ่ม 'ดึงกลุ่มใหม่' หรือ 'สแกนจำนวนไฟล์' ด้านบน (ต้องตั้ง 4 Secrets บน GitHub ก่อน) หรือกด 'นำเข้า JSON'";
           empty.appendChild(p);
           container.appendChild(empty);
           return;
@@ -6182,6 +6540,14 @@
             }
           } else {
             statParts.push("โหลดแล้ว " + syncedFiles + " ไฟล์");
+          }
+          const bdText = formatMediaBreakdownText(
+            group.photos_count,
+            group.videos_count,
+            group.gifs_count
+          );
+          if (bdText) {
+            statParts.push(bdText);
           }
           if (Number(group.synced_bytes || 0) > 0) {
             statParts.push(Core.formatBytesHuman(group.synced_bytes));
@@ -6605,6 +6971,10 @@
           clearTimeout(state.pollTimer);
           state.pollTimer = null;
         }
+        if (state.idlePollTimer !== null) {
+          clearTimeout(state.idlePollTimer);
+          state.idlePollTimer = null;
+        }
         for (const id of state.pendingTimers) {
           clearTimeout(id);
         }
@@ -6622,20 +6992,118 @@
         state.pendingTimers.add(timerId);
       }
 
+      function pulseCountElement(el) {
+        if (!el) return;
+        el.classList.remove("is-count-updated");
+        void el.offsetWidth;
+        el.classList.add("is-count-updated");
+      }
+
+      function isScanCountsActive() {
+        return (
+          state.catalogRefreshMeta !== null ||
+          state.runs.some(
+            (r) => String(r.path || "").endsWith("/list-groups.yml") && Core.isRunActive(r)
+          )
+        );
+      }
+
+      function renderMediaBreakdownStrip(isScanning) {
+        if (!els.mediaBreakdownStrip) return;
+        const st = state.syncStatus;
+        const statusScan = st && st.media_scan && typeof st.media_scan === "object" ? st.media_scan : null;
+        const merged = getMergedGroups();
+        const catScan = Core.summarizeCatalogScan(state.catalogMeta || statusScan, merged);
+
+        let photos = 0;
+        let videos = 0;
+        let gifs = 0;
+        let hasActiveGroupBreakdown = false;
+        if (st && Array.isArray(st.groups)) {
+          for (const g of st.groups) {
+            if (
+              typeof g.photos_count === "number" ||
+              typeof g.videos_count === "number" ||
+              typeof g.gifs_count === "number"
+            ) {
+              hasActiveGroupBreakdown = true;
+              photos += Number(g.photos_count || 0);
+              videos += Number(g.videos_count || 0);
+              gifs += Number(g.gifs_count || 0);
+            }
+          }
+        }
+
+        if (!isScanning && !hasActiveGroupBreakdown && !catScan.hasBreakdown && !statusScan) {
+          els.mediaBreakdownStrip.classList.add("hidden");
+          els.mediaBreakdownStrip.replaceChildren();
+          return;
+        }
+
+        els.mediaBreakdownStrip.classList.remove("hidden");
+        els.mediaBreakdownStrip.replaceChildren();
+
+        const pillsWrap = document.createElement("div");
+        pillsWrap.className = "breakdown-pills";
+
+        if (isScanning) {
+          const scanningSpan = document.createElement("span");
+          scanningSpan.textContent = "กำลังสแกนจำนวนไฟล์ล่าสุดจาก Telegram — ตัวเลขจะเด้งอัปเดตอัตโนมัติ...";
+          pillsWrap.appendChild(scanningSpan);
+        } else if (hasActiveGroupBreakdown) {
+          const bd = formatMediaBreakdownText(photos, videos, gifs);
+          const span = document.createElement("span");
+          span.textContent = "แยกประเภทกลุ่มที่ซิงก์: " + bd;
+          pillsWrap.appendChild(span);
+        } else if (catScan.hasBreakdown) {
+          const bd = formatMediaBreakdownText(
+            catScan.totalPhotos,
+            catScan.totalVideos,
+            catScan.totalGifs
+          );
+          const span = document.createElement("span");
+          span.textContent =
+            "ทุกกลุ่ม (" +
+            catScan.countedGroups +
+            "/" +
+            catScan.totalGroups +
+            "): " +
+            bd;
+          pillsWrap.appendChild(span);
+        }
+
+        els.mediaBreakdownStrip.appendChild(pillsWrap);
+
+        const scannedAt = (statusScan && statusScan.scanned_at) || catScan.scannedAt;
+        if (scannedAt && !isScanning) {
+          const timeSpan = document.createElement("span");
+          timeSpan.className = "muted";
+          timeSpan.textContent = "สแกนล่าสุด " + Core.formatThaiDateTime(scannedAt);
+          els.mediaBreakdownStrip.appendChild(timeSpan);
+        }
+      }
+
       function schedulePollingIfNeeded() {
         if (state.pollTimer !== null) {
           clearTimeout(state.pollTimer);
           state.pollTimer = null;
         }
+        if (state.idlePollTimer !== null) {
+          clearTimeout(state.idlePollTimer);
+          state.idlePollTimer = null;
+        }
         if (!state.connected) return;
 
         const hasActive = state.runs.some((r) => Core.isRunActive(r));
         const isStartingSync = state.syncDispatchMeta !== null;
-        if (hasActive || isStartingSync || state.catalogRefreshMeta !== null) {
-          const pollMs = isStartingSync && !hasActive ? 4000 : 10000;
-          els.runsSubtitle.textContent = isStartingSync && !hasActive
-            ? "กำลังรอเครื่องดาวน์โหลดเริ่มทำงาน (ตรวจทุก 4 วินาที)..."
-            : "กำลังติดตามสถานะแบบเรียลไทม์ (รีเฟรชทุก 10 วินาที)...";
+        const isScanning = state.catalogRefreshMeta !== null;
+        if (hasActive || isStartingSync || isScanning) {
+          const pollMs = (isStartingSync || isScanning) && !hasActive ? 4000 : 6000;
+          els.runsSubtitle.textContent = isScanning
+            ? "กำลังสแกนจำนวนไฟล์จาก Telegram (อัปเดตสดทุก " + Math.round(pollMs / 1000) + " วินาที)..."
+            : isStartingSync && !hasActive
+              ? "กำลังรอเครื่องดาวน์โหลดเริ่มทำงาน (ตรวจทุก 4 วินาที)..."
+              : "กำลังติดตามยอดไฟล์แบบเรียลไทม์ (อัปเดตสดทุก 6 วินาที)...";
           state.pollTimer = setTimeout(async () => {
             state.pollTimer = null;
             if (!state.connected) return;
@@ -6643,12 +7111,12 @@
               const prevActiveSync = state.runs.some(
                 (r) => String(r.path || "").endsWith("/sync.yml") && Core.isRunActive(r)
               );
-              await loadRunsAndWorkflows();
+              await Promise.all([loadRunsAndWorkflows(), loadSyncStatusFromRepo()]);
               if (!state.connected) return;
               const nowActiveSync = state.runs.some(
                 (r) => String(r.path || "").endsWith("/sync.yml") && Core.isRunActive(r)
               );
-              let shouldReloadStatus = prevActiveSync && !nowActiveSync;
+              let shouldReloadCatalog = prevActiveSync && !nowActiveSync;
 
               if (state.syncDispatchMeta !== null) {
                 const syncOutcome = Core.evaluateSyncDispatchState(state.runs, {
@@ -6660,7 +7128,7 @@
                   state.syncDispatchMeta = null;
                 } else if (syncOutcome.state === "completed") {
                   state.syncDispatchMeta = null;
-                  shouldReloadStatus = true;
+                  shouldReloadCatalog = true;
                 } else if (syncOutcome.state === "timeout") {
                   state.syncDispatchMeta = null;
                   showStatus(
@@ -6670,13 +7138,15 @@
                 }
               }
 
-              if (shouldReloadStatus) {
+              if (shouldReloadCatalog) {
                 await Promise.all([loadSyncStatusFromRepo(), loadCatalogFromRepo()]);
                 if (!state.connected) return;
-                renderGroups();
               }
               renderSyncStatusCard();
+              renderGroups();
+
               if (state.catalogRefreshMeta !== null) {
+                const mode = state.catalogRefreshMeta.mode || "list_groups";
                 const outcome = Core.evaluateCatalogRefreshState(state.runs, {
                   lastKnownRunId: state.catalogRefreshMeta.lastKnownRunId,
                   startedAtMs: state.catalogRefreshMeta.startedAtMs,
@@ -6688,21 +7158,53 @@
                   if (!state.connected) return;
                   renderGroups();
                   renderSyncStatusCard();
-                  showStatus("success", "อัปเดตรายชื่อกลุ่มและยอดไฟล์คงเหลือล่าสุดเรียบร้อยแล้ว");
+                  const scan = Core.summarizeCatalogScan(state.catalogMeta, getMergedGroups());
+                  if (mode === "scan_counts" && scan.countedGroups > 0) {
+                    const bd = scan.hasBreakdown
+                      ? " (" +
+                        formatMediaBreakdownText(
+                          scan.totalPhotos,
+                          scan.totalVideos,
+                          scan.totalGifs
+                        ) +
+                        ")"
+                      : "";
+                    const fwNote = scan.truncatedByFloodWait
+                      ? " · Telegram จำกัดความเร็วชั่วคราวบางกลุ่ม"
+                      : "";
+                    showStatus(
+                      "success",
+                      "สแกนจำนวนไฟล์เสร็จแล้ว! " +
+                        scan.countedGroups +
+                        "/" +
+                        scan.totalGroups +
+                        " กลุ่ม · รวม " +
+                        scan.totalMedia.toLocaleString("en-US") +
+                        " ไฟล์" +
+                        bd +
+                        fwNote
+                    );
+                  } else {
+                    showStatus("success", "อัปเดตรายชื่อกลุ่มและยอดไฟล์คงเหลือล่าสุดเรียบร้อยแล้ว");
+                  }
                 } else if (outcome.state === "failed") {
                   state.catalogRefreshMeta = null;
+                  renderSyncStatusCard();
+                  renderGroups();
                   const conclusion = (outcome.run && outcome.run.conclusion) || "failed";
                   showStatus(
                     "danger",
-                    "งานดึงรายชื่อกลุ่มไม่สำเร็จ (" +
+                    (mode === "scan_counts" ? "สแกนจำนวนไฟล์ไม่สำเร็จ (" : "งานดึงรายชื่อกลุ่มไม่สำเร็จ (") +
                       conclusion +
                       ") กรุณาตรวจ 4 Secrets บน GitHub หรือกดดู Log ในแท็บประวัติ"
                   );
                 } else if (outcome.state === "timeout") {
                   state.catalogRefreshMeta = null;
+                  renderSyncStatusCard();
+                  renderGroups();
                   showStatus(
                     "warn",
-                    "รอนานเกิน 10 นาทีแต่ยังไม่พบผลลัพธ์จาก List Telegram Groups กรุณากด 'รีเฟรช' เพื่อตรวจสอบ"
+                    "รอนานเกิน 10 นาทีแต่ยังไม่พบผลลัพธ์จากการสแกน กรุณากด 'รีเฟรช' เพื่อตรวจสอบ"
                   );
                 }
               }
@@ -6710,7 +7212,22 @@
             schedulePollingIfNeeded();
           }, pollMs);
         } else {
-          els.runsSubtitle.textContent = "อัปเดตอัตโนมัติทุก 10 วินาทีขณะกำลังทำงาน";
+          els.runsSubtitle.textContent = "ตรวจอัปเดตยอดไฟล์อัตโนมัติทุก 20 วินาที (สดทุก 6 วิขณะโหลด)";
+          state.idlePollTimer = setTimeout(async () => {
+            state.idlePollTimer = null;
+            if (!state.connected) return;
+            if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+              schedulePollingIfNeeded();
+              return;
+            }
+            try {
+              await Promise.all([loadSyncStatusFromRepo(), loadRunsAndWorkflows()]);
+              if (!state.connected) return;
+              renderSyncStatusCard();
+              renderGroups();
+            } catch (_) {}
+            schedulePollingIfNeeded();
+          }, 20000);
         }
       }
 
@@ -6721,6 +7238,7 @@
         );
         const hasActiveSync = activeSyncRuns.length > 0;
         const isStartingSync = !hasActiveSync && state.syncDispatchMeta !== null;
+        const isScanning = isScanCountsActive();
         const runningSync =
           activeSyncRuns.find((r) => String(r.status || "") === "in_progress") ||
           activeSyncRuns[0] ||
@@ -6770,9 +7288,24 @@
               ? "กำลังเริ่มโหลด..."
               : "สั่งโหลดต่อทันที";
         }
+        if (els.scanCountsBtn) {
+          els.scanCountsBtn.disabled = isScanning || missingSecrets;
+        }
+        if (els.scanCountsSpinner) {
+          els.scanCountsSpinner.classList.toggle("hidden", !isScanning);
+        }
+        if (els.scanCountsBtnLabel) {
+          els.scanCountsBtnLabel.textContent = isScanning ? "กำลังสแกน..." : "สแกนจำนวนไฟล์";
+        }
+        if (els.scanGroupsCountsBtn) {
+          els.scanGroupsCountsBtn.disabled = isScanning || missingSecrets;
+          els.scanGroupsCountsBtn.textContent = isScanning ? "กำลังสแกน..." : "สแกนจำนวนไฟล์";
+        }
         if (els.triggerSyncBtn && state.connected) {
           els.triggerSyncBtn.disabled = isSyncBusy || missingSecrets;
         }
+
+        renderMediaBreakdownStrip(isScanning);
 
         const st = state.syncStatus;
         if (!st || typeof st !== "object") {
@@ -6825,7 +7358,19 @@
               (failedCount > 0 ? " · รอซ้ำ " + failedCount + " ไฟล์" : "")
             : "ยังไม่ได้ซิงก์กลุ่มใด";
 
-        // 1. Remaining & loaded files
+        // 1. Remaining & loaded files (with subtle bounce pulse when numbers jump!)
+        const prevCounts = state.lastRenderedCounts;
+        const countsChanged =
+          prevCounts !== null &&
+          (prevCounts.syncedFiles !== snap.syncedFiles ||
+            prevCounts.totalMedia !== snap.totalMedia ||
+            prevCounts.remainingFiles !== snap.remainingFiles);
+        state.lastRenderedCounts = {
+          syncedFiles: snap.syncedFiles,
+          totalMedia: snap.totalMedia,
+          remainingFiles: snap.remainingFiles,
+        };
+
         if (snap.remainingFiles !== null) {
           els.kpiRemainingFiles.textContent =
             snap.remainingFiles === 0
@@ -6842,6 +7387,10 @@
             pendingGroups === 0 && targetGroups > 0 ? "ครบแล้ว ✓" : "รอนับยอดรวม";
           els.kpiTotalFiles.textContent =
             "โหลดแล้ว " + snap.syncedFiles.toLocaleString("en-US") + " ไฟล์";
+        }
+        if (countsChanged) {
+          pulseCountElement(els.kpiRemainingFiles);
+          pulseCountElement(els.kpiTotalFiles);
         }
 
         // 2. Elapsed & estimated remaining time (minutes)
@@ -7061,6 +7610,18 @@
           }
           statsWrap.appendChild(filesPill);
 
+          const groupBdText = formatMediaBreakdownText(
+            g.photos_count,
+            g.videos_count,
+            g.gifs_count
+          );
+          if (groupBdText) {
+            const bdPill = document.createElement("span");
+            bdPill.className = "stat-pill";
+            bdPill.textContent = groupBdText;
+            statsWrap.appendChild(bdPill);
+          }
+
           const sizePill = document.createElement("span");
           sizePill.className = "stat-pill";
           let sizeText = "พื้นที่ " + Core.formatBytesHuman(g.synced_bytes || 0);
@@ -7129,9 +7690,17 @@
           );
           const parsed = JSON.parse(Core.decodeBase64Utf8(res.content));
           state.catalogGroups = Core.sanitizeCatalogGroups(parsed && parsed.groups);
+          state.catalogMeta =
+            parsed && typeof parsed === "object"
+              ? {
+                  scanned_at: parsed.scanned_at || null,
+                  scan_summary: parsed.scan_summary || null,
+                }
+              : null;
         } catch (err) {
           if (err.status === 404) {
             state.catalogGroups = [];
+            state.catalogMeta = null;
           } else {
             throw err;
           }
@@ -7252,7 +7821,9 @@
         state.catalogRefreshMeta = null;
         state.syncDispatchMeta = null;
         state.catalogGroups = [];
+        state.catalogMeta = null;
         state.syncStatus = null;
+        state.lastRenderedCounts = null;
         state.selectedIds.clear();
         state.excludedIds.clear();
         state.syncWorkflow = null;
@@ -7264,6 +7835,14 @@
         els.groupsListContainer.replaceChildren();
         els.runsContainer.replaceChildren();
         els.statusGroupsList.replaceChildren();
+        if (els.mediaBreakdownStrip) {
+          els.mediaBreakdownStrip.classList.add("hidden");
+          els.mediaBreakdownStrip.replaceChildren();
+        }
+        if (els.catalogScanSummary) {
+          els.catalogScanSummary.classList.add("hidden");
+          els.catalogScanSummary.replaceChildren();
+        }
         els.openDriveFolderLink.href = "https://drive.google.com/drive/my-drive";
         els.connStatusBadge.textContent = "ยังไม่เชื่อมต่อ";
         els.connStatusBadge.className = "badge badge-neutral";
@@ -7383,6 +7962,49 @@
         }
       }
 
+      async function triggerScanFileCounts(scanScope) {
+        if (!state.connected) return;
+        if (isScanCountsActive()) {
+          showStatus(
+            "info",
+            "กำลังสแกนจำนวนไฟล์จาก Telegram อยู่แล้ว — ตัวเลขจะเด้งอัปเดตอัตโนมัติทันทีที่เสร็จ"
+          );
+          return;
+        }
+        const prevListRun = state.runs.find((r) =>
+          String(r.path || "").endsWith("/list-groups.yml")
+        );
+        const lastKnownRunId = prevListRun ? prevListRun.id : null;
+        const inputs = Core.buildScanCountsDispatchInputs({
+          scanScope: scanScope === "selected" ? "selected" : "all",
+        });
+
+        if (els.scanCountsBtn) els.scanCountsBtn.disabled = true;
+        if (els.scanGroupsCountsBtn) els.scanGroupsCountsBtn.disabled = true;
+        try {
+          await ghRequest(
+            repoApiBase() + "/actions/workflows/list-groups.yml/dispatches",
+            { method: "POST", body: { ref: state.defaultBranch, inputs } }
+          );
+          state.catalogRefreshMeta = {
+            lastKnownRunId,
+            startedAtMs: Date.now(),
+            mode: "scan_counts",
+          };
+          renderSyncStatusCard();
+          renderGroups();
+          schedulePollingIfNeeded();
+          showStatus(
+            "info",
+            "กำลังสแกนจำนวนไฟล์ล่าสุดจาก Telegram (รูป / วิดีโอ / GIF) — ตัวเลขจะเด้งอัปเดตอัตโนมัติภายใน ~30–45 วินาที"
+          );
+        } catch (err) {
+          showStatus("danger", err.message);
+          renderSyncStatusCard();
+          renderGroups();
+        }
+      }
+
       async function triggerListGroups() {
         if (!state.connected) return;
         const prevListRun = state.runs.find((r) =>
@@ -7391,17 +8013,21 @@
         const lastKnownRunId = prevListRun ? prevListRun.id : null;
         els.refreshGroupsBtn.disabled = true;
         try {
+          const inputs = Core.buildScanCountsDispatchInputs({ scanScope: "all" });
           await ghRequest(
             repoApiBase() + "/actions/workflows/list-groups.yml/dispatches",
-            { method: "POST", body: { ref: state.defaultBranch } }
+            { method: "POST", body: { ref: state.defaultBranch, inputs } }
           );
           state.catalogRefreshMeta = {
             lastKnownRunId,
             startedAtMs: Date.now(),
+            mode: "list_groups",
           };
+          renderSyncStatusCard();
+          renderGroups();
           showStatus(
             "info",
-            "ส่งคำสั่งดึงรายชื่อกลุ่ม Telegram แล้ว — ระบบจะโหลดตารางใหม่อัตโนมัติทันทีที่ Workflow เสร็จ (~30–60 วินาที)"
+            "ส่งคำสั่งดึงรายชื่อกลุ่มและสแกนจำนวนไฟล์แล้ว — ระบบจะอัปเดตอัตโนมัติทันทีที่เสร็จ (~30–45 วินาที)"
           );
           scheduleDelayedTask(async () => {
             await loadRunsAndWorkflows();
@@ -7803,13 +8429,24 @@
       updateSettingsSummary();
       els.reloadAllBtn.addEventListener("click", reloadEverything);
       els.refreshGroupsBtn.addEventListener("click", triggerListGroups);
+      if (els.scanCountsBtn) {
+        els.scanCountsBtn.addEventListener("click", () => triggerScanFileCounts("all"));
+      }
+      if (els.scanGroupsCountsBtn) {
+        els.scanGroupsCountsBtn.addEventListener("click", () => triggerScanFileCounts("all"));
+      }
       els.triggerSyncBtn.addEventListener("click", triggerManualSync);
       els.toggleWorkflowBtn.addEventListener("click", toggleSyncWorkflow);
       els.refreshStatusBtn.addEventListener("click", async () => {
         els.refreshStatusBtn.disabled = true;
         try {
-          await Promise.all([loadSyncStatusFromRepo(), loadRunsAndWorkflows()]);
+          await Promise.all([
+            loadSyncStatusFromRepo(),
+            loadCatalogFromRepo(),
+            loadRunsAndWorkflows(),
+          ]);
           renderSyncStatusCard();
+          renderGroups();
           schedulePollingIfNeeded();
         } catch (err) {
           showStatus("danger", err.message);
@@ -7821,10 +8458,27 @@
         try {
           await Promise.all([loadSyncStatusFromRepo(), loadRunsAndWorkflows()]);
           renderSyncStatusCard();
+          renderGroups();
           schedulePollingIfNeeded();
         } catch (err) {
           showStatus("danger", err.message);
         }
+      });
+
+      let lastForegroundRefreshMs = 0;
+      document.addEventListener("visibilitychange", () => {
+        if (!state.connected || document.visibilityState !== "visible") return;
+        const now = Date.now();
+        if (now - lastForegroundRefreshMs < 4000) return;
+        lastForegroundRefreshMs = now;
+        Promise.all([loadSyncStatusFromRepo(), loadRunsAndWorkflows()])
+          .then(() => {
+            if (!state.connected) return;
+            renderSyncStatusCard();
+            renderGroups();
+            schedulePollingIfNeeded();
+          })
+          .catch(() => {});
       });
 
       // ============================================================

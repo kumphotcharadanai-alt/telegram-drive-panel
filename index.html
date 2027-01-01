@@ -666,6 +666,86 @@
       scale: 0.98;
     }
 
+    /* 1-tap Copy Controls (Modern Web Guidance copy-button pattern) */
+    .copy-cmd-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .copy-cmd-row .input,
+    .copy-cmd-row textarea.input {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    .copy-cmd-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
+    .copy-cmd-btn {
+      min-inline-size: 56px;
+      min-block-size: 40px;
+    }
+
+    .copy-cmd-btn[data-copied] {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .copy-cmd-btn[data-failed] {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .copy-tip {
+      position: absolute;
+      inset-block-end: calc(100% + 6px);
+      inset-inline-end: 0;
+      padding: 0.22rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      background: var(--text);
+      color: var(--surface);
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 150ms ease-out, transform 150ms ease-out;
+      z-index: 5;
+    }
+
+    .copy-cmd-btn[data-copied] + .copy-tip,
+    .copy-cmd-btn[data-failed] + .copy-tip {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .copy-tip {
+        transform: none;
+        transition: opacity 150ms linear;
+      }
+    }
+
+    .cron-steps {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
     .sync-hero-body {
       min-inline-size: 0;
       display: flex;
@@ -2671,6 +2751,91 @@
               <button type="button" id="saveConfigBtn" class="btn btn-primary btn-mobile-full">บันทึกการตั้งค่า</button>
             </div>
 
+            <details id="cronJobSetupBox" class="collapsible">
+              <summary>
+                <span>ตัวปลุกเช็กของใหม่ทุก 30 นาที (ฟรี 0 บาท)</span>
+                <span class="badge badge-success">แนะนำ</span>
+              </summary>
+              <div class="stack" style="gap: 0.75rem; margin-top: 0.85rem;">
+                <p class="muted" style="margin: 0;">
+                  GitHub Cron มักดีเลย์ข้ามหลายชั่วโมง ใช้เว็บ <strong>cron-job.org</strong> (ฟรี ไม่ต้องผูกบัตร)
+                  ช่วยปลุกเช็กของใหม่สม่ำเสมอทุก <strong>30 นาที</strong> (หรือทุก <strong>20 นาที</strong> ช่วง 08:00–24:00)
+                  — อยู่ในโควต้าฟรี GitHub 2,000 นาที/เดือนแน่นอน
+                </p>
+                <a
+                  class="btn btn-soft btn-sm"
+                  href="https://console.cron-job.org/jobs/create"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >เปิด cron-job.org เพื่อสร้างตัวปลุก ↗</a>
+
+                <ol class="cron-steps">
+                  <li>สมัครฟรีที่ <strong>cron-job.org</strong> → กด <strong>Create Cronjob</strong></li>
+                  <li>ตั้งชื่ออะไรก็ได้ (เช่น <code>TG Drive 30m</code>) และวาง <strong>URL</strong> ด้านล่าง</li>
+                  <li>ตั้งเวลา <strong>Every 30 minutes</strong> (หรือ Custom ทุก 20 นาทีช่วง 08:00–23:59)</li>
+                  <li>เปิดแท็บ <strong>ADVANCED</strong> → เปลี่ยน Request method เป็น <strong>POST</strong> → เพิ่ม 3 Headers และวาง <strong>Request body</strong> ด้านล่าง → กด <strong>CREATE</strong></li>
+                </ol>
+
+                <div class="field">
+                  <label for="cronUrlInput">1) URL (Method: <code>POST</code>)</label>
+                  <div class="copy-cmd-row">
+                    <input id="cronUrlInput" class="input" type="text" readonly />
+                    <span class="copy-cmd-wrap">
+                      <button type="button" class="btn btn-sm copy-cmd-btn" command="--copy" commandfor="cronUrlInput">คัดลอก</button>
+                      <span class="copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="cronAuthInput">2) Header ชื่อ <code>Authorization</code></label>
+                  <div class="copy-cmd-row">
+                    <input id="cronAuthInput" class="input" type="password" readonly autocomplete="off" />
+                    <button type="button" id="toggleCronAuthVisBtn" class="btn btn-sm">ดู</button>
+                    <span class="copy-cmd-wrap">
+                      <button type="button" class="btn btn-sm copy-cmd-btn" command="--copy" commandfor="cronAuthInput">คัดลอก</button>
+                      <span class="copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="form-row form-row-2">
+                  <div class="field">
+                    <label for="cronAcceptInput">3) Header ชื่อ <code>Accept</code></label>
+                    <div class="copy-cmd-row">
+                      <input id="cronAcceptInput" class="input" type="text" readonly value="application/vnd.github+json" />
+                      <span class="copy-cmd-wrap">
+                        <button type="button" class="btn btn-sm copy-cmd-btn" command="--copy" commandfor="cronAcceptInput">คัดลอก</button>
+                        <span class="copy-tip" role="status"></span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="cronContentTypeInput">4) Header ชื่อ <code>Content-Type</code></label>
+                    <div class="copy-cmd-row">
+                      <input id="cronContentTypeInput" class="input" type="text" readonly value="application/json" />
+                      <span class="copy-cmd-wrap">
+                        <button type="button" class="btn btn-sm copy-cmd-btn" command="--copy" commandfor="cronContentTypeInput">คัดลอก</button>
+                        <span class="copy-tip" role="status"></span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="cronBodyInput">5) Request body (JSON)</label>
+                  <div class="copy-cmd-row">
+                    <textarea id="cronBodyInput" class="input" rows="2" readonly></textarea>
+                    <span class="copy-cmd-wrap">
+                      <button type="button" class="btn btn-sm copy-cmd-btn" command="--copy" commandfor="cronBodyInput">คัดลอก</button>
+                      <span class="copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <span class="field-hint">โหมดนี้เคารพสวิตช์ Auto Sync และเพดานงบฟรีอัตโนมัติ (ถ้าปิด Auto Sync หรือครบงบจะหยุดให้เอง)</span>
+                </div>
+              </div>
+            </details>
+
             <details class="collapsible">
               <summary>
                 <span>ตั้งค่าขั้นสูง / โควต้า / ตัวกรอง</span>
@@ -3855,6 +4020,32 @@
         };
       }
 
+      function buildExternalCronSetup(opts) {
+        const parsed = parseRepoInput((opts && opts.repoFullName) || "");
+        const branch = String((opts && opts.defaultBranch) || "main").trim() || "main";
+        const cleanToken = String((opts && opts.token) || "").trim();
+        return {
+          dispatchUrl:
+            "https://api.github.com/repos/" +
+            encodeURIComponent(parsed.owner) +
+            "/" +
+            encodeURIComponent(parsed.repo) +
+            "/actions/workflows/sync.yml/dispatches",
+          authHeader: cleanToken ? "Bearer " + cleanToken : "",
+          acceptHeader: "application/vnd.github+json",
+          contentTypeHeader: "application/json",
+          bodyJson: JSON.stringify({
+            ref: branch,
+            inputs: {
+              order: "oldest_first",
+              dry_run: "false",
+              ignore_budget: "false",
+              trigger_source: "external_cron",
+            },
+          }),
+        };
+      }
+
       global.TgDrivePanelCore = {
         encodeBase64Utf8,
         decodeBase64Utf8,
@@ -3867,6 +4058,7 @@
         filterGroups,
         sanitizeGitHubUrl,
         buildSyncDispatchInputs,
+        buildExternalCronSetup,
         isRunActive,
         mapRunStatus,
         formatRunDuration,
@@ -4096,7 +4288,122 @@
         openAccountSetupBtn: document.getElementById("openAccountSetupBtn"),
         setupStepper: document.getElementById("setupStepper"),
         setupChecklist: document.getElementById("setupChecklist"),
+        cronUrlInput: document.getElementById("cronUrlInput"),
+        cronAuthInput: document.getElementById("cronAuthInput"),
+        cronBodyInput: document.getElementById("cronBodyInput"),
+        toggleCronAuthVisBtn: document.getElementById("toggleCronAuthVisBtn"),
       };
+
+      function renderExternalCronSetup() {
+        if (!els.cronUrlInput || !els.cronAuthInput || !els.cronBodyInput) return;
+        if (!state.connected || !state.repo) {
+          els.cronUrlInput.value = "";
+          els.cronAuthInput.value = "";
+          els.cronAuthInput.type = "password";
+          els.cronBodyInput.value = "";
+          if (els.toggleCronAuthVisBtn) els.toggleCronAuthVisBtn.textContent = "ดู";
+          return;
+        }
+        try {
+          const setup = Core.buildExternalCronSetup({
+            repoFullName: state.repo.fullName,
+            defaultBranch: state.defaultBranch,
+            token: state.token,
+          });
+          els.cronUrlInput.value = setup.dispatchUrl;
+          els.cronAuthInput.value = setup.authHeader;
+          els.cronBodyInput.value = setup.bodyJson;
+        } catch (_) {}
+      }
+
+      // Modern Web Guidance Copy Button: Invoker Commands (`command="--copy"`) + fallback
+      (function initCopyCommands() {
+        const copyTimers = new WeakMap();
+        let lastCopyMessage = "";
+
+        function legacyCopyText(text) {
+          const prevFocus = document.activeElement;
+          const field = Object.assign(document.createElement("textarea"), { value: text });
+          field.setAttribute("readonly", "");
+          field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+          document.body.append(field);
+          field.select();
+          try {
+            return document.execCommand("copy");
+          } finally {
+            field.remove();
+            if (prevFocus && typeof prevFocus.focus === "function") {
+              prevFocus.focus({ preventScroll: true });
+            }
+          }
+        }
+
+        function reportCopy(button, ok) {
+          const tip = button.nextElementSibling;
+          clearTimeout(copyTimers.get(button));
+          button.removeAttribute("data-copied");
+          button.removeAttribute("data-failed");
+          let msg = ok ? "คัดลอกแล้ว ✓" : "คัดลอกไม่สำเร็จ";
+          if (msg === lastCopyMessage) msg += "\u00A0";
+          lastCopyMessage = msg;
+          if (tip) tip.textContent = "";
+          void button.offsetWidth;
+          button.setAttribute(ok ? "data-copied" : "data-failed", "");
+          requestAnimationFrame(() => {
+            if (tip) tip.textContent = msg;
+          });
+          copyTimers.set(
+            button,
+            setTimeout(() => {
+              button.removeAttribute("data-copied");
+              button.removeAttribute("data-failed");
+              if (tip) tip.textContent = "";
+            }, 2000)
+          );
+        }
+
+        async function runCopy(button, target) {
+          const text = target.matches("input, textarea")
+            ? String(target.value || "")
+            : String(target.innerText || target.textContent || "").trim();
+          if (!text) {
+            reportCopy(button, false);
+            return;
+          }
+          try {
+            await navigator.clipboard.writeText(text);
+            reportCopy(button, true);
+          } catch (_) {
+            reportCopy(button, legacyCopyText(text));
+          }
+        }
+
+        if ("CommandEvent" in window) {
+          document.addEventListener(
+            "command",
+            (event) => {
+              if (
+                event.command &&
+                event.command.startsWith("--copy") &&
+                event.source &&
+                event.target
+              ) {
+                runCopy(event.source, event.target);
+              }
+            },
+            true
+          );
+        } else {
+          document.addEventListener("click", (event) => {
+            if (event.defaultPrevented) return;
+            const button = event.target.closest('button[command^="--copy"]');
+            if (!button) return;
+            const targetId = button.getAttribute("commandfor");
+            const target = targetId ? document.getElementById(targetId) : null;
+            if (target) runCopy(button, target);
+          });
+        }
+      })();
 
       let activeMobileTab = "home";
       let forceShowAccountSetup = false;
@@ -5275,6 +5582,7 @@
 
           renderSyncStatusCard();
           renderGroups();
+          renderExternalCronSetup();
           schedulePollingIfNeeded();
           updateStepperUi();
           refreshSecretsStatus().then(() => renderSyncStatusCard()).catch(() => {});
@@ -5307,6 +5615,7 @@
         state.runs = [];
         setDirty(false);
         els.tokenInput.value = "";
+        renderExternalCronSetup();
         els.repoSubtitle.textContent = "สำรองรูปและคลิป Telegram ขึ้น Drive 5 TB";
         els.groupsListContainer.replaceChildren();
         els.runsContainer.replaceChildren();
@@ -5567,6 +5876,14 @@
           els.setupChecklist.classList.remove("hidden");
           els.setupChecklist.open = true;
           els.setupChecklist.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      if (els.toggleCronAuthVisBtn && els.cronAuthInput) {
+        els.toggleCronAuthVisBtn.addEventListener("click", () => {
+          const showing = els.cronAuthInput.type === "text";
+          els.cronAuthInput.type = showing ? "password" : "text";
+          els.toggleCronAuthVisBtn.textContent = showing ? "ดู" : "ซ่อน";
         });
       }
 

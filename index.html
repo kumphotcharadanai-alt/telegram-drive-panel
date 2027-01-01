@@ -2394,6 +2394,25 @@
       line-height: 1.4;
     }
 
+    .quality-info-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      padding: 0.68rem 0.85rem;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--success) 38%, var(--border));
+      background: var(--success-soft);
+      color: var(--text);
+      font-size: 0.78rem;
+      line-height: 1.42;
+    }
+
+    .quality-info-box strong {
+      color: var(--success);
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
     .folder-path-example {
       display: inline-block;
       margin-top: 0.28rem;
@@ -3388,6 +3407,11 @@
                     ต้องเปิดเลือกประเภทไฟล์อย่างน้อย 1 ประเภท (รูปภาพ, วิดีโอ/คลิป หรือ GIF) มิฉะนั้นระบบจะไม่สามารถบันทึกได้
                   </div>
 
+                  <div id="originalQualityNote" class="quality-info-box">
+                    <strong>คุณภาพต้นฉบับ 100% ไม่ลดความชัด</strong>
+                    <span>ดาวน์โหลดไฟล์ดิบความละเอียดเต็มจาก Telegram ตรงเข้า Google Drive โดยไม่บีบอัดหรือแปลงไฟล์ พร้อมตรวจขนาดไฟล์ครบทุกไบต์ก่อนอัปโหลด</span>
+                  </div>
+
                   <div class="settings-subhead">ช่วงขนาดไฟล์ (MB)</div>
                   <div class="form-row form-row-2">
                     <div class="field">
@@ -3440,10 +3464,10 @@
                 </div>
               </details>
 
-              <!-- Section 3 (Collapsible): Google Drive Folder & Timezone -->
+              <!-- Section 3 (Collapsible): Google Drive Folder, Filename & Timezone -->
               <details id="settingsSectionDrive" class="collapsible settings-accordion">
                 <summary>
-                  <span class="accordion-summary-lead">3. โฟลเดอร์ Google Drive &amp; เขตเวลา</span>
+                  <span class="accordion-summary-lead">3. โฟลเดอร์, ชื่อไฟล์ &amp; เขตเวลา</span>
                   <span id="driveSectionBadge" class="accordion-summary-meta">กลุ่ม/ปี/เดือน</span>
                 </summary>
                 <div class="accordion-body">
@@ -3514,6 +3538,37 @@
                         </span>
                       </label>
                     </div>
+                  </fieldset>
+
+                  <fieldset class="mode-fieldset">
+                    <legend>รูปแบบการตั้งชื่อไฟล์บน Drive</legend>
+                    <div class="mode-choices">
+                      <label class="mode-choice">
+                        <input type="radio" name="filenameStyle" value="chat_time" checked />
+                        <span>
+                          <strong>อิงตามเวลาส่งในแชท (แนะนำ)</strong><br />
+                          <span class="muted">เรียงตามวัน-เวลาส่งจริงถึงวินาที + ตั้งวันที่ไฟล์ใน Drive ตรงเวลาแชท</span><br />
+                          <span class="folder-path-example">2027-01-01_19-45-12_67465.mp4</span>
+                        </span>
+                      </label>
+                      <label class="mode-choice">
+                        <input type="radio" name="filenameStyle" value="chat_time_name" />
+                        <span>
+                          <strong>เวลาส่งในแชท + ชื่อไฟล์เดิม</strong><br />
+                          <span class="muted">เก็บวัน-เวลาส่งไว้ด้านหน้า พร้อมคงชื่อไฟล์เดิมจาก Telegram</span><br />
+                          <span class="folder-path-example">2027-01-01_19-45-12_67465_clip.mp4</span>
+                        </span>
+                      </label>
+                      <label class="mode-choice">
+                        <input type="radio" name="filenameStyle" value="date_id_name" />
+                        <span>
+                          <strong>แบบเดิม (วันที่ + เลขข้อความ + ชื่อไฟล์)</strong><br />
+                          <span class="muted">ใช้วันที่อย่างเดียว ไม่มีเวลาชั่วโมง-นาที-วินาที</span><br />
+                          <span class="folder-path-example">2027-01-01_67465_clip.mp4</span>
+                        </span>
+                      </label>
+                    </div>
+                    <span class="field-hint">เปลี่ยนได้ตลอดโดยไม่โหลดไฟล์เดิมซ้ำ (ระบบจำจากเลขข้อความใน Telegram)</span>
                   </fieldset>
 
                   <div class="field">
@@ -4022,6 +4077,11 @@
         "group_year",
         "group_flat",
       ]);
+      const VALID_FILENAME_STYLES = new Set([
+        "chat_time",
+        "chat_time_name",
+        "date_id_name",
+      ]);
 
       function parseOptionalPositiveInt(raw, fieldLabel) {
         if (raw === null || raw === undefined || String(raw).trim() === "") {
@@ -4253,6 +4313,16 @@
               ? "โฟลเดอร์กลุ่มเดียว"
               : "กลุ่ม/ปี/เดือน";
 
+        const filenameStyleKey = VALID_FILENAME_STYLES.has(cfg.filename_style)
+          ? cfg.filename_style
+          : "chat_time";
+        const filenameStyleLabel =
+          filenameStyleKey === "chat_time_name"
+            ? "เวลาส่ง + ชื่อเดิม"
+            : filenameStyleKey === "date_id_name"
+              ? "วันที่ + ชื่อเดิม"
+              : "เวลาส่งในแชท";
+
         const filterParts = [];
         const minMb =
           cfg.min_file_size_mb !== null &&
@@ -4309,9 +4379,17 @@
           { label: "ความเร็ว", value: speedLabel, tone: "neutral" },
           { label: "โควต้า", value: quotaLabel, tone: "neutral" },
           { label: "โฟลเดอร์", value: folderLabel, tone: "neutral" },
+          { label: "ชื่อไฟล์", value: filenameStyleLabel, tone: "neutral" },
         ];
 
-        const text = [headline, mediaLabel, speedLabel, quotaLabel, folderLabel]
+        const text = [
+          headline,
+          mediaLabel,
+          speedLabel,
+          quotaLabel,
+          folderLabel,
+          filenameStyleLabel,
+        ]
           .concat(filterParts)
           .join(" · ");
 
@@ -4322,6 +4400,7 @@
           text,
           mediaLabel,
           folderLabel,
+          filenameStyleLabel,
           quotaLabel,
         };
       }
@@ -4430,6 +4509,26 @@
           folderStructure = VALID_FOLDER_STRUCTURES.has(base.folder_structure)
             ? base.folder_structure
             : "group_year_month";
+        }
+
+        let filenameStyle;
+        if (upd.filename_style !== undefined) {
+          if (typeof upd.filename_style !== "string") {
+            throw new Error(
+              "รูปแบบการตั้งชื่อไฟล์ (filename_style) ไม่ถูกต้อง"
+            );
+          }
+          const fnVal = upd.filename_style.trim();
+          if (!VALID_FILENAME_STYLES.has(fnVal)) {
+            throw new Error(
+              "รูปแบบการตั้งชื่อไฟล์ (filename_style) ไม่ถูกต้อง"
+            );
+          }
+          filenameStyle = fnVal;
+        } else {
+          filenameStyle = VALID_FILENAME_STYLES.has(base.filename_style)
+            ? base.filename_style
+            : "chat_time";
         }
 
         // Timezone
@@ -4547,6 +4646,7 @@
           drive_root_folder_name: driveRootFolderName,
           drive_root_folder_id: driveRootFolderId,
           folder_structure: folderStructure,
+          filename_style: filenameStyle,
           timezone: tz,
           max_run_minutes: maxRunMinutes,
           max_files_per_run: maxFilesPerRun,
@@ -5695,6 +5795,7 @@
           drive_root_folder_name: "TelegramBackup",
           drive_root_folder_id: null,
           folder_structure: "group_year_month",
+          filename_style: "chat_time",
           timezone: "Asia/Bangkok",
           prioritize_new_media: true,
           parallel_downloads: 3,
@@ -6568,6 +6669,11 @@
         return checked && checked.value ? checked.value : "group_year_month";
       }
 
+      function getSelectedFilenameStyleValue() {
+        const checked = document.querySelector('input[name="filenameStyle"]:checked');
+        return checked && checked.value ? checked.value : "chat_time";
+      }
+
       function getEffectiveTimezoneValue() {
         if (els.timezonePresetSelect && els.timezonePresetSelect.value !== "__custom__") {
           return els.timezonePresetSelect.value;
@@ -6646,6 +6752,7 @@
             ? els.driveRootFolderIdInput.value.trim()
             : "",
           folder_structure: getSelectedFolderStructureValue(),
+          filename_style: getSelectedFilenameStyleValue(),
           timezone: getEffectiveTimezoneValue(),
           daily_minutes_cap: els.dailyCapInput ? Number(els.dailyCapInput.value || 180) : 180,
           monthly_minutes_budget: els.monthlyBudgetInput
@@ -6845,6 +6952,13 @@
             : "group_year_month";
         document.querySelectorAll('input[name="folderStructure"]').forEach((r) => {
           r.checked = r.value === fsVal;
+        });
+        const fnVal =
+          cfg.filename_style === "chat_time_name" || cfg.filename_style === "date_id_name"
+            ? cfg.filename_style
+            : "chat_time";
+        document.querySelectorAll('input[name="filenameStyle"]').forEach((r) => {
+          r.checked = r.value === fnVal;
         });
         syncTimezoneControls(cfg.timezone || "Asia/Bangkok");
 
@@ -7882,6 +7996,7 @@
               ? els.driveRootFolderIdInput.value
               : undefined,
             folder_structure: getSelectedFolderStructureValue(),
+            filename_style: getSelectedFilenameStyleValue(),
             timezone: getEffectiveTimezoneValue(),
             prioritize_new_media: els.prioritizeNewMediaSwitch
               ? els.prioritizeNewMediaSwitch.checked
@@ -8287,6 +8402,13 @@
       });
 
       document.querySelectorAll('input[name="folderStructure"]').forEach((r) => {
+        r.addEventListener("change", () => {
+          setDirty(true);
+          updateSettingsSummary();
+        });
+      });
+
+      document.querySelectorAll('input[name="filenameStyle"]').forEach((r) => {
         r.addEventListener("change", () => {
           setDirty(true);
           updateSettingsSummary();

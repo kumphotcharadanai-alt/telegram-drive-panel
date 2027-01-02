@@ -14,10 +14,12 @@
   <script>
     try {
       const savedScheme = localStorage.getItem("color-scheme");
-      document.querySelector('meta[name="color-scheme"]').content =
+      const effScheme =
         savedScheme === "light" || savedScheme === "dark" || savedScheme === "light dark"
           ? savedScheme
           : "light dark";
+      document.querySelector('meta[name="color-scheme"]').content = effScheme;
+      document.documentElement.style.colorScheme = effScheme;
     } catch (_) {}
   </script>
   <title>TG Drive</title>
@@ -315,11 +317,14 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 0.45rem;
-      flex-shrink: 0;
+      flex-shrink: 1;
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
 
     .topbar .toolbar {
       flex-wrap: nowrap;
+      flex-shrink: 0;
     }
 
     /* Main Container */
@@ -566,12 +571,19 @@
       initial-value: , progress-dash 2.4s ease-in-out infinite;
     }
 
-    progress.loading-spinner:indeterminate::-webkit-progress-bar,
-    progress.loading-spinner:indeterminate::-webkit-progress-value,
-    progress.loading-spinner:indeterminate::-moz-progress-bar,
-    progress.loading-spinner:indeterminate::slider-fill {
+    progress.loading-spinner:indeterminate::-webkit-progress-bar {
       display: none;
-      background: none;
+      background: transparent;
+    }
+
+    progress.loading-spinner:indeterminate::-webkit-progress-value {
+      display: none;
+      background: transparent;
+    }
+
+    progress.loading-spinner:indeterminate::-moz-progress-bar {
+      display: none;
+      background: transparent;
     }
 
     progress.loading-spinner:indeterminate {
@@ -785,18 +797,26 @@
       --thickness: 7px;
       --track-color: var(--surface-subtle);
       --fill-color: var(--accent);
-      --value: attr(value type(<number>));
       appearance: none;
+      -webkit-appearance: none;
       width: var(--size);
       height: var(--size);
+      border: 0;
       border-radius: 50%;
       background: conic-gradient(
-        var(--fill-color) calc(var(--value) * 1%),
+        var(--fill-color) calc(var(--value, 0) * 1%),
         var(--track-color) 0
       );
-      background-clip: border-area;
-      border: var(--thickness) solid transparent;
-      background-origin: border-box;
+      -webkit-mask-image: radial-gradient(
+        farthest-side,
+        transparent calc(100% - var(--thickness)),
+        #000 calc(100% - var(--thickness) + 0.75px)
+      );
+      mask-image: radial-gradient(
+        farthest-side,
+        transparent calc(100% - var(--thickness)),
+        #000 calc(100% - var(--thickness) + 0.75px)
+      );
       transition: --value 0s ease-in-out;
     }
 
@@ -821,25 +841,19 @@
       }
     }
 
-    @supports not (background-clip: border-area) {
-      progress.progress-ring {
-        mask-image: radial-gradient(
-          transparent calc(50% - var(--thickness)),
-          black calc(50% - var(--thickness) + 0.5px)
-        );
-        -webkit-mask-image: radial-gradient(
-          transparent calc(50% - var(--thickness)),
-          black calc(50% - var(--thickness) + 0.5px)
-        );
-        border: 0;
-      }
+    progress.progress-ring::-webkit-progress-bar {
+      display: none;
+      background: transparent;
     }
 
-    progress.progress-ring::-webkit-progress-bar,
-    progress.progress-ring::-webkit-progress-value,
+    progress.progress-ring::-webkit-progress-value {
+      display: none;
+      background: transparent;
+    }
+
     progress.progress-ring::-moz-progress-bar {
       display: none;
-      background: none;
+      background: transparent;
     }
 
     progress.progress-ring[value="100"] {
@@ -1509,26 +1523,21 @@
     /* Filter chips */
     .chips {
       display: flex;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      gap: 0.4rem;
-      padding-bottom: 0.15rem;
-      scrollbar-width: none;
-    }
-
-    .chips::-webkit-scrollbar {
-      display: none;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
 
     .chip {
       flex: 0 0 auto;
       min-block-size: 36px;
-      padding: 0.3rem 0.85rem;
+      padding: 0.3rem 0.78rem;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
@@ -2631,69 +2640,85 @@
       border-color: color-mix(in oklab, var(--danger) 55%, var(--border));
     }
 
-    /* Floating Glass Sticky Save Action Bar */
+    /* Settings Save Action Bar (Static footer when clean; compact floating glass pill when dirty) */
     .settings-save-bar {
-      position: sticky;
-      bottom: calc(5.15rem + env(safe-area-inset-bottom, 0px));
+      position: static;
       z-index: 15;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.55rem;
-      padding: 0.7rem 0.85rem;
-      border-radius: 18px;
+      gap: 0.5rem 0.65rem;
+      padding: 0.68rem 0.85rem;
+      border-radius: 16px;
       border: 1px solid var(--border);
-      background: color-mix(in oklab, var(--surface) 88%, transparent);
+      background: var(--surface-subtle);
+    }
+
+    .settings-save-bar.is-dirty {
+      position: sticky;
+      bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px));
+      flex-wrap: nowrap;
+      padding: 0.52rem 0.72rem;
+      border-radius: 18px;
+      border-color: color-mix(in oklab, var(--warn) 55%, var(--border));
+      background: color-mix(in oklab, var(--surface) 92%, var(--warn-soft));
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
       box-shadow: var(--shadow-float);
     }
 
     @media (min-width: 920px) {
-      .settings-save-bar {
+      html {
+        scrollbar-gutter: stable;
+      }
+      .settings-save-bar.is-dirty {
         bottom: 0.85rem;
       }
-    }
-
-    .settings-save-bar.is-dirty {
-      border-color: color-mix(in oklab, var(--warn) 55%, var(--border));
-      background: color-mix(in oklab, var(--warn-soft) 32%, var(--surface));
     }
 
     .save-bar-status {
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.35rem;
       min-inline-size: 0;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--muted);
     }
 
     .settings-save-bar.is-dirty .save-bar-status {
       color: var(--warn);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .save-bar-actions {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
-      flex: 1 1 200px;
+      gap: 0.4rem;
+      flex: 0 0 auto;
       justify-content: flex-end;
     }
 
+    .settings-save-bar:not(.is-dirty) .save-bar-actions {
+      flex: 1 1 200px;
+    }
+
+    .settings-save-bar.is-dirty .save-bar-actions .btn {
+      min-block-size: 38px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.82rem;
+    }
+
     .save-bar-actions .btn-primary {
-      flex: 1 1 auto;
-      min-inline-size: 145px;
+      min-inline-size: 112px;
     }
 
     @media (min-width: 640px) {
-      .save-bar-actions {
+      .settings-save-bar:not(.is-dirty) .save-bar-actions {
         flex: 0 1 auto;
-      }
-      .save-bar-actions .btn-primary {
-        flex: 0 0 auto;
       }
     }
 
@@ -3194,7 +3219,7 @@
           href="https://drive.google.com/drive/my-drive"
           target="_blank"
           rel="noopener noreferrer"
-        >เปิดโฟลเดอร์ Drive ↗</a>
+        >เปิด Drive ↗</a>
       </div>
 
       <!-- Readiness + Completion Quick Strip -->
@@ -3219,7 +3244,7 @@
           <div id="kpiTotalFiles" class="kpi-sub">โหลดแล้ว 0 ไฟล์</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">เวลาที่คาดว่าจะใช้ต่อ</div>
+          <div class="kpi-label">เวลาคงเหลือ</div>
           <div id="kpiRemainingTime" class="kpi-value">-</div>
           <div id="kpiElapsedTime" class="kpi-sub">ใช้ไปแล้ว 0 นาที</div>
         </div>
@@ -3270,7 +3295,7 @@
 
     <!-- 3. Main Control Workspace -->
     <div id="workspaceSection" class="workspace-grid hidden">
-      <!-- Left: Groups Picker + Manual Download (Mobile Tab 2: เลือกกลุ่ม) -->
+      <!-- Left: Groups Picker (Tab 2) + Recent Runs (Tab 4) for balanced desktop/iPad layout -->
       <div class="stack mobile-pane-host" data-mobile-host="groups">
         <section id="groupsCard" class="card" data-mobile-pane="groups" aria-labelledby="groupsTitle">
           <div class="card-header">
@@ -3339,13 +3364,13 @@
               <div class="field">
                 <label for="manualOrderSelect">ลำดับการโหลด</label>
                 <select id="manualOrderSelect" class="select">
-                  <option value="oldest_first">แรกสุด → ล่าสุด (แนะนำ / ไม่ข้ามของเก่า)</option>
-                  <option value="newest_first">ล่าสุดก่อน (ดึงของใหม่ล่าสุดโดยไม่แก้จุดค้างหลัก)</option>
+                  <option value="oldest_first">แรกสุด → ล่าสุด (แนะนำ)</option>
+                  <option value="newest_first">ล่าสุดก่อน (ดึงของใหม่)</option>
                 </select>
               </div>
               <div class="field" style="justify-content: flex-end;">
                 <button type="button" id="triggerSyncBtn" class="btn btn-primary" style="width: 100%;">
-                  สั่งโหลดกลุ่มที่เลือกขึ้น Drive ทันที
+                  สั่งโหลดกลุ่มที่เลือกทันที
                 </button>
               </div>
             </div>
@@ -3368,9 +3393,21 @@
             </details>
           </div>
         </section>
+
+        <!-- Recent Workflow Runs (Mobile Tab 4: ประวัติ) -->
+        <section id="runsCard" class="card" data-mobile-pane="runs" aria-labelledby="runsTitle">
+          <div class="card-header">
+            <div>
+              <h2 id="runsTitle" class="card-title">ประวัติการรันล่าสุด</h2>
+              <p class="card-desc" id="runsSubtitle">อัปเดตอัตโนมัติทุก 10 วินาทีขณะกำลังทำงาน</p>
+            </div>
+            <button type="button" id="refreshRunsBtn" class="btn btn-sm">รีเฟรช</button>
+          </div>
+          <div id="runsContainer" class="runs-list"></div>
+        </section>
       </div>
 
-      <!-- Right: Auto/Manual Mode + Filters (Mobile Tab 3) + Recent Runs (Mobile Tab 4) -->
+      <!-- Right: Auto/Manual Mode + Filters (Mobile Tab 3: ตั้งค่า) -->
       <div class="stack mobile-pane-host" data-mobile-host="right">
         <section id="settingsCard" class="card" data-mobile-pane="settings" aria-labelledby="modeCardTitle">
           <div class="card-header">
@@ -3400,20 +3437,20 @@
               </div>
               <div id="settingsPresetsGrid" class="presets-grid" role="group" aria-label="สูตรตั้งค่าสำเร็จรูป 1 แตะ">
                 <button type="button" class="preset-card" data-preset="fast_balanced" aria-pressed="false">
-                  <span class="preset-title">เร็วแรง + ของใหม่ก่อน · แนะนำ</span>
-                  <span class="preset-sub">3 ไฟล์พร้อมกัน · 180 นาที/วัน · ครบทุกไฟล์</span>
+                  <span class="preset-title">เร็วแรง + ของใหม่ก่อน</span>
+                  <span class="preset-sub">3 ไฟล์พร้อมกัน · 180 นาที/วัน · แนะนำ</span>
                 </button>
                 <button type="button" class="preset-card" data-preset="quota_saver" aria-pressed="false">
                   <span class="preset-title">ประหยัดนาทีฟรี</span>
                   <span class="preset-sub">2 ไฟล์พร้อมกัน · 45 นาที/วัน · งบ 1,700/เดือน</span>
                 </button>
                 <button type="button" class="preset-card" data-preset="videos_only" aria-pressed="false">
-                  <span class="preset-title">ดูดเฉพาะวิดีโอ/คลิป</span>
-                  <span class="preset-sub">โหลดเฉพาะคลิปและไฟล์วิดีโอ (ข้ามรูป/GIF)</span>
+                  <span class="preset-title">เฉพาะวิดีโอ / คลิป</span>
+                  <span class="preset-sub">โหลดเฉพาะคลิปและไฟล์วิดีโอ</span>
                 </button>
                 <button type="button" class="preset-card" data-preset="photos_only" aria-pressed="false">
-                  <span class="preset-title">ดูดเฉพาะรูปภาพ</span>
-                  <span class="preset-sub">โหลดเฉพาะรูปภาพและ GIF (ข้ามวิดีโอ)</span>
+                  <span class="preset-title">เฉพาะรูปภาพ</span>
+                  <span class="preset-sub">โหลดเฉพาะรูปภาพและ GIF</span>
                 </button>
               </div>
             </div>
@@ -3992,6 +4029,50 @@
               </div>
             </details>
 
+            <!-- Hybrid iPad Pro Runner Guide (0 GitHub Actions minutes) -->
+            <details id="ipadHybridGuide" class="collapsible settings-accordion">
+              <summary>
+                <span class="accordion-summary-lead">โหมด Hybrid: รันบน iPad Pro (a-Shell)</span>
+                <span class="accordion-summary-meta">0 นาที GitHub</span>
+              </summary>
+              <div class="accordion-body">
+                <p class="field-hint">
+                  ให้ <strong>iPad Pro M5</strong> ช่วยดูดไฟล์ก้อนใหญ่และเก็บคลิปใหม่แบบ <strong>ฟรีไม่จำกัดนาที (0 นาที GitHub)</strong>
+                  โดยโหลดต่อจากจุดเดิมทันทีไม่ซ้ำ พร้อมส่งตัวเลขความคืบหน้ามาอัปเดตหน้าเว็บนี้ให้ตรงกัน
+                  ส่วน <strong>GitHub Actions</strong> จะปรับเป็นเช็กเบาๆ ทุก <strong>4 ชั่วโมง</strong> ช่วงที่คุณปิด iPad เพื่อประหยัดโควต้าฟรีได้ทั้งเดือน
+                </p>
+
+                <ol class="cron-steps">
+                  <li>ดาวน์โหลดแอปฟรี <strong>a-Shell</strong> (ตัวเต็ม ไม่ใช่ mini) จาก App Store บน iPad Pro</li>
+                  <li>เปิด <strong>a-Shell</strong> → แตะ <strong>คัดลอก</strong> คำสั่งครั้งแรกด้านล่างแล้ววางกด Return → กรอก GitHub Token และค่าบัญชี Telegram/Drive (ทำครั้งเดียว)</li>
+                  <li>ครั้งถัดไปรันแค่คำสั่งสั้นด้านล่าง หรือผูกเข้าแอป <strong>Shortcuts (คำสั่งลัด)</strong> แตะเดียวจากหน้าโฮมได้เลย (เปิดคู่แบบ Split View / Stage Manager ได้)</li>
+                </ol>
+
+                <div class="field">
+                  <label for="ipadInstallCmdInput">1) คำสั่งติดตั้งและเริ่มรันครั้งแรก (ใน a-Shell)</label>
+                  <div class="copy-cmd-row">
+                    <textarea id="ipadInstallCmdInput" class="input" rows="3" readonly></textarea>
+                    <span class="copy-cmd-wrap">
+                      <button type="button" class="btn btn-sm copy-cmd-btn" command="--copy" commandfor="ipadInstallCmdInput">คัดลอก</button>
+                      <span class="copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="ipadRunCmdInput">2) คำสั่งรันครั้งถัดไป (1 บรรทัด · ใช้กับ Shortcuts ได้)</label>
+                  <div class="copy-cmd-row">
+                    <input id="ipadRunCmdInput" class="input" type="text" readonly value="python3 ~/tg-drive-sync/scripts/ipad_bootstrap.py" />
+                    <span class="copy-cmd-wrap">
+                      <button type="button" class="btn btn-sm copy-cmd-btn" command="--copy" commandfor="ipadRunCmdInput">คัดลอก</button>
+                      <span class="copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <span class="field-hint">หากต้องการดึงอัปเดตโค้ดใหม่บน iPad ให้เติม <code>--update</code> ต่อท้าย · หากต้องการรันรอบเดียวจบให้เติม <code>--once</code></span>
+                </div>
+              </div>
+            </details>
+
             <!-- Preserved Account Secrets Row -->
             <div class="run-row">
               <div class="run-info">
@@ -4002,35 +4083,23 @@
             </div>
           </div>
         </section>
-
-        <!-- Recent Workflow Runs (Mobile Tab 4: ประวัติ) -->
-        <section id="runsCard" class="card" data-mobile-pane="runs" aria-labelledby="runsTitle">
-          <div class="card-header">
-            <div>
-              <h2 id="runsTitle" class="card-title">ประวัติการรันล่าสุด</h2>
-              <p class="card-desc" id="runsSubtitle">อัปเดตอัตโนมัติทุก 10 วินาทีขณะกำลังทำงาน</p>
-            </div>
-            <button type="button" id="refreshRunsBtn" class="btn btn-sm">รีเฟรช</button>
-          </div>
-          <div id="runsContainer" class="runs-list"></div>
-        </section>
       </div>
     </div>
 
     <!-- Built-In Daily Usage Tutorial -->
     <details id="usageGuideBox" class="collapsible" data-mobile-pane="settings">
       <summary>
-        <span>วิธีใช้งานประจำวัน (อัตโนมัติ / กำหนดเอง)</span>
+        <span>วิธีใช้งานประจำวัน (อัตโนมัติ / Hybrid)</span>
         <span class="badge badge-neutral">คู่มือ</span>
       </summary>
       <div class="usage-grid">
         <div class="usage-card">
-          <h3>โหมดอัตโนมัติ (ปล่อยดูดเองทุกชั่วโมง)</h3>
+          <h3>โหมดอัตโนมัติ + Hybrid (ประหยัดโควต้าฟรี)</h3>
           <ol>
-            <li>เข้าแท็บ <strong>เลือกกลุ่ม</strong> แล้วกด <strong>ดึงกลุ่มใหม่</strong></li>
-            <li>ติ๊กเลือกกลุ่มที่ต้องการ (หรือเลือก <em>ทุกกลุ่ม ยกเว้นที่ติ๊ก</em>)</li>
-            <li>เข้าแท็บ <strong>ตั้งค่า</strong> → เปิดสวิตช์ <strong>โหมดอัตโนมัติ</strong> → กด <strong>บันทึกการตั้งค่า</strong></li>
-            <li>ปิดหน้าเว็บได้เลย ระบบจะดูดรูป/คลิปเรียงจาก <strong>แรกสุด → ล่าสุด</strong> และคอยเก็บของใหม่ให้อัตโนมัติทุกชั่วโมง</li>
+            <li>เข้าแท็บ <strong>เลือกกลุ่ม</strong> → ติ๊กกลุ่มที่ต้องการสำรอง แล้วกดบันทึก</li>
+            <li>ระบบบน <strong>GitHub Actions</strong> จะคอยเช็กเก็บของใหม่เบาๆ ทุก <strong>4 ชั่วโมง</strong> เพื่อประหยัดโควต้าฟรีทั้งเดือน</li>
+            <li>เมื่อมีไฟล์ก้อนใหญ่หรืออยากดูดต่อเนื่องฟรีไม่จำกัด เปิด <strong>a-Shell</strong> บน <strong>iPad Pro</strong> รันโหมด Hybrid (0 นาที GitHub)</li>
+            <li>ทั้ง iPad และ GitHub แชร์จุดค้างเดียวกันบน Google Drive 5 TB จึงโหลดต่อกันได้ทันทีไม่ซ้ำไฟล์</li>
           </ol>
         </div>
         <div class="usage-card">
@@ -4038,7 +4107,7 @@
           <ol>
             <li>เข้าแท็บ <strong>ตั้งค่า</strong> → ปิดสวิตช์ <strong>โหมดอัตโนมัติ</strong> แล้วกดบันทึก</li>
             <li>เข้าแท็บ <strong>เลือกกลุ่ม</strong> → ติ๊กเลือกกลุ่มที่ต้องการโหลดตอนนี้</li>
-            <li>กดปุ่ม <strong>สั่งโหลดกลุ่มที่เลือกขึ้น Drive ทันที</strong></li>
+            <li>กดปุ่ม <strong>สั่งโหลดกลุ่มที่เลือกทันที</strong></li>
             <li>ดูความคืบหน้าและจำนวนไฟล์/เวลา/พื้นที่ที่เหลือได้ทันทีที่แท็บ <strong>ภาพรวม</strong></li>
           </ol>
         </div>
@@ -5854,7 +5923,9 @@
       }
 
       function applySchemeMeta(stored) {
-        schemeMeta.content = stored || "light dark";
+        const eff = stored || "light dark";
+        schemeMeta.content = eff;
+        document.documentElement.style.colorScheme = eff;
       }
 
       function toggleColorScheme() {
@@ -5893,6 +5964,7 @@
         defaultBranch: "main",
         token: "",
         configSha: null,
+        savedSnapshot: null,
         config: {
           auto_sync: false,
           mode: "selected",
@@ -6072,9 +6144,31 @@
         cronAuthInput: document.getElementById("cronAuthInput"),
         cronBodyInput: document.getElementById("cronBodyInput"),
         toggleCronAuthVisBtn: document.getElementById("toggleCronAuthVisBtn"),
+        ipadInstallCmdInput: document.getElementById("ipadInstallCmdInput"),
       };
 
+      function buildIpadBootstrapCommand(repoFullName) {
+        const safeRepo = String(repoFullName || "kumphotcharadanai-alt/telegram-drive-sync").replace(
+          /[^A-Za-z0-9_./-]/g,
+          ""
+        );
+        return (
+          'python3 -c "import urllib.request,os;t=input(\'GitHub Token: \').strip();' +
+          "r='" +
+          safeRepo +
+          "';os.environ['GITHUB_TOKEN']=t;os.environ['GITHUB_REPO']=r;" +
+          "req=urllib.request.Request(f'https://api.github.com/repos/{r}/contents/scripts/ipad_bootstrap.py'," +
+          "headers={'Authorization':f'Bearer {t}','Accept':'application/vnd.github.raw'});" +
+          'exec(urllib.request.urlopen(req).read().decode())"'
+        );
+      }
+
       function renderExternalCronSetup() {
+        if (els.ipadInstallCmdInput) {
+          els.ipadInstallCmdInput.value = buildIpadBootstrapCommand(
+            state.repo && state.repo.fullName
+          );
+        }
         if (!els.cronUrlInput || !els.cronAuthInput || !els.cronBodyInput) return;
         if (!state.connected || !state.repo) {
           els.cronUrlInput.value = "";
@@ -6255,18 +6349,43 @@
         els.statusBanner.classList.add("hidden");
       }
 
+      function computeSettingsSnapshot() {
+        try {
+          const draft = collectSettingsDraft();
+          return JSON.stringify({
+            draft,
+            max_retries: els.maxRetriesInput ? String(els.maxRetriesInput.value || "") : "",
+            stall_timeout: els.stallTimeoutInput ? String(els.stallTimeoutInput.value || "") : "",
+            flood_wait: els.floodWaitMaxInput ? String(els.floodWaitMaxInput.value || "") : "",
+            include: Array.from(state.selectedIds).sort((a, b) => a - b),
+            exclude: Array.from(state.excludedIds).sort((a, b) => a - b),
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
       function setDirty(isDirty) {
-        state.dirty = isDirty;
-        els.dirtyBadge.classList.toggle("hidden", !isDirty);
+        let nextDirty = Boolean(isDirty);
+        if (!nextDirty) {
+          state.savedSnapshot = state.connected ? computeSettingsSnapshot() : null;
+        } else if (state.savedSnapshot !== null) {
+          const cur = computeSettingsSnapshot();
+          if (cur !== null) {
+            nextDirty = cur !== state.savedSnapshot;
+          }
+        }
+        state.dirty = nextDirty;
+        els.dirtyBadge.classList.toggle("hidden", !nextDirty);
         if (els.mobileDirtyDot) {
-          els.mobileDirtyDot.classList.toggle("hidden", !isDirty);
+          els.mobileDirtyDot.classList.toggle("hidden", !nextDirty);
         }
         if (els.settingsSaveBar) {
-          els.settingsSaveBar.classList.toggle("is-dirty", Boolean(isDirty));
+          els.settingsSaveBar.classList.toggle("is-dirty", nextDirty);
         }
         if (els.saveBarHint) {
-          els.saveBarHint.textContent = isDirty
-            ? "มีการแก้ไขที่ยังไม่บันทึก — แตะบันทึกเพื่อใช้งาน"
+          els.saveBarHint.textContent = nextDirty
+            ? "ยังไม่บันทึก"
             : "บันทึกเป็นปัจจุบันแล้ว ✓";
         }
       }
@@ -7155,7 +7274,11 @@
 
           const title = document.createElement("div");
           title.className = "run-title";
-          title.textContent = String(run.name || "Workflow") + " (#" + run.run_number + ")";
+          const runNum =
+            run.run_number !== null && run.run_number !== undefined && run.run_number !== ""
+              ? " (#" + run.run_number + ")"
+              : "";
+          title.textContent = String(run.name || "Workflow") + runNum;
 
           const sub = document.createElement("div");
           sub.className = "run-sub";
@@ -7578,8 +7701,15 @@
           return;
         }
 
+        const runnerSrc = st.last_run && st.last_run.runner_source;
+        const runnerTag =
+          runnerSrc === "ipad"
+            ? " · จาก iPad (0 นาที GitHub)"
+            : runnerSrc === "local"
+              ? " · รันบนเครื่อง (0 นาที GitHub)"
+              : "";
         els.syncStatusUpdatedText.textContent =
-          "อัปเดตล่าสุด: " + Core.formatThaiDateTime(st.updated_at);
+          "อัปเดตล่าสุด: " + Core.formatThaiDateTime(st.updated_at) + runnerTag;
 
         const driveUrl = Core.sanitizeDriveFolderUrl(st.drive_root_folder_id);
         els.openDriveFolderLink.href = driveUrl || "https://drive.google.com/drive/my-drive";
@@ -7921,8 +8051,8 @@
         state.config = parsed;
         state.selectedIds = new Set(Core.normalizeIntArray(parsed.include));
         state.excludedIds = new Set(Core.normalizeIntArray(parsed.exclude));
-        setDirty(false);
         renderConfigForm();
+        setDirty(false);
       }
 
       async function loadCatalogFromRepo() {
@@ -8010,6 +8140,7 @@
 
           saveSessionCredentials(parsedRepo.fullName, cleanToken, remember);
           state.connected = true;
+          setDirty(false);
           forceShowAccountSetup = false;
           updateSecretsLink();
           loadChecklistState();
@@ -8026,7 +8157,7 @@
             hideStatus();
           }
 
-          els.repoSubtitle.textContent = parsedRepo.fullName;
+          els.repoSubtitle.textContent = parsedRepo.repo;
           els.connStatusBadge.textContent = "เชื่อมต่อแล้ว";
           els.connStatusBadge.className = "badge badge-success";
           els.disconnectBtn.classList.remove("hidden");
@@ -8062,6 +8193,7 @@
         forceShowAccountSetup = false;
         resetWizardSecretsOnDisconnect();
         state.configSha = null;
+        state.savedSnapshot = null;
         state.catalogRefreshMeta = null;
         state.syncDispatchMeta = null;
         state.catalogGroups = [];

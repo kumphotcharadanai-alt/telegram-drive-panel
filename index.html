@@ -1705,11 +1705,20 @@
       font-size: 0.9rem;
       list-style: none;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: 0.65rem;
       min-block-size: 40px;
+    }
+
+    details.collapsible > summary > span:first-child {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+
+    details.collapsible > summary > .badge {
+      flex-shrink: 0;
     }
 
     details.collapsible > summary::-webkit-details-marker {
@@ -2717,7 +2726,7 @@
         </div>
         <div class="brand-text">
           <h1>TG Drive</h1>
-          <div class="brand-sub" id="repoSubtitle">สำรองรูปและคลิป Telegram ขึ้น Drive 5 TB</div>
+          <div class="brand-sub" id="repoSubtitle">สำรองสื่อขึ้น Drive 5 TB</div>
         </div>
       </div>
       <div class="toolbar">
@@ -2760,8 +2769,8 @@
       </button>
       <button type="button" id="stepBtnGdrive" class="step-pill">
         <span class="step-pill-num">ขั้นที่ 3</span>
-        <span class="step-pill-title">Drive 5 TB</span>
-        <span class="step-pill-sub" id="stepSubGdrive">เชื่อม Google</span>
+        <span class="step-pill-title">Drive</span>
+        <span class="step-pill-sub" id="stepSubGdrive">เชื่อม 5 TB</span>
       </button>
     </nav>
 
@@ -2820,7 +2829,7 @@
     <!-- 2. In-Web Login & Setup Wizard (Collapsible — opens cleanly on tap or Step 2/3) -->
     <details id="setupChecklist" class="collapsible">
       <summary>
-        <span>ขั้นที่ 2–3: ล็อกอิน Telegram &amp; Google Drive</span>
+        <span>ขั้นที่ 2–3: Telegram &amp; Google Drive</span>
         <span id="checklistProgress" class="badge badge-neutral">0 / 4</span>
       </summary>
 
@@ -4011,7 +4020,7 @@
     <!-- Built-In Daily Usage Tutorial -->
     <details id="usageGuideBox" class="collapsible" data-mobile-pane="settings">
       <summary>
-        <span>วิธีใช้งานประจำวัน (โหมดอัตโนมัติ &amp; โหมดกำหนดเอง)</span>
+        <span>วิธีใช้งานประจำวัน (อัตโนมัติ / กำหนดเอง)</span>
         <span class="badge badge-neutral">คู่มือ</span>
       </summary>
       <div class="usage-grid">
@@ -8066,7 +8075,7 @@
         setDirty(false);
         els.tokenInput.value = "";
         renderExternalCronSetup();
-        els.repoSubtitle.textContent = "สำรองรูปและคลิป Telegram ขึ้น Drive 5 TB";
+        els.repoSubtitle.textContent = "สำรองสื่อขึ้น Drive 5 TB";
         els.groupsListContainer.replaceChildren();
         els.runsContainer.replaceChildren();
         els.statusGroupsList.replaceChildren();
